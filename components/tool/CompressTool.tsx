@@ -390,6 +390,7 @@ export default function CompressTool({
     <PaywallMoments>
       <form
         className="bench-form"
+        data-capability="compress-to-target"
         onSubmit={(e) => {
           e.preventDefault();
           if (localPlan === "pro" && (file || file2)) void onStartBatch();
