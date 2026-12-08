@@ -58,6 +58,9 @@ export type UIStrings = {
   errorFormat: string;
   errorMemory: string;
   errorCorrupt: string;
+  exampleLabel: string;
+  exampleLoading: string;
+  exampleCredit: string;
   errorTargetSmall: string;
   errorTimeout: string;
   errorNoVideoTrack: string;
@@ -163,6 +166,9 @@ const en: UIStrings = {
   errorFormat: "That file is not a video we can read. Use MP4, MOV or WebM.",
   errorMemory: "The browser ran out of memory. Try a shorter clip or a lower resolution.",
   errorCorrupt: "That file looks damaged and could not be read.",
+  exampleLabel: "Load example clip",
+  exampleLoading: "Making the example clip…",
+  exampleCredit: "The example clip is generated in your browser — a 3-second 640×360 sample, nothing leaves your device.",
   errorTargetSmall: "Target must be at least 0.1 MB.",
   errorTimeout: "The job took too long. Try a shorter clip or a lower resolution.",
   errorNoVideoTrack: "No video track could be read from that file.",

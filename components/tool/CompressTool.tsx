@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { encodeClip, EncodeError, type EncodeResult } from "@/lib/compress/encode";
+import { EncodeError } from "@/lib/compress/encode";
+import { capabilityRunners } from "@/lib/capabilities";
 import {
   FREE_LIMITS,
   PRO_LIMITS,
-  bitrateForTarget,
   estimateMb,
   formatBytes,
   formatDuration,
@@ -40,7 +40,10 @@ type Progress = {
 };
 
 type JobResult = {
-  out: EncodeResult;
+  url: string;
+  bytes: number;
+  ext: string;
+  audio: boolean;
   inBytes: number;
   name: string;
 };
@@ -159,18 +162,61 @@ export default function CompressTool({
 
   const hasInput = Boolean(file) || (localPlan === "pro" && Boolean(file2));
 
+  const readMetaViaVideo = useCallback(async (f: File): Promise<Meta> => {
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.muted = true;
+    video.playsInline = true;
+    video.style.cssText = "position:fixed;left:-10000px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;";
+    const url = URL.createObjectURL(f);
+    video.src = url;
+    document.body.appendChild(video);
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const fail = () => reject(new Error("video-metadata-failed"));
+        video.onerror = fail;
+        video.onloadedmetadata = () => resolve();
+        setTimeout(() => {
+          if (video.readyState < 1) fail();
+        }, 20000);
+      });
+      if (!Number.isFinite(video.duration) || video.duration <= 0.05 || video.videoWidth < 2 || video.videoHeight < 2) {
+        throw new Error("video-metadata-failed");
+      }
+      return {
+        bytes: f.size,
+        seconds: video.duration,
+        width: video.videoWidth,
+        height: video.videoHeight,
+        fps: 30,
+        hasAudio: true,
+      };
+    } finally {
+      video.onerror = null;
+      video.onloadedmetadata = null;
+      video.remove();
+      URL.revokeObjectURL(url);
+    }
+  }, []);
+
   const readMeta = useCallback(async (f: File): Promise<Meta> => {
-    const buf = new Uint8Array(await f.arrayBuffer());
-    const d = await import("@/lib/compress/demux").then((m) => m.demux(buf));
-    if (!d.video) throw new Error("no-video");
-    return {
-      bytes: f.size,
-      seconds: d.durationUs / 1_000_000,
-      width: d.video.width,
-      height: d.video.height,
-      fps: d.video.fps,
-      hasAudio: (d.audio?.samples.length ?? 0) > 0,
-    };
+    try {
+      const buf = new Uint8Array(await f.arrayBuffer());
+      const d = await import("@/lib/compress/demux").then((m) => m.demux(buf));
+      if (!d.video) throw new Error("no-video");
+      return {
+        bytes: f.size,
+        seconds: d.durationUs / 1_000_000,
+        width: d.video.width,
+        height: d.video.height,
+        fps: d.video.fps,
+        hasAudio: (d.audio?.samples.length ?? 0) > 0,
+      };
+    } catch {
+      // The container table could not be parsed here; ask the browser's own
+      // decoder instead — a file it can play is a file this tool can compress.
+      return readMetaViaVideo(f);
+    }
   }, []);
 
   const onPickFile = useCallback(
@@ -192,16 +238,20 @@ export default function CompressTool({
         setFileError(strings.errorFormat);
         return;
       }
-      try {
-        const m = await readMeta(f);
-        if (!m.width || !m.height || !(m.seconds > 0)) throw new Error("bad");
-        setFile(f);
-        setMeta(m);
-      } catch {
-        setFile(null);
-        setMeta(null);
-        setFileError(strings.errorCorrupt);
-      }
+      // The file is accepted the moment it is picked: the button must become
+      // actionable then, not after metadata has been read (a slow or failed
+      // read must never leave the primary control greyed out). Metadata is
+      // read in the background for the estimate and the free-plan checks.
+      setFile(f);
+      setMeta(null);
+      readMeta(f)
+        .then((m) => {
+          if (!m.width || !m.height || !(m.seconds > 0)) throw new Error("bad");
+          setMeta(m);
+        })
+        .catch(() => {
+          setFileError(strings.errorCorrupt);
+        });
     },
     [readMeta, strings],
   );
@@ -228,23 +278,34 @@ export default function CompressTool({
   };
 
   const runOne = useCallback(
-    async (f: File, label: string, isPrimary: boolean): Promise<JobResult> => {
-      const m = await readMeta(f);
-      const dims = scaleDims(m.width, m.height, resolution);
-      const videoKbps = bitrateForTarget({ targetMb, seconds: m.seconds, width: dims.width, height: dims.height });
-      setProgress({ stage: "reading", percent: 5, secondsLeft: null });
-      const out = await encodeClip({
-        file: f,
-        width: dims.width,
-        height: dims.height,
-        fps: m.fps,
-        videoBitsPerSecond: videoKbps,
-        wantAudio: m.hasAudio,
-        onProgress: (p) => setProgress(p),
-      });
-      return { out, inBytes: m.bytes, name: label };
+    async (f: File, label: string, _isPrimary: boolean): Promise<JobResult> => {
+      // The bench runs through the site's declared capability runner, so the
+      // tool surface and the capability contract stay one implementation.
+      const res = await capabilityRunners["compress-to-target"]!(
+        { source: f, targetmb: String(targetMb), resolution, bitratekbps: String(bitrate) },
+        {},
+        (p) =>
+          setProgress({
+            stage: p.stage as Progress["stage"],
+            percent: p.percent,
+            secondsLeft: p.secondsLeft,
+          }),
+      );
+      if (res.status !== "success" || !res.file) {
+        // The runner reports the error code in `message`; the tool maps it.
+        throw new EncodeError(String(res.message ?? "file-corrupt"), res.message ?? "Compression failed.");
+      }
+      const audioKept = res.diagnostics?.find((d) => d.label === "Audio")?.value === "kept";
+      return {
+        url: res.file.url,
+        bytes: res.file.bytes,
+        ext: res.file.name.split(".").pop() ?? "mp4",
+        audio: audioKept,
+        inBytes: f.size,
+        name: label,
+      };
     },
-    [bitrate, readMeta, resolution, targetMb],
+    [bitrate, resolution, targetMb],
   );
 
   const onStart = useCallback(async () => {
@@ -280,7 +341,7 @@ export default function CompressTool({
     try {
       const res = await runOne(file, file.name, true);
       if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
-      objectUrl.current = URL.createObjectURL(res.out.blob);
+      objectUrl.current = res.url;
       setResult(res);
       appendRuns();
     } catch (err) {
@@ -326,7 +387,7 @@ export default function CompressTool({
     if (results.length) {
       const last = results[results.length - 1]!;
       if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
-      objectUrl.current = URL.createObjectURL(last.out.blob);
+      objectUrl.current = last.url;
       setResult(last);
     }
   }, [bitrate, file, file2, resolution, runOne, strings, targetError, targetMb]);
@@ -386,10 +447,17 @@ export default function CompressTool({
 
   const busy = Boolean(progress);
 
+  // The capability panel states its own terminal state, so a caller (and the
+  // acceptance run) can read "idle", "working", "success" or "error" from it.
+  const panelState = result ? "success" : progress ? "working" : error ? "error" : targetError ? "error" : "idle";
+
   return (
     <PaywallMoments>
       <form
         className="bench-form"
+        data-capability="compress-to-target"
+        data-operation="compress-to-target"
+        data-state={panelState}
         onSubmit={(e) => {
           e.preventDefault();
           if (localPlan === "pro" && (file || file2)) void onStartBatch();
@@ -400,6 +468,7 @@ export default function CompressTool({
           <input
             id="source"
             name="source"
+            data-tool-input="source"
             type="file"
             accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
             className="bench-file-input"
@@ -433,6 +502,7 @@ export default function CompressTool({
               <input
                 id="targetmb"
                 name="targetmb"
+                data-tool-input="targetmb"
                 type="number"
                 inputMode="decimal"
                 min={0.1}
@@ -454,13 +524,17 @@ export default function CompressTool({
             <select
               id="resolution"
               name="resolution"
-              value={resolution}
-              onChange={(e) => setResolution(e.target.value as ResolutionChoice)}
+              data-tool-input="resolution"
+              value={resolution === "original" ? "original" : `${resolution}p`}
+              onChange={(e) => {
+                const picked = e.target.value;
+                setResolution((picked === "720p" ? "720" : picked === "480p" ? "480" : picked === "360p" ? "360" : "original") as ResolutionChoice);
+              }}
             >
               <option value="original">{strings.resolutionOriginal}</option>
-              <option value="720">{strings.resolution720}</option>
-              <option value="480">{strings.resolution480}</option>
-              <option value="360">{strings.resolution360}</option>
+              <option value="720p">{strings.resolution720}</option>
+              <option value="480p">{strings.resolution480}</option>
+              <option value="360p">{strings.resolution360}</option>
             </select>
           </label>
 
@@ -472,6 +546,7 @@ export default function CompressTool({
               <input
                 id="bitratekbps"
                 name="bitratekbps"
+                data-tool-input="bitratekbps"
                 type="range"
                 min={100}
                 max={20000}
@@ -539,7 +614,7 @@ export default function CompressTool({
           </div>
         ) : null}
 
-        <p className="bench-error-inline" data-error role="alert" aria-live="polite">{error}</p>
+        <p className="bench-error-inline" data-error role="alert" aria-live="polite">{error ?? (targetError ? strings.errorTargetSmall : null)}</p>
 
         <div className="bench-actions">
           <label className="bench-plan-label" htmlFor="plan">
@@ -612,11 +687,11 @@ export default function CompressTool({
             </figure>
             <figure className="bench-number">
               <figcaption>{strings.resultCompressed}</figcaption>
-              <strong>{formatBytes(result.out.blob.size)}</strong>
+              <strong>{formatBytes(result.bytes)}</strong>
             </figure>
             <figure className="bench-number">
               <figcaption>{strings.resultSaved}</figcaption>
-              <strong>{Math.max(0, result.inBytes - result.out.blob.size) > 0 ? `−${formatBytes(Math.max(0, result.inBytes - result.out.blob.size))}` : "0 MB"}</strong>
+              <strong>{Math.max(0, result.inBytes - result.bytes) > 0 ? `−${formatBytes(Math.max(0, result.inBytes - result.bytes))}` : "0 MB"}</strong>
             </figure>
           </div>
           <video
@@ -630,10 +705,10 @@ export default function CompressTool({
             aria-label={strings.previewAria}
           />
           <p className="bench-audio-note">
-            {result.out.audio ? strings.audioKept : strings.audioDropped}
+            {result.audio ? strings.audioKept : strings.audioDropped}
           </p>
           <div className="bench-result-actions">
-            <a className="bench-primary bench-download" data-tool-download href={objectUrl.current ?? undefined} download={`compressed.${result.out.ext}`}>
+            <a className="bench-primary bench-download" data-tool-download href={objectUrl.current ?? undefined} download={`compressed.${result.ext}`}>
               {strings.download}
             </a>
             <button type="button" className="bench-link" onClick={() => void share()}>{strings.shareLabel}</button>
@@ -657,7 +732,7 @@ export default function CompressTool({
             <div key={i} className="bench-batch-row" data-batch-result>
               <span className="bench-batch-name">{r.name}</span>
               <span className="bench-batch-nums">
-                {formatBytes(r.inBytes)} → {formatBytes(r.out.blob.size)}
+                {formatBytes(r.inBytes)} → {formatBytes(r.bytes)}
               </span>
             </div>
           ))}

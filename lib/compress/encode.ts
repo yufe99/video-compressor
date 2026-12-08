@@ -62,10 +62,12 @@ export async function encodeClip(opts: EngineOpts): Promise<EncodeResult> {
       // honest: no audio we can keep
     }
   } catch (err) {
-    if (err instanceof DemuxError) {
-      throw new EncodeError(err.code === "format-unsupported" ? "format-unsupported" : "file-corrupt", err.message);
+    if (err instanceof DemuxError && err.code === "format-unsupported") {
+      throw new EncodeError("format-unsupported", err.message);
     }
-    throw new EncodeError("file-corrupt", "That file looks damaged and could not be read.");
+    // The container table could not be parsed; the browser's own decoder is
+    // the authority for playback, so keep going and let the element report a
+    // genuinely unreadable file.
   }
   onProgress({ stage: "reading", percent: 15, secondsLeft: null });
 

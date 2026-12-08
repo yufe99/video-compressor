@@ -56,7 +56,9 @@ export type DatasetRow = {
 export type Dataset = { columns: string[]; rows: DatasetRow[]; lastCheckedAt?: string };
 
 export type CapabilityRunContext = {
-  params: Record<string, string | number | boolean | string[]>;
+  // Optional: a runner that plans purely from its `values` argument (a file
+  // capabilities runner) never reads params, so it can run with none.
+  params?: Record<string, string | number | boolean | string[]>;
   dataset?: Dataset;
 };
 
@@ -74,20 +76,21 @@ export type CapabilityResult = {
 export type CapabilityRunner = (
   values: Record<string, CapabilityValue>,
   context: CapabilityRunContext,
+  onProgress?: (p: { stage: string; percent: number; secondsLeft: number | null }) => void,
 ) => Promise<CapabilityResult>;
 
 export function paramString(params: CapabilityRunContext["params"], key: string, fallback = ""): string {
-  const value = params[key];
+  const value = params?.[key];
   return typeof value === "string" ? value : fallback;
 }
 
 export function paramNumber(params: CapabilityRunContext["params"], key: string, fallback: number): number {
-  const value = Number(params[key]);
+  const value = Number(params?.[key]);
   return Number.isFinite(value) ? value : fallback;
 }
 
 export function paramList(params: CapabilityRunContext["params"], key: string): string[] {
-  const value = params[key];
+  const value = params?.[key];
   return Array.isArray(value) ? value.map(String) : [];
 }
 
