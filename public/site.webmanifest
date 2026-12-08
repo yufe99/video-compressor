@@ -1,0 +1,16 @@
+{
+  "name": "Video Compressor",
+  "short_name": "Video Compressor",
+  "description": "Compress video in your browser to any target size — no upload, no sign-up, no watermark. Free to use; upgrade for the hardware fast lane, 4K and batch runs.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#e8ecf1",
+  "theme_color": "#e8ecf1",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

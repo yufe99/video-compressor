@@ -1,0 +1,342 @@
+{
+  "title": "Video Compressor Pricing — Free, Pro and Studio",
+  "description": "Video Compressor pricing: compress free in your browser, Pro at $9 a month for hardware encoding and batch runs, Studio at $24 a month, plus a $4 one-off pack.",
+  "h1": "Video Compressor pricing",
+  "heroText": "Choose a plan when the free monthly allowance is not enough. Pro adds the browser's hardware encoder and multi-file runs, Studio adds larger batches and higher-resolution sources, and a one-off pack covers the odd extra clip.",
+  "ctas": [
+    {
+      "label": "Start Pro — $4.50 for your first month",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "pro",
+      "provider": "stripe"
+    },
+    {
+      "label": "Compress a video free",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Start Studio — $24 a month",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio",
+      "provider": "stripe"
+    },
+    {
+      "label": "Start Pro yearly — $7.50 a month",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "pro-annual",
+      "provider": "stripe"
+    },
+    {
+      "label": "Start Studio yearly — $20 a month",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio-annual",
+      "provider": "stripe"
+    },
+    {
+      "label": "Buy the fast-lane pack — $4 once",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "fast-lane-pack",
+      "provider": "stripe"
+    },
+    {
+      "label": "Read the refund terms",
+      "href": "/refunds/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "The plans",
+      "body": "Every plan runs on your own device; what changes is how much you can compress, how fast, and how many files at once.",
+      "items": [
+        {
+          "title": "Free — for the occasional clip",
+          "body": "$0. Compress a video in your browser, with no watermark, no ads, nothing uploaded and no queue to wait in, then download the result straight away."
+        },
+        {
+          "title": "Pro — for people sending clips every week",
+          "body": "$4.50 for your first month (new customers only), then $9 a month. The job runs on the browser's hardware encoder rather than the slower software path, several videos can be compressed in one run, and every platform preset comes with an exact custom target size."
+        },
+        {
+          "title": "Pro — for people who will use it all year",
+          "body": "$7.50 a month, billed $90 yearly, which saves 17% against paying month by month. The same plan as Pro, with the hardware encoder, multi-file runs and an exact custom target size."
+        },
+        {
+          "title": "Studio — for teams and busy operators",
+          "body": "$24 a month. The largest allowance on the ladder, the biggest batches, an exact target size with a second pass, presets you save yourself and priority support."
+        },
+        {
+          "title": "Studio — for the same buyers, billed once for the year",
+          "body": "$20 a month, billed $240 yearly, which saves 17% against paying month by month. The same Studio entitlements, paid once for the year."
+        },
+        {
+          "title": "Fast-Lane Pack — for the odd clip between renewals",
+          "body": "$4 once, for 10 fast-lane compressions that never expire. Spend them whenever you like, because a pack is a single payment and does not run out by the month."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "What separates the plans",
+      "body": "The rows below are the differences; everything else is the same in all three.",
+      "table": {
+        "caption": "Plan differences",
+        "columns": [
+          "Feature",
+          "Free",
+          "Pro",
+          "Studio"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Compressions per month",
+              "20",
+              "100",
+              "500"
+            ],
+            "status": "working",
+            "recordKey": "price-allowance",
+            "observedAt": "2026-12-06",
+            "sourceUrl": "https://site.example/pricing/"
+          },
+          {
+            "cells": [
+              "Source resolution",
+              "Up to 1080p",
+              "Up to 4K",
+              "Up to 4K at 60fps"
+            ],
+            "status": "working",
+            "recordKey": "price-resolution",
+            "observedAt": "2026-12-06",
+            "sourceUrl": "https://site.example/pricing/"
+          },
+          {
+            "cells": [
+              "Clip length",
+              "Up to 5 minutes",
+              "Up to 60 minutes",
+              "Up to 120 minutes"
+            ],
+            "status": "working",
+            "recordKey": "price-duration",
+            "observedAt": "2026-12-06",
+            "sourceUrl": "https://site.example/pricing/"
+          },
+          {
+            "cells": [
+              "Videos per run",
+              "1",
+              "Up to 5",
+              "Up to 20"
+            ],
+            "status": "working",
+            "recordKey": "price-batch",
+            "observedAt": "2026-12-06",
+            "sourceUrl": "https://site.example/pricing/"
+          },
+          {
+            "cells": [
+              "Encoding path",
+              "Software, in the browser",
+              "Hardware-accelerated, in the browser",
+              "Hardware-accelerated, in the browser"
+            ],
+            "status": "working",
+            "recordKey": "price-encoding",
+            "observedAt": "2026-12-06",
+            "sourceUrl": "https://site.example/pricing/"
+          },
+          {
+            "cells": [
+              "Target size",
+              "Preset targets",
+              "Exact custom target",
+              "Exact target, with a second pass"
+            ],
+            "status": "working",
+            "recordKey": "price-target",
+            "observedAt": "2026-12-06",
+            "sourceUrl": "https://site.example/pricing/"
+          },
+          {
+            "cells": [
+              "Presets you save",
+              "None",
+              "None",
+              "Saved in your account"
+            ],
+            "status": "working",
+            "recordKey": "price-presets",
+            "observedAt": "2026-12-06",
+            "sourceUrl": "https://site.example/pricing/"
+          },
+          {
+            "cells": [
+              "Support",
+              "Standard email",
+              "Standard email",
+              "Priority"
+            ],
+            "status": "working",
+            "recordKey": "price-support",
+            "observedAt": "2026-12-06",
+            "sourceUrl": "https://site.example/pricing/"
+          }
+        ],
+        "lastCheckedAt": "2026-12-06"
+      }
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "The questions people ask before they pay, answered plainly."
+    },
+    {
+      "id": "trust",
+      "title": "Paying safely",
+      "body": "Payments run through Stripe's secure checkout, and every plan runs under the [terms of use](/terms/). If something looks wrong on an invoice, [write to us](/contact/) and we will look at it."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What happens when I cancel?",
+      "answer": "Cancelling stops the next renewal. The plan you have paid for keeps working until the end of the period you have already paid for, and then it ends. You can start it again whenever you want."
+    },
+    {
+      "question": "Do unused compressions carry over?",
+      "answer": "No. The allowance belongs to the billing cycle it was paid for and resets at the start of the next one, so anything left over is not added to the next month."
+    },
+    {
+      "question": "Which payment methods can I use?",
+      "answer": "Card, Apple Pay, Google Pay, Link and PayPal, all handled by Stripe. Yearly plans are charged once for the whole year, and the fast-lane pack is a single payment that never renews."
+    },
+    {
+      "question": "What does yearly billing change?",
+      "answer": "Only the price and the date you are billed. Yearly plans carry the same allowance, the same source resolution and the same batch size as the monthly plan of the same name."
+    },
+    {
+      "question": "Can I get a refund?",
+      "answer": "Refund terms are set out on the [refunds page](/refunds/), including what a cancelled plan keeps and how long a paid period lasts. If the answer you need is not there, [write to us](/contact/) and we will sort it out."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#org",
+        "name": "Video Compressor",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "Product",
+        "@id": "https://site.example/pricing/#plans",
+        "name": "Video Compressor plans",
+        "url": "https://site.example/pricing/",
+        "description": "Compression plans for Video Compressor, from a free monthly allowance to paid hardware-accelerated and batch runs.",
+        "brand": {
+          "@type": "Brand",
+          "name": "Video Compressor"
+        },
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Free",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro",
+            "price": "9",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro",
+            "price": "90",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio",
+            "price": "24",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio",
+            "price": "240",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Fast-Lane Pack",
+            "price": "4",
+            "priceCurrency": "USD"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://site.example/pricing/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What happens when I cancel?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cancelling stops the next renewal. The plan you have paid for keeps working until the end of the period you have already paid for, and then it ends."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do unused compressions carry over?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The allowance belongs to the billing cycle it was paid for and resets at the start of the next one."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which payment methods can I use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Card, Apple Pay, Google Pay, Link and PayPal, all handled by Stripe. Yearly plans are charged once for the whole year."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does yearly billing change?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Only the price and the date you are billed. Yearly plans carry the same allowance, the same source resolution and the same batch size as the monthly plan of the same name."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I get a refund?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Refund terms are set out on the refunds page, including what a cancelled plan keeps and how long a paid period lasts."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "available": [
+    "/images/account-usage.png",
+    "/images/contact-notebook.png",
+    "/images/home-bench-hero.png",
+    "/images/home-free-plan-limits.png",
+    "/images/home-how-it-works.png",
+    "/images/home-platform-presets.png",
+    "/images/pricing-payment.png",
+    "/images/vision-manifest.json",
+    "/images/entities/preset-discord.svg",
+    "/images/entities/preset-whatsapp-status.svg",
+    "/images/entities/preset-email-attachment.svg",
+    "/images/entities/price-allowance.svg",
+    "/images/entities/price-resolution.svg",
+    "/images/entities/price-duration.svg",
+    "/images/entities/price-batch.svg",
+    "/images/entities/price-encoding.svg",
+    "/images/entities/price-target.svg",
+    "/images/entities/price-presets.svg",
+    "/images/entities/price-support.svg",
+    "/images/entities/compress10mb-processing-location.svg",
+    "/images/entities/videocompressors-processing-location.svg",
+    "/images/entities/veed-processing-location.svg"
+  ],
+  "missing": []
+}
