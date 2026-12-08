@@ -37,6 +37,7 @@ function PlanCard({
 export default function PricingPage({ content, config, route }: NativeRouteProps) {
   const s = uiStringsFor(config.language);
   const { h1, heroText, sections } = content;
+  const plans = sections.find((sec) => sec.id === "plans");
   const comparison = sections.find((sec) => sec.id === "comparison");
   const faq = content.faq ?? [];
 
@@ -57,6 +58,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
           <section className="section" aria-labelledby="plans-heading">
             <div className="wrap">
               <h2 id="plans-heading">{s.pricingComparable}</h2>
+              {plans?.body ? <p>{renderCopy(plans.body)}</p> : null}
 
               <div className="pricing-grid">
                 <PlanCard tierId={TIER_FREE} recommended={false}>
@@ -65,6 +67,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     $0
                     <span className="per"> / forever</span>
                   </p>
+                  <p className="tier-note">For the occasional clip</p>
                   <ul>
                     <li>20 compressions a month</li>
                     <li>One file at a time</li>
@@ -84,6 +87,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <span className="per"> / month</span>
                   </p>
                   <p className="tier-note">First month $4.50</p>
+                  <p className="tier-note">For people sending clips every week</p>
                   <ul>
                     <li>100 compressions a month</li>
                     <li>Up to 5 videos in one run</li>
@@ -103,8 +107,10 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <span className="per"> / year</span>
                   </p>
                   <p className="tier-note">
-                    {s.pricingBilledYearly} — works out at $7.50 a month
+                    {s.pricingBilledYearly} — works out at $7.50 a month (
+                    {s.pricingSave})
                   </p>
+                  <p className="tier-note">For people who will use it all year</p>
                   <ul>
                     <li>100 compressions a month</li>
                     <li>Up to 5 videos in one run</li>
@@ -123,6 +129,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     $24
                     <span className="per"> / month</span>
                   </p>
+                  <p className="tier-note">For teams sending clips every day</p>
                   <ul>
                     <li>500 compressions a month</li>
                     <li>Up to 10 videos in one run</li>
@@ -142,8 +149,10 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <span className="per"> / year</span>
                   </p>
                   <p className="tier-note">
-                    {s.pricingBilledYearly} — works out at $20 a month
+                    {s.pricingBilledYearly} — works out at $20 a month (
+                    {s.pricingSave})
                   </p>
+                  <p className="tier-note">For people who will use it all year</p>
                   <ul>
                     <li>500 compressions a month</li>
                     <li>Up to 10 videos in one run</li>
@@ -162,6 +171,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     $4
                     <span className="per"> once</span>
                   </p>
+                  <p className="tier-note">Three passes when you need them</p>
                   <ul>
                     <li>3 Fast-Lane passes</li>
                     <li>Each pass up to 30 minutes and 4K</li>
