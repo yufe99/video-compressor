@@ -21,6 +21,8 @@
 // observable.
 const cspManifestCache = new WeakMap();
 
+import { handleApi } from "./backend/api.mjs";
+
 function loadCspManifest(env, requestUrl) {
   let cached = cspManifestCache.get(env.ASSETS);
   if (!cached) {
@@ -114,10 +116,22 @@ export default {
   async fetch(request, env) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
+    const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/")) {
+      const apiResponse = await handleApi(request, env);
+      const apiHeaders = new Headers(apiResponse.headers);
+      if (env.SHIPSITE_ENVIRONMENT === "preview") apiHeaders.set("X-Robots-Tag", "noindex, nofollow");
+      return new Response(apiResponse.body, { status: apiResponse.status, headers: apiHeaders });
+    }
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
-    const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
+    const cacheControl = cacheControlFor(url.pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);
+    // A preview (any host that is not the site's production domain) keeps
+    // every page out of search: the header on every page and redirect.
+    if (env.SHIPSITE_ENVIRONMENT === "preview" && response.status < 400) {
+      headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
     // The assets layer answers a miss (404) with no Content-Type header at
     // all. Paired with the nosniff header this worker always sets, firefox
     // reports any such script/style miss as `blocked due to MIME type ("")

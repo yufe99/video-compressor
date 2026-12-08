@@ -50,7 +50,7 @@
         },
         {
           "title": "Estimate, then encode",
-          "body": "The page shows the expected size before encoding starts. Compression uses [an open-source transcoding library that works inside the browser](https://github.com/ffmpegwasm/ffmpeg.wasm). When available, it uses [the browser's hardware video encoder](https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API) for the faster path."
+          "body": "The page reads the file, re-encodes the video and its audio in the browser, and writes a new MP4. When the browser has a hardware video encoder, that faster path is used."
         },
         {
           "title": "Download the result",
@@ -96,8 +96,8 @@
           {
             "cells": [
               "Discord",
-              "8 MB or 25 MB",
-              "Published Discord preset list on videocompressors.com, not the platform's own page, read 2026-12-06"
+              "20 MB",
+              "Published Discord preset list on videocompressors.com, not the platform's own page, read 2026-12-08"
             ],
             "status": "working",
             "recordKey": "preset-discord",
@@ -105,7 +105,7 @@
               "ev_030",
               "ev_041"
             ],
-            "observedAt": "2026-12-06",
+            "observedAt": "2026-12-08",
             "sourceUrl": "https://videocompressors.com/"
           },
           {
@@ -135,12 +135,41 @@
               "ev_037",
               "ev_041"
             ],
-            "observedAt": "2026-12-06",
+            "observedAt": "2026-12-08",
             "sourceUrl": "https://www.kapwing.com/tools/compress-video"
+          },
+          {
+            "cells": [
+              "WeChat",
+              "25 MB",
+              "Published WeChat file-size limit on weixin.qq.com, not a preset list, read 2026-12-08"
+            ],
+            "status": "working",
+            "recordKey": "preset-wechat",
+            "evidenceRefs": [
+              "ev_041"
+            ],
+            "observedAt": "2026-12-08",
+            "sourceUrl": "https://weixin.qq.com/"
           }
         ],
-        "lastCheckedAt": "2026-12-06"
+        "lastCheckedAt": "2026-12-08"
       }
+    },
+    {
+      "id": "sister-sites",
+      "title": "Part of a small tool family",
+      "body": "Video Compressor shrinks video files. Its sister site does a different job: videotoaudio.site pulls the audio out of a video when you want the soundtrack instead of the picture. Use this page to make a file smaller, and videotoaudio.site when you want the sound. The MP4 compressor page goes deeper on the MP4 format.",
+      "items": [
+        {
+          "title": "videotoaudio.site",
+          "body": "Extract the audio track from a video in your browser, the same way: nothing uploaded, no signup, download the audio when it is done."
+        },
+        {
+          "title": "MP4 compressor",
+          "body": "The MP4 format in depth: what compressing an MP4 changes, which settings matter, and how to hit an exact file size."
+        }
+      ]
     },
     {
       "id": "start-now",

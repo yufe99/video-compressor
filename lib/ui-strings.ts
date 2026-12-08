@@ -1,54 +1,216 @@
-// The words the site's own code writes, in every language the site serves.
-//
-// Page copy lives in content/*.json. Everything else a visitor reads comes
-// from here: a tool's labels, buttons, placeholders, progress and result
-// states, error messages and their fixes, aria-labels, the header's and the
-// footer's own words. A component never writes a sentence inline.
-//
-// How a page uses it: the page (a server component) knows its language
-// (the resolved locale's code, or siteConfig.language) and passes
-// `uiStringsFor(language)` to its "use client" tool as a prop; the tool
-// renders `t.someKey`. This module imports nothing, so a client component
-// that does import it ships only these strings, never lib/site-config.json.
-// A new language is then a data change: add its entry below and its pages
-// under /{code}/, and no component changes.
-//
-// The site's to write and extend: the starter ships it empty.
+// Every word the site's own code writes for a visitor lives here, by key.
+// Pages pass uiStringsFor(language) to client tools as props; client
+// components never import lib/site-config and never write sentences inline.
 
-/** Every string the site's code uses, in the primary language. */
-const primary = {
-  // toolStart: "Start",
-  // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
-} satisfies Record<string, string>;
+export type UIStrings = {
+  // chrome
+  skipLink: string;
+  mainNav: string;
+  openMenu: string;
+  closeMenu: string;
+  footerNote: string;
 
-export type UiStringKey = keyof typeof primary;
-export type UiStrings = Record<UiStringKey, string>;
+  // tool: compress-to-target
+  fileLabel: string;
+  chooseFile: string;
+  acceptedFormats: string;
+  targetLabel: string;
+  targetPh: string;
+  resolutionLabel: string;
+  resolutionOriginal: string;
+  resolution720: string;
+  resolution480: string;
+  resolution360: string;
+  presetLabel: string;
+  presetDiscord: string;
+  presetWhatsapp: string;
+  presetEmail: string;
+  presetWechat: string;
+  presetSourceLabel: string;
+  waitTitle: string;
+  waitFreeLabel: string;
+  waitPaidLabel: string;
+  dismissLabel: string;
+  estimateLabel: string;
+  startNotReady: string;
+  startReady: string;
+  stageReading: string;
+  stageEncoding: string;
+  stageWriting: string;
+  stepReading: string;
+  stepEncoding: string;
+  stepWriting: string;
+  timeLeft: string;
+  resultOriginal: string;
+  resultCompressed: string;
+  resultSaved: string;
+  download: string;
+  again: string;
+  shareLabel: string;
+  shareCopied: string;
+  previewAria: string;
+  playAria: string;
+  pauseAria: string;
+  audioKept: string;
+  audioDropped: string;
+  fileRowAria: string;
+  errorEncoder: string;
+  errorFormat: string;
+  errorMemory: string;
+  errorCorrupt: string;
+  errorTargetSmall: string;
+  errorTimeout: string;
+  errorNoVideoTrack: string;
+  retry: string;
+  freeLimitsLine: string;
+  freeRunsUsed: string;
+  freeRunsLimit: string;
+  freeLimitHit: string;
+  freeLimitWorkaround: string;
+  presetChanged: string;
 
-/** Each secondary language, keyed by its locale code ("es", "pt"). Written
- * for that market, not translated word for word: its examples, units and
- * genres are the ones its visitors know. A key left out shows the primary
- * text, which QA reports on that locale's pages. */
-const translations: Record<string, Partial<UiStrings>> = {
+  // platform preset table
+  presetTableTitle: string;
+  presetTableNote: string;
+  presetDiscordNote: string;
+  presetWhatsappNote: string;
+  presetEmailNote: string;
+  presetWechatNote: string;
+  presetSuggested: string;
+  presetUnverified: string;
+
+  // contact form
+  contactFormTitle: string;
+  contactNameLabel: string;
+  contactEmailLabel: string;
+  contactMessageLabel: string;
+  contactSubmit: string;
+  contactSending: string;
+  contactSent: string;
+  contactFailed: string;
+  contactConsent: string;
+
+  // pricing
+  pricingMonthly: string;
+  pricingYearly: string;
+  pricingSave: string;
+  pricingBilledYearly: string;
+  pricingFreeCta: string;
+  pricingProCta: string;
+  pricingComparable: string;
+  pricingAnchorNote: string;
+  pricingComingSoon: string;
+  paymentsNotConnected: string;
+  marketComparisonTitle: string;
+  readTheirPricing: string;
+
+  // generic
+  backToTool: string;
+  minutes: string;
 };
 
-/** The strings of one language, the primary text filling any key it lacks. */
-export function uiStringsFor(language: string): UiStrings {
-  const code = (language || "").trim().toLowerCase();
-  const own = translations[code] ?? translations[code.split("-")[0]] ?? {};
-  return { ...primary, ...own } as UiStrings;
-}
+const en: UIStrings = {
+  skipLink: "Skip to content",
+  mainNav: "Main navigation",
+  openMenu: "Open menu",
+  closeMenu: "Close menu",
+  footerNote: "",
 
-/** Fill "{name}" slots: formatMessage(t.toolErrorTooLarge, { limit: "50 MB" }). */
-export function formatMessage(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (slot, name: string) => (name in values ? String(values[name]) : slot));
-}
+  fileLabel: "Video file",
+  chooseFile: "Choose video file",
+  acceptedFormats: "Accepted formats: MP4, MOV and WebM",
+  targetLabel: "Target size",
+  targetPh: "MB",
+  resolutionLabel: "Resolution",
+  resolutionOriginal: "Original",
+  resolution720: "720p",
+  resolution480: "480p",
+  resolution360: "360p",
+  presetLabel: "Platform preset",
+  presetDiscord: "Discord — 20 MB",
+  presetWhatsapp: "WhatsApp Status — 16 MB",
+  presetEmail: "Email attachment — 25 MB",
+  presetWechat: "WeChat — 25 MB",
+  presetSourceLabel: "Read from",
+  waitTitle: "Faster lane",
+  waitFreeLabel: "Free path",
+  waitPaidLabel: "Pro path",
+  dismissLabel: "Not now",
+  estimateLabel: "Estimated output",
+  startNotReady: "Add a video and set a target size",
+  startReady: "Compress to target",
+  stageReading: "Reading your video",
+  stageEncoding: "Encoding video",
+  stageWriting: "Writing the file",
+  stepReading: "Read the file",
+  stepEncoding: "Encode the video",
+  stepWriting: "Write the file",
+  timeLeft: "about {seconds} s left",
+  resultOriginal: "Original",
+  resultCompressed: "Compressed",
+  resultSaved: "Saved",
+  download: "Download MP4",
+  again: "Compress another",
+  shareLabel: "Copy Video Compressor link",
+  shareCopied: "Link copied",
+  previewAria: "Preview of the compressed video",
+  playAria: "Play preview",
+  pauseAria: "Pause preview",
+  audioKept: "Audio kept from your file",
+  audioDropped: "This video has no AAC audio track we can keep, so the result is video only.",
+  fileRowAria: "Your video file",
+  errorEncoder: "This browser cannot encode video here. Try another browser or send us a note.",
+  errorFormat: "That file is not a video we can read. Use MP4, MOV or WebM.",
+  errorMemory: "The browser ran out of memory. Try a shorter clip or a lower resolution.",
+  errorCorrupt: "That file looks damaged and could not be read.",
+  errorTargetSmall: "Target must be at least 0.1 MB.",
+  errorTimeout: "The job took too long. Try a shorter clip or a lower resolution.",
+  errorNoVideoTrack: "No video track could be read from that file.",
+  retry: "Try again",
+  freeLimitsLine: "Free: 20 compressions a month, clips up to 1080p and 5 minutes, one at a time.",
+  freeRunsUsed: "{used} of {limit} free compressions used this month",
+  freeRunsLimit: "20 free compressions a month; one at a time, up to 1080p and 5 minutes",
+  freeLimitHit: "You have used your 20 free compressions this month. The next one starts again with the next month, or trim the clip and keep going.",
+  freeLimitWorkaround: "Trim the clip to under 5 minutes and it counts as a new compression.",
+  presetChanged: "Preset applied",
 
-/** A number as this language writes it (1,234.5 or 1.234,5). */
-export function formatNumber(value: number, language: string, options?: Intl.NumberFormatOptions): string {
-  return new Intl.NumberFormat(language || "en", options).format(value);
-}
+  presetTableTitle: "Platform size limits and where each figure was read",
+  presetTableNote: "Figures are suggestions read from published pages on the dates shown, not guarantees.",
+  presetDiscordNote: "Discord reads 20 MB per upload.",
+  presetWhatsappNote: "WhatsApp Status reads 16 MB per status.",
+  presetEmailNote: "Email attachment reads 25 MB per message.",
+  presetWechatNote: "WeChat reads 25 MB per file.",
+  presetSuggested: "Suggested target",
+  presetUnverified: "Not verified on a published page; a suggested target only.",
 
-/** A price in its own currency, as this language writes it (R$ 29,90, 9,99 €). */
-export function formatPrice(amount: number, currency: string, language: string): string {
-  return new Intl.NumberFormat(language || "en", { style: "currency", currency }).format(amount);
+  contactFormTitle: "Send a note",
+  contactNameLabel: "Your name",
+  contactEmailLabel: "Reply email",
+  contactMessageLabel: "Your message",
+  contactSubmit: "Send message",
+  contactSending: "Sending…",
+  contactSent: "Thanks — your note is stored and we read it.",
+  contactFailed: "That did not go through. Please email hello@videocompressor.cc instead.",
+  contactConsent: "We store only what you write here, on this site, to reply to you.",
+
+  pricingMonthly: "Monthly",
+  pricingYearly: "Yearly",
+  pricingSave: "Yearly saves two months",
+  pricingBilledYearly: "billed yearly",
+  pricingFreeCta: "Compress free",
+  pricingProCta: "See what Pro adds",
+  pricingComparable: "The plans compared",
+  pricingAnchorNote: "Anchor prices read from FreeConvert, Clideo and VEED on 2026-12-08.",
+  pricingComingSoon: "Coming soon",
+  paymentsNotConnected: "Checkout is not connected on this build yet; the prices above are what a connected checkout will charge.",
+  marketComparisonTitle: "How the price compares",
+  readTheirPricing: "Read their pricing",
+
+  backToTool: "Back to the compression bench",
+  minutes: "min",
+};
+
+export function uiStringsFor(language: string): UIStrings {
+  void language;
+  return en;
 }

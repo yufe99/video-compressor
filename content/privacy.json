@@ -25,6 +25,11 @@
       ]
     },
     {
+      "id": "your-files",
+      "title": "Your files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as the output size and whether it met its target), never the video itself. Your compressed file is written to your own downloads folder; we keep nothing and have nowhere to delete it from."
+    },
+    {
       "id": "what-we-store",
       "title": "What we store",
       "body": "Three kinds of information, and nothing else.",
