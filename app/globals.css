@@ -411,15 +411,15 @@ body {
   border-radius: var(--radius-tag);
   border: 1px solid #3a4754;
   background: transparent;
-  color: #c8d0da;
+  color: #b3becc;
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
-.bench-chip:hover { border-color: var(--accent); color: #e8ecf1; }
-.bench-chip:focus-visible { border-color: var(--accent); color: #e8ecf1; outline: 2px solid var(--accent); outline-offset: 2px; }
+.bench-chip:hover { border-color: var(--accent); color: #b3becc; }
+.bench-chip:focus-visible { border-color: var(--accent); color: #b3becc; outline: 2px solid var(--accent); outline-offset: 2px; }
 .bench-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
 .tool-matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px; }
 .tool-matrix figure { margin: 0; padding: 20px; border: 1px solid #3a4754; border-radius: 12px; background: #ffffff; }
