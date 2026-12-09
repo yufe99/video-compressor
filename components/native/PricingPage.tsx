@@ -13,9 +13,6 @@ import type { NativeRouteProps } from "./registry";
 const TIER_FREE = "free";
 const TIER_PRO = "pro";
 const TIER_PRO_ANNUAL = "pro-annual";
-const TIER_STUDIO = "studio";
-const TIER_STUDIO_ANNUAL = "studio-annual";
-const TIER_FAST_LANE = "fast-lane-pack";
 
 function PlanCard({
   tierId,
@@ -86,7 +83,6 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     $9
                     <span className="per"> / month</span>
                   </p>
-                  <p className="tier-note">First month $4.50</p>
                   <p className="tier-note">For people sending clips every week</p>
                   <ul>
                     <li>100 compressions a month</li>
@@ -123,64 +119,6 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   </button>
                 </PlanCard>
 
-                <PlanCard tierId={TIER_STUDIO} recommended={false}>
-                  <h3>Studio</h3>
-                  <p className="price">
-                    $24
-                    <span className="per"> / month</span>
-                  </p>
-                  <p className="tier-note">For teams sending clips every day</p>
-                  <ul>
-                    <li>500 compressions a month</li>
-                    <li>Up to 10 videos in one run</li>
-                    <li>Sources up to 4K and 120 minutes</li>
-                    <li>Hardware-accelerated encoder</li>
-                    <li>Exact custom target size</li>
-                  </ul>
-                  <button type="button" className="btn btn-primary" disabled>
-                    {s.pricingComingSoon}
-                  </button>
-                </PlanCard>
-
-                <PlanCard tierId={TIER_STUDIO_ANNUAL} recommended={false}>
-                  <h3>Studio</h3>
-                  <p className="price">
-                    $240
-                    <span className="per"> / year</span>
-                  </p>
-                  <p className="tier-note">
-                    {s.pricingBilledYearly} — works out at $20 a month (
-                    {s.pricingSave})
-                  </p>
-                  <p className="tier-note">For people who will use it all year</p>
-                  <ul>
-                    <li>500 compressions a month</li>
-                    <li>Up to 10 videos in one run</li>
-                    <li>Sources up to 4K and 120 minutes</li>
-                    <li>Hardware-accelerated encoder</li>
-                    <li>Exact custom target size</li>
-                  </ul>
-                  <button type="button" className="btn btn-primary" disabled>
-                    {s.pricingComingSoon}
-                  </button>
-                </PlanCard>
-
-                <PlanCard tierId={TIER_FAST_LANE} recommended={false}>
-                  <h3>Fast-Lane Pack</h3>
-                  <p className="price">
-                    $4
-                    <span className="per"> once</span>
-                  </p>
-                  <p className="tier-note">Three passes when you need them</p>
-                  <ul>
-                    <li>3 Fast-Lane passes</li>
-                    <li>Each pass up to 30 minutes and 4K</li>
-                    <li>Passes expire six months from purchase</li>
-                  </ul>
-                  <button type="button" className="btn btn-primary" disabled>
-                    {s.pricingComingSoon}
-                  </button>
-                </PlanCard>
               </div>
             </div>
           </section>

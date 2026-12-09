@@ -1,6 +1,6 @@
 {
-  "title": "Video Compressor Pricing — Free, Pro and Studio",
-  "description": "Video Compressor pricing: Free $0 with 20 compressions a month, Pro $9 a month, Pro $90 a year, Studio $24 a month, Studio $240 a year, and the Fast-Lane Pack $4 once. Every plan runs in your browser — nothing is uploaded.",
+  "title": "Video Compressor Pricing — Free and Pro",
+  "description": "Video Compressor pricing: Free $0 with 20 compressions a month, Pro at $9 a month or $90 a year. Every plan runs in your browser — nothing is uploaded.",
   "route": "/pricing/",
   "frozen": true,
   "schema": {
@@ -9,7 +9,7 @@
       {
         "@type": "WebPage",
         "name": "Video Compressor Pricing",
-        "description": "Video Compressor pricing: Free $0 with 20 compressions a month, Pro $9 a month, Pro $90 a year, Studio $24 a month, Studio $240 a year, and the Fast-Lane Pack $4 once. Every plan runs in your browser — nothing is uploaded.",
+        "description": "Video Compressor pricing: Free $0 with 20 compressions a month, Pro at $9 a month or $90 a year. Every plan runs in your browser — nothing is uploaded.",
         "url": "https://videocompressor.biz/pricing/"
       },
       {
@@ -37,22 +37,6 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Pro raises the monthly allowance to 100 compressions, allows up to 5 videos in one run, raises the source ceiling to 4K and 60 minutes, switches the encoder to the hardware-accelerated path and unlocks an exact custom target size."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What does Studio add over Pro?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Studio raises the monthly allowance to 500 compressions, allows up to 10 videos in one run and raises the source ceiling to 4K and 120 minutes. The encoder stays on the hardware-accelerated path and the exact custom target size stays."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What is the Fast-Lane Pack?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "The Fast-Lane Pack is $4 once and includes 3 Fast-Lane passes, each pass good for a run up to 30 minutes and 4K. Each pass expires six months from purchase."
             }
           },
           {
@@ -89,7 +73,7 @@
           {
             "@type": "Offer",
             "itemOffered": "Video Compressor Pro",
-            "description": "$9 a month, first month $4.50.",
+            "description": "$9 a month.",
             "price": "9",
             "priceCurrency": "USD",
             "priceSpecification": { "@type": "PriceSpecification", "billingPeriod": "P1M" },
@@ -102,32 +86,6 @@
             "price": "90",
             "priceCurrency": "USD",
             "priceSpecification": { "@type": "PriceSpecification", "billingPeriod": "P1Y" },
-            "availability": "https://schema.org/InStock"
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": "Video Compressor Studio",
-            "description": "$24 a month.",
-            "price": "24",
-            "priceCurrency": "USD",
-            "priceSpecification": { "@type": "PriceSpecification", "billingPeriod": "P1M" },
-            "availability": "https://schema.org/InStock"
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": "Video Compressor Studio",
-            "description": "$240 a year, billed yearly.",
-            "price": "240",
-            "priceCurrency": "USD",
-            "priceSpecification": { "@type": "PriceSpecification", "billingPeriod": "P1Y" },
-            "availability": "https://schema.org/InStock"
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": "Video Compressor Fast-Lane Pack",
-            "description": "$4 once, 3 Fast-Lane passes.",
-            "price": "4",
-            "priceCurrency": "USD",
             "availability": "https://schema.org/InStock"
           }
         ]
@@ -147,7 +105,7 @@
       "id": "plans",
       "heading": "The plans",
       "headingLevel": 2,
-      "body": "Free is the default and stays free forever. Pro is the tier a visitor should land on, and Studio is the tier for people who send clips every day. The Fast-Lane Pack is a one-time purchase of three passes for the runs that outgrow a monthly allowance. Every plan runs the same encoder in your browser; the plans differ in how much they let through.",
+      "body": "Free is the default and stays free forever. Pro is the tier a visitor should land on. Every plan runs the same encoder in your browser; the plans differ in how much they let through. Pro is priced against the pure-compression tools this site is compared with — FreeConvert at $9.99–29.99 a month, Clideo at $9 a month and VEED at $12 a month — and it sits inside that range.",
       "items": [
         {
           "title": "Free — for the occasional clip",
@@ -155,23 +113,11 @@
         },
         {
           "title": "Pro — for people sending clips every week",
-          "body": "$9 a month, first month $4.50. One hundred compressions a month, up to 5 videos in one run, sources up to 4K and 60 minutes, the hardware-accelerated encoder, and an exact custom target size. This is the tier a visitor should land on."
+          "body": "$9 a month. One hundred compressions a month, up to 5 videos in one run, sources up to 4K and 60 minutes, the hardware-accelerated encoder, and an exact custom target size. This is the tier a visitor should land on."
         },
         {
           "title": "Pro — for people who will use it all year",
           "body": "$90 a year, billed yearly, which works out at $7.50 a month. The same allowance as Pro monthly, billed once a year instead of twelve times."
-        },
-        {
-          "title": "Studio — for teams sending clips every day",
-          "body": "$24 a month. Five hundred compressions a month, up to 10 videos in one run, and sources up to 4K and 120 minutes. The encoder stays on the hardware-accelerated path and the exact custom target size stays."
-        },
-        {
-          "title": "Studio — for people who will use it all year",
-          "body": "$240 a year, billed yearly, which works out at $20 a month. The same allowance as Studio monthly, billed once a year instead of twelve times."
-        },
-        {
-          "title": "Fast-Lane Pack — three passes when you need them",
-          "body": "$4 once. Three Fast-Lane passes, each pass good for a run up to 30 minutes and 4K, and each pass expires six months from purchase."
         }
       ]
     },
@@ -181,15 +127,14 @@
       "headingLevel": 2,
       "body": "The plans differ in how much they let through; the encoder and the privacy promise do not change.",
       "table": {
-        "columns": ["", "Free", "Pro", "Studio"],
+        "columns": ["", "Free", "Pro"],
         "rows": [
           {
             "recordKey": "monthly-allowance",
             "cells": [
               "Compressions a month",
               "20",
-              "100",
-              "500"
+              "100"
             ]
           },
           {
@@ -197,8 +142,7 @@
             "cells": [
               "Videos in one run",
               "1",
-              "Up to 5",
-              "Up to 10"
+              "Up to 5"
             ]
           },
           {
@@ -206,7 +150,6 @@
             "cells": [
               "Source resolution",
               "Up to 1080p",
-              "Up to 4K",
               "Up to 4K"
             ]
           },
@@ -215,8 +158,7 @@
             "cells": [
               "Clip length",
               "Up to 5 minutes",
-              "Up to 60 minutes",
-              "Up to 120 minutes"
+              "Up to 60 minutes"
             ]
           },
           {
@@ -224,7 +166,6 @@
             "cells": [
               "Encoding path",
               "Software, in your browser",
-              "Hardware-accelerated, in your browser",
               "Hardware-accelerated, in your browser"
             ]
           },
@@ -233,7 +174,6 @@
             "cells": [
               "Target size",
               "Preset targets",
-              "Exact custom target",
               "Exact custom target"
             ]
           },
@@ -242,7 +182,6 @@
             "cells": [
               "Support",
               "Standard email",
-              "Priority email",
               "Priority email"
             ]
           }
@@ -290,14 +229,6 @@
     {
       "question": "What does Pro add over the free plan?",
       "answer": "Pro raises the monthly allowance to 100 compressions, allows up to 5 videos in one run, raises the source ceiling to 4K and 60 minutes, switches the encoder to the hardware-accelerated path and unlocks an exact custom target size."
-    },
-    {
-      "question": "What does Studio add over Pro?",
-      "answer": "Studio raises the monthly allowance to 500 compressions, allows up to 10 videos in one run and raises the source ceiling to 4K and 120 minutes. The encoder stays on the hardware-accelerated path and the exact custom target size stays."
-    },
-    {
-      "question": "What is the Fast-Lane Pack?",
-      "answer": "The Fast-Lane Pack is $4 once and includes 3 Fast-Lane passes, each pass good for a run up to 30 minutes and 4K. Each pass expires six months from purchase."
     },
     {
       "question": "What does yearly billing change?",

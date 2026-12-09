@@ -47,8 +47,8 @@
     {
       "path": "/pricing/",
       "contentKey": "pricing",
-      "title": "Video Compressor Pricing — Free, Pro and Studio",
-      "description": "Video Compressor pricing: compress free in your browser, Pro at $9 a month for hardware encoding and batch runs, Studio at $24 a month, plus a $4 one-off pack.",
+      "title": "Video Compressor Pricing — Free and Pro",
+      "description": "Video Compressor pricing: compress free in your browser, Pro at $9 a month for hardware encoding and batch runs, or Pro at $90 a year.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",

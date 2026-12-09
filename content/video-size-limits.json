@@ -120,7 +120,7 @@
     },
     {
       "question": "What if the result still exceeds the limit?",
-      "answer": "If a file's source is too large or long for the free tier to bring under the cap, the paid plans raise the source ceiling and add an exact custom target size — see the [pricing page](/pricing/). A one-time Fast-Lane Pack is also available for the occasional oversized run."
+      "answer": "If a file's source is too large or long for the free tier to bring under the cap, the paid plans raise the source ceiling and add an exact custom target size — see the [pricing page](/pricing/)."
     },
     {
       "question": "Which limit applies to which platform?",
