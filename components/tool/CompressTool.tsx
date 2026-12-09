@@ -6,7 +6,6 @@ import { capabilityRunners } from "@/lib/capabilities";
 import {
   FREE_LIMITS,
   PRO_LIMITS,
-  estimateMb,
   formatBytes,
   formatDuration,
   formatSeconds,
@@ -14,7 +13,6 @@ import {
   mimeExt,
   pickRecorderMime,
   runsKey,
-  scaleDims,
   validateTarget,
   type ResolutionChoice,
 } from "@/lib/compress/plan";
@@ -142,21 +140,17 @@ export default function CompressTool({
     onPlanChange?.(p);
   };
 
-  const outDims = useMemo(
-    () => (meta ? scaleDims(meta.width, meta.height, resolution) : { width: 0, height: 0 }),
-    [meta, resolution],
-  );
-
+  // A pure arithmetic estimate from the three numbers the visitor typed:
+  // estimated MB = the smaller of the target and (target ￗ bitrate/8000 ￗ
+  // resolution factor). It needs no file, so it updates live as the visitor
+  // changes the target, the preset or the resolution.
   const estimate = useMemo(() => {
-    if (!meta) return targetMb;
-    return estimateMb({
-      targetMb,
-      bitrateKbps: bitrate,
-      seconds: meta.seconds,
-      width: outDims.width,
-      height: outDims.height,
-    });
-  }, [meta, targetMb, bitrate, outDims.width, outDims.height]);
+    const safeTarget = Number.isFinite(targetMb) ? targetMb : 0;
+    const factor =
+      resolution === "original" ? 1 : resolution === "720" ? 0.8 : resolution === "480" ? 0.5 : 0.35;
+    const raw = safeTarget * (bitrate / 8000) * factor;
+    return Math.min(safeTarget, raw);
+  }, [targetMb, bitrate, resolution]);
 
   const targetError = useMemo(() => validateTarget(targetMb), [targetMb]);
 
@@ -593,6 +587,7 @@ export default function CompressTool({
             data-size-estimate
             data-capability="size-estimate"
             data-operation="tool-spec"
+            data-state={targetError ? "error" : "success"}
             htmlFor="targetmb"
             aria-live="polite"
           >
