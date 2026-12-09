@@ -163,11 +163,18 @@
       "items": [
         {
           "title": "videotoaudio.site",
+          "url": "https://videotoaudio.site/",
           "body": "Extract the audio track from a video in your browser, the same way: nothing uploaded, no signup, download the audio when it is done."
         },
         {
           "title": "MP4 compressor",
+          "url": "/mp4-compressor/",
           "body": "The MP4 format in depth: what compressing an MP4 changes, which settings matter, and how to hit an exact file size."
+        },
+        {
+          "title": "Voice Recorder",
+          "url": "/voice-recorder/",
+          "body": "Record voice notes, meetings and demos in your browser: play it back, see the duration and waveform, download it — nothing uploaded, no account."
         }
       ]
     },

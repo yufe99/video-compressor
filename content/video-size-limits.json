@@ -1,0 +1,149 @@
+{
+  "title": "Video Size Limits — Discord, WhatsApp, Email and WeChat Upload Caps",
+  "description": "Where each platform's video upload limit comes from — Discord 20 MB, WhatsApp Status 16 MB, email 25 MB, WeChat 25 MB — and how a target size gets a clip under each one.",
+  "h1": "Video size limits — what each platform accepts",
+  "heroText": "Every platform that accepts video posts sets a size cap. This page lists the caps this site plans around, where each figure was checked, and how a target size gets a clip under it.",
+  "ctas": [
+    {
+      "label": "Compress a video free",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "the-four-limits",
+      "title": "The four limits this site plans around",
+      "body": "Each figure is a published limit or a published preset list. Preset lists disagree in places, so treat every one as a suggestion and check the linked page when a decision depends on the exact number.",
+      "table": {
+        "caption": "Published size limits and preset targets",
+        "columns": [
+          "Platform",
+          "Published limit",
+          "Where the figure was checked"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Discord",
+              "20 MB",
+              "Published Discord preset list on videocompressors.com, not the platform's own page, read 2026-12-08"
+            ],
+            "status": "working",
+            "recordKey": "preset-discord",
+            "evidenceRefs": [
+              "ev_030",
+              "ev_041"
+            ],
+            "observedAt": "2026-12-08",
+            "sourceUrl": "https://videocompressors.com/"
+          },
+          {
+            "cells": [
+              "WhatsApp Status",
+              "16 MB",
+              "Published WhatsApp preset on videocompressors.com, not the platform's own page, read 2026-12-06"
+            ],
+            "status": "working",
+            "recordKey": "preset-whatsapp-status",
+            "evidenceRefs": [
+              "ev_030",
+              "ev_041"
+            ],
+            "observedAt": "2026-12-06",
+            "sourceUrl": "https://videocompressors.com/"
+          },
+          {
+            "cells": [
+              "Email attachment",
+              "25 MB",
+              "Attachment figure published on kapwing.com's video compressor page, not the mail provider's own page, read 2026-12-06"
+            ],
+            "status": "working",
+            "recordKey": "preset-email-attachment",
+            "evidenceRefs": [
+              "ev_037",
+              "ev_041"
+            ],
+            "observedAt": "2026-12-08",
+            "sourceUrl": "https://www.kapwing.com/tools/compress-video"
+          },
+          {
+            "cells": [
+              "WeChat",
+              "25 MB",
+              "Published WeChat file-size limit on weixin.qq.com, not a preset list, read 2026-12-08"
+            ],
+            "status": "working",
+            "recordKey": "preset-wechat",
+            "evidenceRefs": [
+              "ev_041"
+            ],
+            "observedAt": "2026-12-08",
+            "sourceUrl": "https://weixin.qq.com/"
+          }
+        ],
+        "lastCheckedAt": "2026-12-08"
+      }
+    },
+    {
+      "id": "why-limits-exist",
+      "title": "Why platforms set a cap",
+      "body": "A size limit is the platform's storage and bandwidth bill, not a rule about what a video can be.",
+      "items": [
+        {
+          "title": "Upload cost",
+          "body": "A platform moves every uploaded file through its servers. A smaller cap keeps that bill predictable."
+        },
+        {
+          "title": "Playback on a phone",
+          "body": "A clip that is too large loads slowly on a weak connection. Caps keep the feed moving."
+        },
+        {
+          "title": "The cap is the app's, not the file's",
+          "body": "A video does not stop being a video at the limit — it stops being uploadable on that platform until it is smaller."
+        }
+      ]
+    },
+    {
+      "id": "how-to-get-under",
+      "title": "How to get a clip under the cap",
+      "body": "A target size turns the cap from a wall into a setting.",
+      "steps": [
+        {
+          "title": "Set the target to the cap",
+          "body": "Enter the platform's limit as the target size, or start from that platform's preset in the compressor."
+        },
+        {
+          "title": "Read the estimate",
+          "body": "The compressor shows the output size it expects before it runs, so you know the clip will fit."
+        },
+        {
+          "title": "Run it and download",
+          "body": "The re-encode happens in your browser. The finished file is at or below the target, ready to upload."
+        }
+      ]
+    },
+    {
+      "id": "back-home",
+      "title": "Back to the compressor",
+      "body": "The tool that does this lives on the home page.",
+      "items": [
+        {
+          "title": "Compress my video now",
+          "body": "Open the home page and set a target size — the tool is the first thing you see.",
+          "url": "/"
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Video size limits — what each platform accepts",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Video Compressor"
+    }
+  }
+}
