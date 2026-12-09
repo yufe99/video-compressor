@@ -39,6 +39,7 @@ import RefundsPage from "./RefundsPage";
 import Mp4CompressorPage from "./Mp4CompressorPage";
 import VoiceRecorderPage from "./VoiceRecorderPage";
 import VideoSizeLimitsPage from "./VideoSizeLimitsPage";
+import CompressVideoTo25MbPage from "./CompressVideoTo25MbPage";
 
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,
@@ -50,4 +51,5 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/mp4-compressor/": Mp4CompressorPage,
   "/voice-recorder/": VoiceRecorderPage,
   "/video-size-limits/": VideoSizeLimitsPage,
+  "/compress-video-to-25mb/": CompressVideoTo25MbPage,
 };

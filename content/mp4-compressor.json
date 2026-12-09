@@ -30,6 +30,11 @@
           "body": "Discord 20 MB, WhatsApp Status 16 MB, email 25 MB and WeChat 25 MB presets start you at the limit each app asks for."
         },
         {
+          "title": "A 25MB cap, handled for you",
+          "body": "When the cap is exactly 25MB — an email attachment or a platform upload — the 25MB variant page opens the tool already set to that target.",
+          "url": "/compress-video-to-25mb/"
+        },
+        {
           "title": "Stays an MP4",
           "body": "The result keeps the MP4 container with H.264 video and AAC audio, so it plays in every player and uploads to every platform."
         }

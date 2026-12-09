@@ -274,6 +274,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-09"
+    },
+    {
+      "path": "/compress-video-to-25mb/",
+      "contentKey": "compress-video-to-25mb",
+      "role": "tool_variant",
+      "title": "Compress Video to 25MB — Free, No Upload, No Sign-Up",
+      "description": "Shrink any video to under 25MB in your browser — no upload, no sign-up, no watermark. Set the target, compress on your device, download a send-ready MP4.",
+      "index": true,
+      "navLabel": "Compress to 25MB",
+      "lastModified": "2026-12-09",
+      "canonical": "/compress-video-to-25mb/"
     }
   ],
   "nav": [
@@ -2001,6 +2012,10 @@
         {
           "label": "Video Size Limits",
           "href": "/video-size-limits/"
+        },
+        {
+          "label": "Compress to 25MB",
+          "href": "/compress-video-to-25mb/"
         }
       ]
     },

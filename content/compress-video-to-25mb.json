@@ -1,0 +1,90 @@
+{
+  "title": "Compress Video to 25MB — Free, No Upload, No Sign-Up",
+  "description": "Shrink any video to under 25MB in your browser — no upload, no sign-up, no watermark. Set the target, compress on your device, download a send-ready MP4.",
+  "h1": "Compress a Video to 25MB",
+  "heroText": "The compressor below opens with 25MB already set as the target. Pick a video, see the estimated output size before encoding, compress on your device, and download a send-ready MP4.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "The compressor, preset to 25MB",
+      "body": "The site's browser compressor is embedded at the top of this page, preset for this variant: 25MB is the default target the moment the page loads. Choose a video, and the tool shows the estimated output size before encoding starts; when the re-encode finishes, the result panel prints the actual size beside the target, so you see the margin before you send."
+    },
+    {
+      "id": "why-25mb",
+      "title": "Why 25MB is the target",
+      "body": "Twenty-five megabytes is the ceiling many email attachments enforce, and it is a familiar cap on platform uploads too. When a clip has to fit that bar, the job is not \"make it smaller\" — it is landing under a hard cap in one pass. Doing it by hand means re-exporting in an editor, guessing at the bitrate, and re-trying until the number cooperates. This page's tool skips that loop: the target is already set, one pass lands the clip under the cap, and the size is checked before you send. For the sourced figures behind each platform's limit, the size-limits guide (/video-size-limits/) lists where every number was checked."
+    },
+    {
+      "id": "how-it-works",
+      "title": "One pass, six steps",
+      "body": "If a stubborn clip still lands over 25MB, lower the target and run it again — the new estimate appears before you commit."
+    },
+    {
+      "id": "limits",
+      "title": "What this variant handles",
+      "body": "The compressor runs on phone and desktop in any modern browser — nothing to install. The free tier makes no speed promise: expect a friendly wait with visible progress while the page stays usable. Output is MP4 (H.264 video, AAC audio), the format these platforms accept. Extremely large or very long sources may need a lower target or a shorter clip to land under the cap in one pass; for a cap of a different size, the exact-size tool (/mp4-compressor/) takes any target you set."
+    },
+    {
+      "id": "trust",
+      "title": "What stays on your device",
+      "body": "Every byte of your video stays on your device: the compressor runs in your browser, nothing is uploaded to any server, no account is needed, and the output carries no watermark. What this tool does not do: no editing, no cutting, no subtitles — it compresses to a target size and nothing else."
+    },
+    {
+      "id": "related",
+      "title": "Related on this site",
+      "body": "",
+      "items": [
+        {
+          "title": "Exact-size compressor",
+          "body": "Set any target size when your cap is not 25MB.",
+          "url": "/mp4-compressor/"
+        },
+        {
+          "title": "Video size limits",
+          "body": "The sourced cap table behind every platform figure.",
+          "url": "/video-size-limits/"
+        },
+        {
+          "title": "Home",
+          "body": "The full compressor with every platform preset.",
+          "url": "/"
+        },
+        {
+          "title": "Refunds and cancellation",
+          "body": "How a paid plan is refunded or cancelled.",
+          "url": "/refunds/"
+        }
+      ]
+    },
+    {
+      "id": "compress-now",
+      "title": "Compress your video",
+      "body": "The tool is at the top of this page with 25MB already set. Pick a file, check the estimate, and download a send-ready MP4.",
+      "items": [
+        {
+          "title": "Compress a video to 25MB",
+          "body": "Back to the tool on this page — target preset, pick a file, download."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Will the result stay under 25MB?",
+      "answer": "The tool targets 25MB and shows the estimated size before encoding; the result panel then prints the actual size beside the target. Most clips land under in one pass. If yours does not, lower the target and run it again."
+    },
+    {
+      "question": "Does the site upload my video?",
+      "answer": "No. The compressor runs entirely in your browser, so no part of the video ever leaves your device."
+    },
+    {
+      "question": "Why is my file still over 25MB after compressing?",
+      "answer": "Very large, very long, or high-bitrate sources can resist a cap in one pass. Lower the target and re-run, or start from a shorter clip."
+    },
+    {
+      "question": "Can I do this on my phone?",
+      "answer": "Yes — the same page runs in a phone's browser with nothing to install. Large files may take a friendly wait while progress shows."
+    }
+  ]
+}
