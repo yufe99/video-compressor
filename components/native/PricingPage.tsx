@@ -253,6 +253,12 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   {s.pricingFreeCta}
                 </a>
               </p>
+              <p>
+                Sending to Discord, email, WeChat or WhatsApp? Each platform clips
+                a video at a file size —{" "}
+                <a href="/video-size-limits/">the limits by platform</a> — so check
+                the cap before you compress.
+              </p>
             </div>
           </section>
         </div>

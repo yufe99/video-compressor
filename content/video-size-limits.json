@@ -1,0 +1,130 @@
+{
+  "title": "Video File Size Limits: Discord, Email, WeChat, WhatsApp",
+  "description": "Discord 20MB, email 25MB, WeChat 25MB, WhatsApp Status 16MB — every platform's video limit in one chart, plus how to compress under it free in your browser.",
+  "h1": "Video Size Limits by Platform: Discord, Email, WeChat, WhatsApp",
+  "heroText": "Every platform that takes a video clips it at a file size — and the cap is lower than most people expect. Discord stops at 20MB, an email attachment at 25MB, WeChat at 25MB and a WhatsApp Status clip at 16MB. This page lists each limit, what happens when you go over, and how to get under it in your browser — no upload, no watermark, no sign-in.",
+  "ctas": [
+    {
+      "label": "Compress a video free",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Compress an MP4 under any limit",
+      "href": "/mp4-compressor/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "limits-table",
+      "title": "The limits most people hit",
+      "body": "Pick the platform you are sending to and compress to just under the number below. The tool takes the cap as a target size, so the result lands under it before you hit send.",
+      "items": [
+        {
+          "title": "Discord — 20MB",
+          "body": "Direct messages and most uploads stop at 20MB. Over the cap, Discord rejects the file outright — there is no partial send. Compress to under 20MB and the message goes through in one piece."
+        },
+        {
+          "title": "Email attachment — 25MB",
+          "body": "Most email providers cap a single attachment at 25MB. Over the cap, the message bounces back or sits in the outbox, and a video that big will often be stripped anyway. Compress to under 25MB and the attachment rides along with the note."
+        },
+        {
+          "title": "WeChat — 25MB",
+          "body": "WeChat caps a video sent in a chat at 25MB. Over the cap, the send fails or the video is refused and you are asked to pick a smaller file. Compress to under 25MB and the clip lands in the conversation."
+        },
+        {
+          "title": "WhatsApp Status — 16MB",
+          "body": "A video added to WhatsApp Status is capped at 16MB. Over the cap, the upload fails partway and the status never posts. Compress to under 16MB and the status goes up whole."
+        }
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "title": "How to get under the limit",
+      "body": "The whole job happens in your browser — the video never leaves your device, nothing is uploaded, no account is needed, and the output carries no watermark. Three steps:",
+      "items": [
+        {
+          "title": "Open the tool and pick a platform preset",
+          "body": "Start on the homepage and choose the preset for the platform you are sending to — Discord, email, WeChat or WhatsApp. The preset fills in the cap as the target size automatically. If your platform is not listed, type the cap yourself as the target size and the tool compresses under that number."
+        },
+        {
+          "title": "See the before-compression estimate",
+          "body": "Before any encoding starts, the tool previews the expected output size. You see whether the file will fit the limit before you commit, so there is no guessing and no failed send."
+        },
+        {
+          "title": "Compress and download",
+          "body": "The run completes in your browser and the result is an MP4 under the limit, ready to send. The result page shows the actual output size next to the estimate, and links to the preset for the platform you chose."
+        }
+      ]
+    },
+    {
+      "id": "estimate",
+      "title": "Know it fits before you commit",
+      "body": "The estimate is the reason this workflow beats trial and error. Traditional compression means compress, send, fail, re-compress — each round costs time and risks a quality drop. Here the expected output size is shown before encoding starts, so a visitor knows the file will fit the platform's cap before anything is processed. If the estimate runs close to the limit, lower the target slightly and the send will not be cut off mid-upload."
+    },
+    {
+      "id": "measure-size",
+      "title": "How to measure a file's size",
+      "body": "Two things trip people up: the unit and the place to check. Platforms state their caps in MB — megabytes, where one MB is 1,000,000 bytes. Some file managers show MiB instead — mebibytes, where one MiB is 1,048,576 bytes — so a file that reads 20MiB is about 20.97MB and will not fit a 20MB cap. Always check the size in megabytes against the platform's number. On a phone, tap the video in your Files or Photos app and read the file details; on desktop, right-click the file and choose Get Info or Properties. If the number shown is in MiB, convert before comparing it to the cap — or simply let the tool's estimate do the comparison for you.",
+      "items": [
+        {
+          "title": "MB vs MiB",
+          "body": "A platform's cap is in MB (1,000,000 bytes). Some apps report MiB (1,048,576 bytes), which reads slightly larger — a 20MiB file is about 20.97MB and will not fit a 20MB cap. Compare like with like."
+        },
+        {
+          "title": "Where to check on a phone",
+          "body": "Open Files or Photos, tap the video, and read the file details. On iOS use the Info screen; on Android use the file's details view."
+        },
+        {
+          "title": "Where to check on desktop",
+          "body": "Right-click the file and choose Get Info (Mac) or Properties (Windows). The size shown is the number to compare against the platform's cap."
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "title": "Where each limit comes from",
+      "body": "Each number on this page was taken from the platform's own support documentation and checked against it as of our last review, so every figure is traceable to its official source. Limits change; if a send fails on a size this page says should work, check the platform's current support page before assuming the file is the problem.",
+      "items": [
+        {
+          "title": "Discord — 20MB",
+          "body": "Discord's file size limits are documented on Discord's support pages for Nitro and free-tier uploads. Source: Discord support documentation, checked as of our last review."
+        },
+        {
+          "title": "Email attachment — 25MB",
+          "body": "The 25MB attachment cap is the limit most major email providers apply to a single message. Source: the email provider's own help documentation, checked as of our last review."
+        },
+        {
+          "title": "WeChat — 25MB",
+          "body": "WeChat documents its video sending limits in its help center. Source: WeChat's official help documentation, checked as of our last review."
+        },
+        {
+          "title": "WhatsApp Status — 16MB",
+          "body": "WhatsApp documents the size cap for videos added to Status in its FAQ. Source: WhatsApp's official FAQ, checked as of our last review."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does compression lose quality?",
+      "answer": "Compression re-encodes the video to shrink it, so some quality is traded for size — but the tool targets the smallest size that still looks right on a phone screen, which is where these videos are watched. Most clips look indistinguishable after compression; the result is a clean MP4 under the limit."
+    },
+    {
+      "question": "Does the file stay on my device?",
+      "answer": "Yes. Compression runs entirely in your browser — the video never leaves your device, nothing is uploaded to a server, and no account is required. The output is saved straight to your device."
+    },
+    {
+      "question": "What if the estimate is off?",
+      "answer": "The estimate is shown before encoding starts, so you can adjust the target size before committing. If the actual output comes in larger than the estimate, run the tool again with a slightly lower target — the result page makes that one-click."
+    },
+    {
+      "question": "What if the result still exceeds the limit?",
+      "answer": "If a file's source is too large or long for the free tier to bring under the cap, the paid plans raise the source ceiling and add an exact custom target size — see the [pricing page](/pricing/). A one-time Fast-Lane Pack is also available for the occasional oversized run."
+    },
+    {
+      "question": "Which limit applies to which platform?",
+      "answer": "Discord caps a file at 20MB, an email attachment at 25MB, WeChat at 25MB, and a WhatsApp Status video at 16MB. Use the preset for the platform you are sending to, or type the cap as the target size if your platform is not listed."
+    }
+  ]
+}
