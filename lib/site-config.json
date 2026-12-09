@@ -282,6 +282,14 @@
       "href": "/"
     },
     {
+      "label": "MP4 Compressor",
+      "href": "/mp4-compressor/"
+    },
+    {
+      "label": "Voice Recorder",
+      "href": "/voice-recorder/"
+    },
+    {
       "label": "Pricing",
       "href": "/pricing/"
     }

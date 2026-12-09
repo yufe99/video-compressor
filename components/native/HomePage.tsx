@@ -128,6 +128,22 @@ export default function HomePage({ content, config, route }: NativeRouteProps) {
                 </section>
               );
             }
+            if (section.id === "tool-matrix") {
+              return (
+                <section className="band" key={section.id}>
+                  <h2>{section.title}</h2>
+                  <p className="lead">{renderCopy(section.body)}</p>
+                  <div className="tool-matrix">
+                    {section.items?.map((item) => (
+                      <figure key={item.title}>
+                        <h3>{item.url ? <a href={item.url}>{item.title}</a> : item.title}</h3>
+                        <p>{renderCopy(item.body)}</p>
+                      </figure>
+                    ))}
+                  </div>
+                </section>
+              );
+            }
             const figure = FIGURES[section.id];
             return (
               <section className="band" key={section.id}>

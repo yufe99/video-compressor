@@ -405,6 +405,27 @@ body {
 }
 .preset-chip:hover { border-color: var(--accent); color: #e8ecf1; }
 .preset-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+.bench-chip {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-tag);
+  border: 1px solid #3a4754;
+  background: transparent;
+  color: #c8d0da;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.bench-chip:hover { border-color: var(--accent); color: #e8ecf1; }
+.bench-chip:focus-visible { border-color: var(--accent); color: #e8ecf1; outline: 2px solid var(--accent); outline-offset: 2px; }
+.bench-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+.tool-matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px; }
+.tool-matrix figure { margin: 0; padding: 20px; border: 1px solid #3a4754; border-radius: 12px; background: #ffffff; }
+.tool-matrix figure h3 { margin: 0 0 8px; font-size: 17px; }
+.tool-matrix figure p { margin: 0; color: #3a4754; font-size: 14px; line-height: 1.5; }
+@media (max-width: 720px) { .tool-matrix { grid-template-columns: 1fr; } }
 
 /* drop zone */
 .dropzone {

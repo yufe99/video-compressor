@@ -36,6 +36,23 @@
       ]
     },
     {
+      "id": "tool-matrix",
+      "title": "Two tools, one browser",
+      "body": "This site runs two tools side by side. Both run in your browser, both are free, and nothing is uploaded. Compress a video to an exact size, or record audio you can play back and download.",
+      "items": [
+        {
+          "title": "Video Compressor",
+          "url": "/",
+          "body": "Set a target size in MB and download an MP4 at or below it. Platform presets start at Discord 20 MB, WhatsApp Status 16 MB, email 25 MB and WeChat 25 MB."
+        },
+        {
+          "title": "Voice Recorder",
+          "url": "/voice-recorder/",
+          "body": "Record through your microphone, play it back, see the duration and waveform, and download — nothing uploaded, no account."
+        }
+      ]
+    },
+    {
       "id": "how-it-works",
       "title": "How it works",
       "body": "Four steps take you from a local video to a smaller MP4. Every step happens on your device.",
@@ -84,7 +101,7 @@
     {
       "id": "platform-presets",
       "title": "Platform presets",
-      "body": "Each preset offers a starting target that you can change. The figures come from other services' published preset lists. Those lists disagree in places, so each figure is only a suggestion. Check the linked page when a decision depends on the exact limit.",
+      "body": "Each preset offers a starting target that you can change. The caps behind them: Discord 20 MB, WhatsApp Status 16 MB, email attachments 25 MB, and WeChat files 25 MB. The figures come from other services' published preset lists. Those lists disagree in places, so each figure is only a suggestion. Check the linked page when a decision depends on the exact limit.",
       "table": {
         "caption": "Suggested size targets for the apps people share to",
         "columns": [
