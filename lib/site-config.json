@@ -184,6 +184,96 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-08"
+    },
+    {
+      "path": "/mp4-compressor/",
+      "contentKey": "mp4-compressor",
+      "title": "MP4 Compressor — Shrink an MP4 to an Exact Size",
+      "description": "Compress an MP4 to an exact file size in your browser: what MP4 compression changes, which settings matter, and platform upload limits from Discord 20 MB to WeChat 25 MB.",
+      "index": true,
+      "canonical": "/mp4-compressor/",
+      "navLabel": "MP4 Compressor",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-09"
+    },
+    {
+      "path": "/voice-recorder/",
+      "contentKey": "voice-recorder",
+      "title": "Voice Recorder — Record Audio in Your Browser, Free",
+      "description": "Record voice notes, meetings and demos straight in your browser with the Voice Recorder: play it back, see the duration and waveform, download it. Nothing uploaded, no signup.",
+      "index": true,
+      "canonical": "/voice-recorder/",
+      "navLabel": "Voice Recorder",
+      "role": "tool",
+      "routeArchetype": "tool",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/voice-recorder/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "empty",
+        "recording",
+        "stopped",
+        "denied",
+        "unsupported"
+      ],
+      "requiredActions": [
+        "record",
+        "stop",
+        "playback",
+        "download"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-09"
+    },
+    {
+      "path": "/video-size-limits/",
+      "contentKey": "video-size-limits",
+      "title": "Video Size Limits — Platform Upload Caps from 16 MB to 25 MB",
+      "description": "What each platform accepts before you compress: Discord 20 MB, WhatsApp Status 16 MB, email 25 MB, WeChat 25 MB, and how to hit an exact target size.",
+      "index": true,
+      "canonical": "/video-size-limits/",
+      "navLabel": "Size Limits",
+      "role": "guide",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/video-size-limits/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-09"
     }
   ],
   "nav": [
@@ -1448,124 +1538,6 @@
       "execution": "client",
       "privacy": "in-browser",
       "privacyNote": "The preview plays a blob URL created in the page; nothing is uploaded and the file is never stored on the site."
-    },
-    {
-      "id": "paid-fast-lane-batch",
-      "title": "Hardware fast lane and multi-file runs on a paid plan",
-      "jtbd": "On a paid plan, re-runs the same job on the browser's hardware encoder for a faster result, and compresses a batch of several videos in one run, reporting each finished file, its size and whether it met its target.",
-      "inputs": [
-        {
-          "id": "source",
-          "kind": "file",
-          "label": "Video files",
-          "required": true,
-          "multiple": true,
-          "typical": {
-            "kind": "video",
-            "profile": "two to five phone clips in MP4, 30-200 MB each, up to 1080p"
-          }
-        },
-        {
-          "id": "targetmb",
-          "kind": "number",
-          "label": "Target file size (MB)",
-          "required": true
-        },
-        {
-          "id": "plan",
-          "kind": "select",
-          "label": "Account plan",
-          "options": [
-            {
-              "value": "Free",
-              "label": "Free"
-            },
-            {
-              "value": "Pro",
-              "label": "Pro"
-            }
-          ]
-        },
-        {
-          "id": "resolution",
-          "kind": "select",
-          "label": "Resolution",
-          "options": [
-            {
-              "value": "Original",
-              "label": "Original"
-            },
-            {
-              "value": "720p",
-              "label": "720p"
-            },
-            {
-              "value": "480p",
-              "label": "480p"
-            },
-            {
-              "value": "360p",
-              "label": "360p"
-            }
-          ]
-        }
-      ],
-      "output": {
-        "label": "One row per finished file",
-        "description": "Each finished file gets a row in the result bay with its name, its compressed size in MB and either 'Target met' or 'Over target'. The plan field is set by the signed-in account; the paid path re-runs"
-      },
-      "acceptance": [
-        {
-          "id": "batch-of-two-files-on-pro",
-          "given": {
-            "targetmb": "5",
-            "plan": "Pro",
-            "resolution": "720p"
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "Target met"
-            }
-          ],
-          "actions": [
-            {
-              "do": "upload",
-              "target": "#source",
-              "fixture": "video-mp4",
-              "count": 2
-            },
-            {
-              "do": "click",
-              "target": "@primary"
-            },
-            {
-              "do": "wait",
-              "ms": 10000
-            },
-            {
-              "do": "assert-count",
-              "target": "[data-batch-result]",
-              "min": 2
-            },
-            {
-              "do": "assert-text",
-              "target": "[data-tool-output]",
-              "contains": "Target met"
-            }
-          ],
-          "files": {
-            "source": {
-              "name": "shipsite-test-video.mp4",
-              "mimeType": "video/mp4",
-              "base64": "AAAAGGZ0eXBpc29t"
-            }
-          }
-        }
-      ],
-      "execution": "client",
-      "privacy": "in-browser",
-      "privacyNote": "Batch and hardware encoding both run in the visitor's browser; the site receives only the plan, never the files."
     }
   ],
   "runtimeRequirements": {
@@ -1576,8 +1548,7 @@
       "Estimates the compressed file size before encoding starts from the target size, resolution and bitrate, and updates that estimate live whenever the visitor changes the target, the preset or the resolution.",
       "Offers one-click size presets for Discord, WhatsApp and email, showing for each preset the size, the date it was checked and the page it was checked on; a preset that is not verified shows a suggested target the visitor can change.",
       "Runs the whole job on a phone with no hardware encoder by falling back to CPU encoding in chunks, showing progress, an estimated time remaining and the finished file while the page stays usable.",
-      "Shows the original size, the compressed size and the percentage saved next to a playable preview of the compressed file, and offers the download before asking for anything.",
-      "On a paid plan, re-runs the same job on the browser's hardware encoder for a faster result, and compresses a batch of several videos in one run, reporting each finished file, its size and whether it met its target."
+      "Shows the original size, the compressed size and the percentage saved next to a playable preview of the compressed file, and offers the download before asking for anything."
     ],
     "requiresAuth": true,
     "requiresBilling": false
@@ -1990,8 +1961,7 @@
       "size-estimate",
       "platform-presets",
       "cpu-chunk-encode",
-      "result-preview-download",
-      "paid-fast-lane-batch"
+      "result-preview-download"
     ],
     "authE2E": false,
     "billingE2E": false,
@@ -2014,6 +1984,23 @@
         {
           "label": "Pricing",
           "href": "/pricing/"
+        }
+      ]
+    },
+    {
+      "title": "Tools",
+      "links": [
+        {
+          "label": "MP4 Compressor",
+          "href": "/mp4-compressor/"
+        },
+        {
+          "label": "Voice Recorder",
+          "href": "/voice-recorder/"
+        },
+        {
+          "label": "Video Size Limits",
+          "href": "/video-size-limits/"
         }
       ]
     },
@@ -2046,11 +2033,16 @@
   ],
   "footerNote": "Video Compressor is an independent site run by its owner. It is not affiliated with Discord, WhatsApp or any email provider; the platform size figures are suggestions read from published pages on the dates shown, not guarantees. Your video is compressed in your own browser and this site never stores",
   "freeFirstLaunch": {
-    "reason": "no_domain",
+    "reason": "accounts_missing",
     "deferred": [
-      "own_domain",
       "google_sign_in",
       "payment_platform"
     ]
+  },
+  "analyticsTags": {
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "videocompressor.cc"
+    }
   }
 }

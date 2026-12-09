@@ -105,7 +105,7 @@ export default function HomePage({ content, config, route }: NativeRouteProps) {
                     <ul className="blocks">
                       {section.items.map((item) => (
                         <li key={item.title}>
-                          <h3>{item.title}</h3>
+                          <h3>{item.url ? <a href={item.url}>{item.title}</a> : item.title}</h3>
                           <p>{renderCopy(item.body)}</p>
                         </li>
                       ))}
@@ -185,6 +185,16 @@ export default function HomePage({ content, config, route }: NativeRouteProps) {
                       <>
                         <h2>{section.title}</h2>
                         <p className="lead">{renderCopy(section.body)}</p>
+                        {section.items?.length ? (
+                          <ul className="blocks">
+                            {section.items.map((item) => (
+                              <li key={item.title}>
+                                <h3>{item.url ? <a href={item.url}>{item.title}</a> : item.title}</h3>
+                                <p>{renderCopy(item.body)}</p>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
                         <div className="split">
                           <PresetTable section={section} />
                           {figure ? (

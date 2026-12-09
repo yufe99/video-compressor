@@ -58,7 +58,7 @@ export type PageSection = {
   id: string;
   title: string;
   body: string;
-  items?: { title: string; body: string }[];
+  items?: { title: string; body: string; url?: string }[];
   image?: PageImage;
   video?: PageVideo;
   table?: PageTable;

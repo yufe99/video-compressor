@@ -560,7 +560,7 @@ export default function CompressTool({
             </span>
           </div>
 
-          <fieldset className="bench-presets" aria-describedby="bench-presets-label">
+          <fieldset className="bench-presets" aria-describedby="bench-presets-label" data-capability="platform-presets">
             <legend className="bench-presets-legend" id="bench-presets-label">{strings.presetLabel}</legend>
             <div className="bench-chips">
               {(Object.keys(PRESETS) as PresetKey[]).map((key) => (
@@ -587,7 +587,13 @@ export default function CompressTool({
             ) : null}
           </fieldset>
 
-          <output className="bench-estimate" data-size-estimate htmlFor="targetmb" aria-live="polite">
+          <output
+            className="bench-estimate"
+            data-size-estimate
+            data-capability="size-estimate"
+            htmlFor="targetmb"
+            aria-live="polite"
+          >
             {strings.estimateLabel}: {estimate.toFixed(1)} MB
           </output>
 
@@ -641,7 +647,7 @@ export default function CompressTool({
         </div>
 
         {busy && progress ? (
-          <div className="bench-progress" data-progress>
+          <div className="bench-progress" data-progress data-capability="cpu-chunk-encode">
             <p className="bench-stage" role="status">
               {progress.stage === "reading" ? strings.stageReading : progress.stage === "writing" ? strings.stageWriting : strings.stageEncoding}
               {progress.secondsLeft != null ? ` · ${strings.timeLeft.replace("{seconds}", String(Math.max(1, Math.round(progress.secondsLeft))))}` : ""}
@@ -679,7 +685,7 @@ export default function CompressTool({
       </form>
 
       {result ? (
-        <div className="bench-result" data-tool-output>
+        <div className="bench-result" data-tool-output data-capability="result-preview-download">
           <div className="bench-numbers">
             <figure className="bench-number">
               <figcaption>{strings.resultOriginal}</figcaption>
@@ -694,6 +700,10 @@ export default function CompressTool({
               <strong>{Math.max(0, result.inBytes - result.bytes) > 0 ? `−${formatBytes(Math.max(0, result.inBytes - result.bytes))}` : "0 MB"}</strong>
             </figure>
           </div>
+
+          <p className="bench-result-file">
+            {strings.resultFile} <strong>compressed.{result.ext}</strong>
+          </p>
           <video
             ref={videoRef}
             className="bench-preview"

@@ -44,6 +44,7 @@ export type UIStrings = {
   resultOriginal: string;
   resultCompressed: string;
   resultSaved: string;
+  resultFile: string;
   download: string;
   again: string;
   shareLabel: string;
@@ -152,6 +153,7 @@ const en: UIStrings = {
   resultOriginal: "Original",
   resultCompressed: "Compressed",
   resultSaved: "Saved",
+  resultFile: "Saved as",
   download: "Download MP4",
   again: "Compress another",
   shareLabel: "Copy Video Compressor link",
