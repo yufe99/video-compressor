@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-08T09:04:45.731Z",
+  "assets": {
+    "/images/account-usage.png": {
+      "path": "/images/account-usage.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#161516",
+        "#1a120b",
+        "#4a4d52",
+        "#070708",
+        "#49494c"
+      ],
+      "contentDescription": "A person reading a plan summary displayed on a laptop screen.",
+      "subjectTags": [
+        "person",
+        "laptop",
+        "plan-summary",
+        "screen-reading",
+        "workspace",
+        "customer"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-08T09:04:45.731Z",
+      "sourceEtag": "5e1c7865a06394b72ada6c3c44c22101"
+    },
+    "/images/contact-notebook.png": {
+      "path": "/images/contact-notebook.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#e7dce4",
+        "#ddd1d9",
+        "#eae0e8",
+        "#eab795",
+        "#d8c9d2"
+      ],
+      "contentDescription": "An open notebook with handwritten notes beside a laptop and a pen.",
+      "subjectTags": [
+        "notebook",
+        "pen",
+        "laptop",
+        "handwritten-notes",
+        "stationery",
+        "desk-setup"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 80,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-08T09:04:45.731Z",
+      "sourceEtag": "6542c01602177c3eb7f216c53446afd1"
+    },
+    "/images/home-bench-hero.png": {
+      "path": "/images/home-bench-hero.png",
+      "width": 1880,
+      "height": 1255,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#897866",
+        "#7d6853",
+        "#c4b4a5",
+        "#96836f",
+        "#ebc7ae"
+      ],
+      "contentDescription": "A hand holds a smartphone upright in a bright room, the phone's back facing the viewer while a short clip is being filmed.",
+      "subjectTags": [
+        "smartphone",
+        "hand",
+        "bright room",
+        "video filming",
+        "upright device"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-08T09:04:45.731Z",
+      "sourceEtag": "5c8b2562e9e3aeb3e400389323815c33"
+    },
+    "/images/home-free-plan-limits.png": {
+      "path": "/images/home-free-plan-limits.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#1d1d1d",
+        "#282829",
+        "#424549",
+        "#373738",
+        "#5b6268"
+      ],
+      "contentDescription": "A smartphone lies on a desk next to a closed laptop, shown from a slightly elevated angle.",
+      "subjectTags": [
+        "smartphone",
+        "laptop",
+        "desk",
+        "closed device",
+        "still life"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 78,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-08T09:04:45.731Z",
+      "sourceEtag": "a23d43f1b1a891cea59146519acc6f7a"
+    },
+    "/images/home-how-it-works.png": {
+      "path": "/images/home-how-it-works.png",
+      "width": 867,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [
+        "#363d45",
+        "#242425",
+        "#d4d7d9",
+        "#2e3842",
+        "#938b92"
+      ],
+      "contentDescription": "An open laptop sits on a desk, playing back a video clip on its screen in a workspace setting.",
+      "subjectTags": [
+        "laptop",
+        "desk",
+        "video playback",
+        "screen",
+        "workspace"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 80,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-08T09:04:45.731Z",
+      "sourceEtag": "da949e9b7ea598bb974b3cb069b515cd"
+    },
+    "/images/home-platform-presets.png": {
+      "path": "/images/home-platform-presets.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#141927",
+        "#0e1523",
+        "#2a3546",
+        "#4a5566",
+        "#384455"
+      ],
+      "contentDescription": "A phone is held in one hand, a short clip displayed on its screen and ready to be sent.",
+      "subjectTags": [
+        "smartphone",
+        "hand",
+        "screen",
+        "video clip",
+        "ready to send"
+      ],
+      "composition": "isolated-subject",
+      "textDensity": "none",
+      "qualityScore": 81,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-08T09:04:45.731Z",
+      "sourceEtag": "60ee4c46233a78ba4a9be8fe1103c3a6"
+    },
+    "/images/pricing-payment.png": {
+      "path": "/images/pricing-payment.png",
+      "width": 868,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [
+        "#dad5d5",
+        "#e3dedd",
+        "#cdc7c5",
+        "#575b56",
+        "#c5bdbb"
+      ],
+      "contentDescription": "A hand holding a payment card suspended above a laptop keyboard.",
+      "subjectTags": [
+        "hand",
+        "payment-card",
+        "laptop",
+        "keyboard",
+        "payment",
+        "handheld-object"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 85,
+      "suitableRoles": [
+        "hero-subject",
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-08T09:04:45.731Z",
+      "sourceEtag": "a11c3b133d693e00bb59a25f99383703"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-12-08T09:04:45.731Z"
+  }
+}

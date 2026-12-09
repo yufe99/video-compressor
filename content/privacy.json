@@ -1,0 +1,149 @@
+{
+  "title": "Video Compressor Privacy Policy — Files Stay on Device",
+  "description": "Video Compressor privacy policy: your video is compressed in your browser, the file stays on device, and we store only your account, billing record and messages.",
+  "h1": "Video Compressor privacy policy",
+  "heroText": "Video Compressor does the compressing inside your own browser. Your video is never uploaded to us: the file stays on device, the output is written where you chose to save it, and the work never leaves the machine you are using.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "your-video-never-reaches-us",
+      "title": "Your video never reaches us",
+      "body": "The work happens in the browser tab, on the same machine that holds the file. The file you get back carries no watermark and no branding.",
+      "items": [
+        {
+          "title": "What the page reads",
+          "body": "The source file, the resolution you pick, the bitrate and the target size are handled by the page on your device."
+        },
+        {
+          "title": "What you get back",
+          "body": "The compressed file is written to your own device, ready for you to share, attach or upload wherever you want."
+        },
+        {
+          "title": "What we receive",
+          "body": "Nothing about the video itself: not its video file size, not its resolution, not the compressed output."
+        }
+      ]
+    },
+    {
+      "id": "your-files",
+      "title": "Your files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as the output size and whether it met its target), never the video itself. Your compressed file is written to your own downloads folder; we keep nothing and have nowhere to delete it from."
+    },
+    {
+      "id": "what-we-store",
+      "title": "What we store",
+      "body": "Three kinds of information, and nothing else.",
+      "items": [
+        {
+          "title": "Your account",
+          "body": "The email address you sign in with, the plan attached to it and the usage counters the tool shows you."
+        },
+        {
+          "title": "Your billing record",
+          "body": "Plan name, amount paid, renewal date and the last four digits and country your card issuer passes through our payment provider."
+        },
+        {
+          "title": "Your messages",
+          "body": "What you write through the form on the contact page, kept so we can answer you and follow up on a request."
+        }
+      ]
+    },
+    {
+      "id": "how-other-tools-hand-your-video",
+      "title": "How other online video tools handle your file",
+      "body": "Where a file is processed depends on the tool you pick, so it is worth checking what each service says for itself. Video Compressor is not affiliated with any of them.",
+      "table": {
+        "caption": "What three other online video tools say about where processing happens, read from their own pages on 6 December 2026.",
+        "columns": [
+          "Tool",
+          "What its own page says"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "compress10mb",
+              "All processing runs on the server."
+            ],
+            "status": "working",
+            "recordKey": "compress10mb-processing-location",
+            "evidenceRefs": [
+              "ev_029"
+            ],
+            "observedAt": "2026-12-06",
+            "sourceUrl": "https://compress10mb.com/"
+          },
+          {
+            "cells": [
+              "videocompressors.com",
+              "Your video stays on your device and nothing is uploaded."
+            ],
+            "status": "working",
+            "recordKey": "videocompressors-processing-location",
+            "evidenceRefs": [
+              "ev_030"
+            ],
+            "observedAt": "2026-12-06",
+            "sourceUrl": "https://videocompressors.com/"
+          },
+          {
+            "cells": [
+              "VEED",
+              "The page we read does not say where the file is processed."
+            ],
+            "status": "unconfirmed",
+            "recordKey": "veed-processing-location",
+            "evidenceRefs": [
+              "ev_028"
+            ],
+            "observedAt": "2026-12-06",
+            "sourceUrl": "https://www.veed.io/tools/video-compressor"
+          }
+        ],
+        "lastCheckedAt": "2026-12-06"
+      }
+    },
+    {
+      "id": "your-requests-and-choices",
+      "title": "Your requests and your choices",
+      "body": "You can ask us to remove what we hold, and you do not need an account to ask.",
+      "items": [
+        {
+          "title": "Asking for deletion",
+          "body": "Use the contact form to ask for your account details, billing record or messages to be deleted. We confirm in writing once it is done."
+        },
+        {
+          "title": "Payment details",
+          "body": "We never see your full card number; our payment provider handles that and passes us only what it needs."
+        },
+        {
+          "title": "Service email",
+          "body": "We write about payments, renewals and replies to your messages. We do not sell your details and we do not add you to a marketing list."
+        }
+      ]
+    },
+    {
+      "id": "changes-to-this-policy",
+      "title": "Changes to this policy",
+      "body": "If the way the site handles data changes, this page is replaced with the new version and the date at the top moves.",
+      "items": [
+        {
+          "title": "Questions about data",
+          "body": "Write to us through the [contact page](/contact/) and we will answer what we hold about you."
+        },
+        {
+          "title": "The wider rules",
+          "body": "The [Video Compressor terms of use](/terms/) cover what the service provides and what it does not."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Video Compressor privacy policy",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Video Compressor"
+    }
+  }
+}

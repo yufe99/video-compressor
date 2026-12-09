@@ -1,0 +1,138 @@
+{
+  "title": "Video Compressor Terms of Use — Free Online Compression",
+  "description": "Video Compressor terms of use: what the free tool does, what a paid plan adds, how the output size estimate works, and what you may compress.",
+  "h1": "Video Compressor terms of use",
+  "heroText": "These terms cover your use of Video Compressor, an independent site run by its owner. By compressing a video here you accept them. If you would rather not accept them, the free tool is yours to leave at any time.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "the-service",
+      "title": "What the service provides",
+      "body": "The site compresses a video you choose from your own device down to a size target you set, and hands the finished file back to you.",
+      "items": [
+        {
+          "title": "What you receive",
+          "body": "A compressed copy of your video at or below the size you asked for, playable and ready to share."
+        },
+        {
+          "title": "What you keep",
+          "body": "Your video and the compressed file remain yours. No rights in your content pass to us, and we claim none."
+        },
+        {
+          "title": "What it is not",
+          "body": "Not a hosting service, an editor or a library of stock footage, and not a membership of any file-sharing platform."
+        }
+      ]
+    },
+    {
+      "id": "estimates-resolution-and-targets",
+      "title": "Estimates, resolution and targets",
+      "body": "Before encoding starts the tool shows an output size estimate worked out from the target size, the resolution and the bitrate, and it updates whenever you change the target, the preset or the resolution.",
+      "items": [
+        {
+          "title": "The estimate is a calculation",
+          "body": "It is worked out from the numbers you set, not measured from your file. The finished file is what decides the outcome."
+        },
+        {
+          "title": "Resolution sets the ceiling",
+          "body": "The same resolution at the same bitrate holds more detail than a lower one, so a high resolution at a small target means a lower bitrate."
+        },
+        {
+          "title": "Compression ratio",
+          "body": "How much can be saved depends on the source: a camera original has more room than a file that was already compressed."
+        }
+      ]
+    },
+    {
+      "id": "plans-and-limits",
+      "title": "Plans, limits and what a paid plan adds",
+      "body": "The free tool and the paid plans carry different limits. The [Video Compressor pricing page](/pricing/) sets out what each plan buys.",
+      "items": [
+        {
+          "title": "Using the free tool",
+          "body": "Compressing on the free tier needs no account and applies only to your own files."
+        },
+        {
+          "title": "What a paid plan changes",
+          "body": "A paid plan re-runs the same job on the browser's hardware encoder for a faster result, and compresses a batch of several videos in one run."
+        },
+        {
+          "title": "How usage is counted",
+          "body": "Each plan counts a set number of compressions per month and sets limits on source resolution, maximum duration and files per batch."
+        }
+      ]
+    },
+    {
+      "id": "acceptable-use",
+      "title": "Acceptable use",
+      "body": "Compressing your own material is the intended use. Three lines describe what we ask in return.",
+      "items": [
+        {
+          "title": "Only what you have the right to use",
+          "body": "Do not compress material you have no right to use, and do not use the site for anything unlawful."
+        },
+        {
+          "title": "The limits of the service you send it to",
+          "body": "A compressed file stays your responsibility. Check the upload size limit of the platform you send it to before you send it."
+        },
+        {
+          "title": "One job, done in your browser",
+          "body": "The site compresses. It never signs in to Discord, to an email account or to any other service on your behalf."
+        }
+      ]
+    },
+    {
+      "id": "disclaimers",
+      "title": "Disclaimers",
+      "body": "The tool is offered as it is, with the limits below.",
+      "items": [
+        {
+          "title": "No quality promise",
+          "body": "We do not promise a particular picture quality, a particular speed on a particular device, or that every target size is reachable from every source."
+        },
+        {
+          "title": "Keep your own copies",
+          "body": "The work happens on your device, so no finished file is held by us and none can be returned to you."
+        },
+        {
+          "title": "Other services keep their own rules",
+          "body": "Where you send a compressed file, the terms and the limits of that service apply, and they are not ours."
+        }
+      ]
+    },
+    {
+      "id": "changes-and-ending",
+      "title": "Changes, ending your use and who these terms are with",
+      "body": "The version of these terms on this page is the one that applies to your use.",
+      "items": [
+        {
+          "title": "Changes to the terms",
+          "body": "When the service changes, this page is updated and the date at the top moves with it."
+        },
+        {
+          "title": "Ending your use",
+          "body": "Stop using the site whenever you like. A paid plan ends as described on the [refunds and cancellation page](/refunds/)."
+        },
+        {
+          "title": "Who runs the site",
+          "body": "These terms are between you and the independent owner of this site, and you can reach that owner on the [contact page](/contact/)."
+        }
+      ]
+    },
+    {
+      "id": "open-source-licenses",
+      "title": "Open-source licences",
+      "body": "The encoder that runs in your browser is FFmpeg, used under the LGPL licence. The H.264 encoding path uses OpenH264, used under the BSD licence. The site does not ship or link any GPL-licensed component, and in particular does not use libx264. The output is compressed media and carries no GPL requirement.",
+      "items": []
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Video Compressor terms of use",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Video Compressor"
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "title": "Video Compressor Contact — Support and Feedback",
+  "description": "Video Compressor contact: write to the site's owner about a wrong result, a missing feature, a billing question or a deletion request, and what to include in each.",
+  "h1": "Contact Video Compressor — support and feedback",
+  "heroText": "Video Compressor is run by its owner, and messages sent through the form on this page reach that owner directly. Pick the topic below that matches your question, add the details listed with it, and you will get an answer from the same person who built the tool.",
+  "ctas": [
+    {
+      "label": "Compress a video free",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-to-write-about",
+      "title": "What to write about",
+      "body": "Every message goes into the same form. Choose the closest topic so the right answer reaches you without a round of questions first.",
+      "items": [
+        {
+          "title": "A result that looks wrong",
+          "body": "Tell us the target size you set, the video file size and resolution of the source, and the size of the file you got back."
+        },
+        {
+          "title": "A missing feature",
+          "body": "Name the job you were trying to do, the device and browser you used, and what the tool offered you instead."
+        },
+        {
+          "title": "A plan or billing question",
+          "body": "Say which plan you are on, what you were charged and what you expected to happen with that charge."
+        },
+        {
+          "title": "A privacy or deletion request",
+          "body": "Say which data you want removed, such as your account details, your billing record or the messages you have sent us."
+        }
+      ]
+    },
+    {
+      "id": "what-to-include",
+      "title": "What to include in the message",
+      "body": "These four details let us answer without asking you twice. Put them in the message itself rather than waiting for a reply.",
+      "items": [
+        {
+          "title": "Your browser and device",
+          "body": "Say which browser you used and whether the job ran on a phone or on a desktop."
+        },
+        {
+          "title": "The numbers the tool showed",
+          "body": "Quote the target size, the output size estimate and the finished result exactly as the page displayed them."
+        },
+        {
+          "title": "Where the file was going",
+          "body": "Say what you planned to do with it, for example post a Discord video, send a WhatsApp status clip or attach it as an email attachment."
+        },
+        {
+          "title": "The account email",
+          "body": "If the message is about a plan, include the email address the account is registered under."
+        }
+      ]
+    },
+    {
+      "id": "how-we-answer",
+      "title": "How the answer comes back",
+      "body": "Messages are answered by the owner of the site, in the order they arrive.",
+      "steps": [
+        {
+          "title": "The message reaches one person",
+          "body": "There is no support queue between your message and the person who built the tool."
+        },
+        {
+          "title": "The blocking question comes first",
+          "body": "If one message covers several topics, the reply settles the one that stops you moving and handles the rest afterwards."
+        },
+        {
+          "title": "One follow-up at most",
+          "body": "When the answer depends on something we cannot see, we ask for that specific detail and then answer."
+        }
+      ]
+    },
+    {
+      "id": "what-we-cannot-help-with",
+      "title": "What we cannot help with",
+      "body": "Some questions belong to other services, and some are about files this site never holds.",
+      "items": [
+        {
+          "title": "A file you lost",
+          "body": "We never receive your video, so we cannot recover one you deleted or restore a copy for you."
+        },
+        {
+          "title": "Editing and effects",
+          "body": "We compress and estimate sizes. We do not trim, add subtitles or change what a clip says."
+        },
+        {
+          "title": "Another platform's rules",
+          "body": "We cannot change the upload size limit on Discord, on WhatsApp, on an email provider or on any other service."
+        },
+        {
+          "title": "Licensing questions",
+          "body": "We cannot license music, footage or templates, and we cannot tell you whether a clip may be published."
+        }
+      ]
+    },
+    {
+      "id": "before-you-write",
+      "title": "Before you write",
+      "body": "Two pages answer most questions faster than a message does.",
+      "items": [
+        {
+          "title": "What the tool does",
+          "body": "If your question is how to set a target size or read the estimate, the [free video compressor](/) explains the controls as they appear on screen."
+        },
+        {
+          "title": "What each plan buys",
+          "body": "If your question is about a plan, the [Video Compressor pricing page](/pricing/) lists what is included in each one."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Contact Video Compressor — support and feedback",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Video Compressor"
+    }
+  }
+}

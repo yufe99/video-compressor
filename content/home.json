@@ -1,0 +1,286 @@
+{
+  "title": "Video Compressor: Compress Video Online Free, No Upload",
+  "description": "Compress video in your browser: pick a file, set a target size, and download an MP4 at or below it. Nothing is uploaded, no signup, no watermark.",
+  "h1": "Video Compressor: compress video online free",
+  "heroText": "Pick a video on your phone or computer. Set the size you need. Video Compressor compresses it on your device. Nothing is uploaded. You get an MP4 at or below your chosen size.",
+  "ctas": [
+    {
+      "label": "Compress my video now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See the plans",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "What you get back",
+      "body": "The finished video appears beside its preview. The page shows the original size, compressed size, and compression ratio. You can download the file immediately, with no sign-up.",
+      "items": [
+        {
+          "title": "Nothing leaves your device",
+          "body": "Compression runs on the phone or computer you are using. Your video is never uploaded to a server, and there is no queue to wait in."
+        },
+        {
+          "title": "A size you can plan around",
+          "body": "See an estimated file size before encoding starts. The estimate updates when you change the target, preset, or resolution."
+        },
+        {
+          "title": "Ready on a phone",
+          "body": "On a phone without hardware encoding, the job runs in chunks on the CPU. This lets you compress a clip without using a laptop."
+        }
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "title": "How it works",
+      "body": "Four steps take you from a local video to a smaller MP4. Every step happens on your device.",
+      "steps": [
+        {
+          "title": "Pick the video",
+          "body": "Choose a file from your device. It is read locally, so the original stays untouched and is never uploaded."
+        },
+        {
+          "title": "Set the size you need",
+          "body": "Enter a target size or choose a platform preset below. The estimate updates as you change your choice."
+        },
+        {
+          "title": "Estimate, then encode",
+          "body": "The page reads the file, re-encodes the video and its audio in the browser, and writes a new MP4. When the browser has a hardware video encoder, that faster path is used."
+        },
+        {
+          "title": "Download the result",
+          "body": "The output uses MP4, H.264, and AAC audio. This format works across Discord, WhatsApp, email clients, and most phones. The finished file meets your chosen size limit."
+        }
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "What the free plan does not do",
+      "body": "The free plan completes the whole job. It compresses a video without watermarks or ads. The result meets your target size. It does not guarantee speed. It also excludes long, high-resolution footage.",
+      "items": [
+        {
+          "title": "20 compressions a month",
+          "body": "The free plan includes 20 compressions each month. You can compress one file at a time. Sources can reach 1080p and 5 minutes."
+        },
+        {
+          "title": "Software encoding, honestly",
+          "body": "Free compression uses the browser's software encoder. It runs more slowly than hardware encoding. We make no promise about the time a clip will take."
+        },
+        {
+          "title": "Size against detail",
+          "body": "A smaller target requires the encoder to remove more detail. The result may look softer than the original."
+        },
+        {
+          "title": "Batches are paid",
+          "body": "Batch processing, sources longer than 5 minutes, and 4K work are paid features. The pricing page shows which plan covers each one."
+        }
+      ]
+    },
+    {
+      "id": "platform-presets",
+      "title": "Platform presets",
+      "body": "Each preset offers a starting target that you can change. The figures come from other services' published preset lists. Those lists disagree in places, so each figure is only a suggestion. Check the linked page when a decision depends on the exact limit.",
+      "table": {
+        "caption": "Suggested size targets for the apps people share to",
+        "columns": [
+          "App",
+          "Suggested target",
+          "Where the figure was checked"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Discord",
+              "20 MB",
+              "Published Discord preset list on videocompressors.com, not the platform's own page, read 2026-12-08"
+            ],
+            "status": "working",
+            "recordKey": "preset-discord",
+            "evidenceRefs": [
+              "ev_030",
+              "ev_041"
+            ],
+            "observedAt": "2026-12-08",
+            "sourceUrl": "https://videocompressors.com/"
+          },
+          {
+            "cells": [
+              "WhatsApp Status",
+              "16 MB",
+              "Published WhatsApp preset on videocompressors.com, not the platform's own page, read 2026-12-06"
+            ],
+            "status": "working",
+            "recordKey": "preset-whatsapp-status",
+            "evidenceRefs": [
+              "ev_030",
+              "ev_041"
+            ],
+            "observedAt": "2026-12-06",
+            "sourceUrl": "https://videocompressors.com/"
+          },
+          {
+            "cells": [
+              "Email attachment",
+              "25 MB",
+              "Attachment figure published on kapwing.com's video compressor page, not the mail provider's own page, read 2026-12-06"
+            ],
+            "status": "working",
+            "recordKey": "preset-email-attachment",
+            "evidenceRefs": [
+              "ev_037",
+              "ev_041"
+            ],
+            "observedAt": "2026-12-08",
+            "sourceUrl": "https://www.kapwing.com/tools/compress-video"
+          },
+          {
+            "cells": [
+              "WeChat",
+              "25 MB",
+              "Published WeChat file-size limit on weixin.qq.com, not a preset list, read 2026-12-08"
+            ],
+            "status": "working",
+            "recordKey": "preset-wechat",
+            "evidenceRefs": [
+              "ev_041"
+            ],
+            "observedAt": "2026-12-08",
+            "sourceUrl": "https://weixin.qq.com/"
+          }
+        ],
+        "lastCheckedAt": "2026-12-08"
+      }
+    },
+    {
+      "id": "sister-sites",
+      "title": "Part of a small tool family",
+      "body": "Video Compressor shrinks video files. Its sister site does a different job: videotoaudio.site pulls the audio out of a video when you want the soundtrack instead of the picture. Use this page to make a file smaller, and videotoaudio.site when you want the sound. The MP4 compressor page goes deeper on the MP4 format.",
+      "items": [
+        {
+          "title": "videotoaudio.site",
+          "body": "Extract the audio track from a video in your browser, the same way: nothing uploaded, no signup, download the audio when it is done."
+        },
+        {
+          "title": "MP4 compressor",
+          "body": "The MP4 format in depth: what compressing an MP4 changes, which settings matter, and how to hit an exact file size."
+        }
+      ]
+    },
+    {
+      "id": "start-now",
+      "title": "Compress your video now",
+      "body": "Pick the clip, set the size, and take the file away. Nothing is uploaded. You can read the [terms of use](/terms/) first if you want."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does the tool change my original video?",
+      "answer": "No. The original file stays untouched. The tool returns a separate compressed copy, so you can keep both files. If a result looks wrong, [write to us](/contact/) with the file and target size."
+    },
+    {
+      "question": "Do I need an account to compress a video?",
+      "answer": "No. You can use the free plan without an account. An account becomes relevant after you pay. It carries your plan and allowance across devices. We never keep a copy of your video. The [privacy policy](/privacy/) explains what the site collects."
+    },
+    {
+      "question": "How long does a compression take?",
+      "answer": "That depends on your device and the clip's length. The page shows progress and an estimated time remaining. You can leave the tab and return later."
+    },
+    {
+      "question": "Is the size shown before I start exact?",
+      "answer": "No, it is an estimate. The page calculates it from your target size, resolution, and bitrate. The estimate updates when any of those change. Your finished file is the final result. It will be at or below your chosen limit."
+    },
+    {
+      "question": "Which source files can I compress?",
+      "answer": "You can compress any video your browser can decode. This includes common MP4 and MOV clips from phones and cameras. It also includes WebM files from screen recordings. The tool reads the file directly from your device."
+    },
+    {
+      "question": "Is compressing here free?",
+      "answer": "Yes. Compression is free for everyone, and the free plan is not a trial. Paid plans add hardware encoding, a larger allowance, and batch runs. The [pricing page](/pricing/) explains each option. The [refunds and cancellation terms](/refunds/) explain changing your mind later."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://site.example/#org",
+        "name": "Video Compressor",
+        "url": "https://site.example/"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://site.example/#app",
+        "name": "Video Compressor",
+        "url": "https://site.example/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any modern desktop or mobile browser",
+        "description": "Compress a video to a target file size in the browser, with no upload.",
+        "offers": {
+          "@type": "Offer",
+          "name": "Free",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://site.example/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does the tool change my original video?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The original file stays where it was and is never touched. What comes back is a separate compressed copy, so you can keep both, or delete the new one and lose nothing from your camera roll."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need an account to compress a video?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not to compress. The free plan opens straight into the tool. An account only matters once you pay: it is what carries a paid plan and its monthly allowance across devices."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How long does a compression take?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It depends on the device and the length of the clip. The page shows running progress and an estimated time remaining while the job works, and it stays usable, so you can leave the tab and come back to it."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is the size shown before I start exact?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It is an estimate, worked out from the target size, the resolution and the bitrate you are working with, and it updates whenever any of them change. The finished file comes back at or below the size you asked for."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which source files can I compress?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Any video your browser can decode, which covers the usual MP4 and MOV clips from a phone or camera and the WebM files from screen recordings. The file is read straight from your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is compressing here free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Compression itself is free for everyone, and the free plan is not a trial. The paid plans sell speed through the browser's hardware encoder, a larger monthly allowance and batch runs."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
