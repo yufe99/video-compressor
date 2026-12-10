@@ -56,8 +56,8 @@ export function findBox(buf: Uint8Array, from: number, to: number, type: string)
   return null;
 }
 
-export function findChild(buf: Uint8Array, box: Box, type: string): Box | null {
-  return findBox(buf, box.start, box.end, type);
+export function findChild(buf: Uint8Array, box: Box, type: string, from: number = box.start): Box | null {
+  return findBox(buf, from, box.end, type);
 }
 
 export function fourcc(s: string): Uint8Array {

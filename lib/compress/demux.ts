@@ -70,6 +70,19 @@ function avcCodecString(avcC: Uint8Array): string {
   return `avc1.${hex(profile)}${hex(constraints)}${hex(level)}`;
 }
 
+// Bytes of fixed fields before the child boxes inside a sample entry: a
+// visual entry carries 78 (reserved, data ref, predefined, width/height,
+// resolutions, frame count, compressor name, depth), an audio entry 28.
+// Walking boxes from a sample entry's payload start would read those leading
+// zeros as a box header and swallow the whole entry.
+const SAMPLE_ENTRY_FIXED: Record<string, number> = {
+  avc1: 78,
+  hvc1: 78,
+  encv: 78,
+  mp4a: 28,
+  enca: 28,
+};
+
 function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Track {
   const track = emptyTrack(kind);
   const mdia = findChild(buf, trak, "mdia");
@@ -118,7 +131,12 @@ function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Tra
           : `This video track uses ${entryType}, which this browser cannot decode.`,
       );
     }
-    const avcC = findChild(buf, entryBox, entryType === "hvc1" ? "hvcC" : "avcC");
+    const avcC = findChild(
+      buf,
+      entryBox,
+      entryType === "hvc1" ? "hvcC" : "avcC",
+      entryBox.start + (SAMPLE_ENTRY_FIXED[entryType] ?? 0),
+    );
     if (!avcC) throw new DemuxError("file-corrupt", "This video track has no decoder configuration.");
     track.description = buf.slice(avcC.boxStart, avcC.end);
     track.codec = entryType === "hvc1" ? "hvc1.1.6.L93.B0" : avcCodecString(buf.slice(avcC.start, avcC.end));
@@ -134,7 +152,7 @@ function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Tra
     if (entryType !== "mp4a" && entryType !== "enca") {
       return track; // unsupported audio track: video-only output is still honest
     }
-    const esds = findChild(buf, entryBox, "esds");
+    const esds = findChild(buf, entryBox, "esds", entryBox.start + (SAMPLE_ENTRY_FIXED[entryType] ?? 0));
     if (!esds) return track;
     track.description = buf.slice(esds.boxStart, esds.end);
     track.codec = "mp4a.40.2";
