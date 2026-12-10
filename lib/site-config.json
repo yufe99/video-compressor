@@ -2040,6 +2040,7 @@
     ]
   },
   "analyticsTags": {
+    "cloudflare": "aff60b8d154c49178bac423d6eaaef44",
     "plausible": {
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "videocompressor.cc"
