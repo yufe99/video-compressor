@@ -1,14 +1,15 @@
 "use client";
 
+import { useState } from "react";
 import { SiteHeader, SiteFooter } from "../site/SiteChrome";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { renderCopy } from "../../lib/copy";
 import type { NativeRouteProps } from "./registry";
 
 // The pricing page's job: a visitor who has hit the free allowance reads what
-// the paid plans add, in the contract's own numbers. The site launches free
-// first — no sign-in and no checkout exist yet — so every paid card carries a
-// "Coming soon" action and nothing on this page is a buy control.
+// the paid plans add, in the contract's own numbers. Paid plans are on sale
+// now: each Pro card carries a buy control that opens checkout on the owner's
+// payment platform, and only says so when that platform is connected.
 
 const TIER_FREE = "free";
 const TIER_PRO = "pro";
@@ -37,6 +38,36 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
   const plans = sections.find((sec) => sec.id === "plans");
   const comparison = sections.find((sec) => sec.id === "comparison");
   const faq = content.faq ?? [];
+
+  // Checkout state per plan: idle, connecting, or unavailable (the payment
+  // platform is not connected on this Worker yet).
+  const [checkout, setCheckout] = useState<
+    Record<string, "idle" | "connecting" | "unavailable">
+  >({});
+
+  async function startCheckout(plan: string) {
+    setCheckout((prev) => ({ ...prev, [plan]: "connecting" }));
+    try {
+      const status = await fetch("/api/pay/status");
+      const data = status.ok ? await status.json() : null;
+      if (!data || !data.keysBound) {
+        setCheckout((prev) => ({ ...prev, [plan]: "unavailable" }));
+        return;
+      }
+      const res = await fetch(`/api/pay/checkout?plan=${encodeURIComponent(plan)}`, {
+        method: "POST",
+        headers: { accept: "application/json" },
+      });
+      const body = res.ok ? await res.json() : null;
+      if (body?.url) {
+        window.location.href = body.url;
+        return;
+      }
+      setCheckout((prev) => ({ ...prev, [plan]: "unavailable" }));
+    } catch {
+      setCheckout((prev) => ({ ...prev, [plan]: "unavailable" }));
+    }
+  }
 
   return (
     <>
@@ -91,8 +122,17 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>Hardware-accelerated encoder</li>
                     <li>Exact custom target size</li>
                   </ul>
-                  <button type="button" className="btn btn-primary" disabled>
-                    {s.pricingComingSoon}
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    data-shipsite-checkout="true"
+                    data-plan={TIER_PRO}
+                    disabled={checkout[TIER_PRO] === "connecting"}
+                    onClick={() => startCheckout(TIER_PRO)}
+                  >
+                    {checkout[TIER_PRO] === "unavailable"
+                      ? s.paymentsNotConnected
+                      : s.pricingPayMonthly}
                   </button>
                 </PlanCard>
 
@@ -114,8 +154,17 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>Hardware-accelerated encoder</li>
                     <li>Exact custom target size</li>
                   </ul>
-                  <button type="button" className="btn btn-primary" disabled>
-                    {s.pricingComingSoon}
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    data-shipsite-checkout="true"
+                    data-plan={TIER_PRO_ANNUAL}
+                    disabled={checkout[TIER_PRO_ANNUAL] === "connecting"}
+                    onClick={() => startCheckout(TIER_PRO_ANNUAL)}
+                  >
+                    {checkout[TIER_PRO_ANNUAL] === "unavailable"
+                      ? s.paymentsNotConnected
+                      : s.pricingPayYearly}
                   </button>
                 </PlanCard>
 

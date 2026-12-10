@@ -104,6 +104,8 @@ export type UIStrings = {
   pricingComparable: string;
   pricingAnchorNote: string;
   pricingComingSoon: string;
+  pricingPayMonthly: string;
+  pricingPayYearly: string;
   paymentsNotConnected: string;
   marketComparisonTitle: string;
   readTheirPricing: string;
@@ -210,6 +212,8 @@ const en: UIStrings = {
   pricingComparable: "The plans compared",
   pricingAnchorNote: "Anchor prices read from FreeConvert, Clideo and VEED on 2026-12-08.",
   pricingComingSoon: "Coming soon",
+  pricingPayMonthly: "Pay $9 / month",
+  pricingPayYearly: "Pay $90 / year",
   paymentsNotConnected: "Checkout is not connected on this build yet; the prices above are what a connected checkout will charge.",
   marketComparisonTitle: "How the price compares",
   readTheirPricing: "Read their pricing",

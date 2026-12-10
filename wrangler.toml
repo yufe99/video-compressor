@@ -21,6 +21,7 @@ binding = "CF_VERSION_METADATA"
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-34a959dd-619-video-compresso.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_34a959dd-619"
 
 [env.preview]
 name = "shipsite-site-prj-34a959dd-619-video-compresso-preview"
@@ -45,9 +46,15 @@ binding = "CF_VERSION_METADATA"
 binding = "CONTACT_BUCKET"
 bucket_name = "video-compressor-contact"
 
+# Payment orders: one JSON object per checkout session and webhook event.
+[[env.preview.r2_buckets]]
+binding = "ORDERS_BUCKET"
+bucket_name = "video-compressor-orders"
+
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-34a959dd-619-video-compresso.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
+SHIPSITE_PROJECT_ID = "prj_34a959dd-619"
 
 [env.production]
 name = "shipsite-site-prj-34a959dd-619-video-compresso"
@@ -69,6 +76,12 @@ binding = "CF_VERSION_METADATA"
 binding = "CONTACT_BUCKET"
 bucket_name = "video-compressor-contact"
 
+# Payment orders: one JSON object per checkout session and webhook event.
+[[env.production.r2_buckets]]
+binding = "ORDERS_BUCKET"
+bucket_name = "video-compressor-orders"
+
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-34a959dd-619-video-compresso.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_34a959dd-619"

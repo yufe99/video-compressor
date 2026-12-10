@@ -1,8 +1,8 @@
 {
   "title": "Video Compressor Refunds and Cancellation Policy",
-  "description": "Video Compressor refunds and cancellation: cancel a plan any time, keep access to the end of the paid period, and ask for a refund in writing.",
+  "description": "Video Compressor refunds and cancellation: cancel a plan any time, keep access to the end of the paid period, and see how the one-time pack is handled.",
   "h1": "Video Compressor refunds and cancellation",
-  "heroText": "Video Compressor plans can be cancelled at any time from your account, and you keep what you have paid for until the end of the period you paid for. This page explains how cancellation works for each plan and how to ask for a refund.",
+  "heroText": "Video Compressor plans can be cancelled at any time from your account, and you keep what you have paid for until the end of the period you paid for. This page explains how cancellation works for each plan, how a one-time pack is treated, and how to ask for a refund.",
   "ctas": [],
   "sections": [
     {
@@ -12,11 +12,19 @@
       "items": [
         {
           "title": "Monthly plans",
-          "body": "Pro renews every month. Cancel and the paid features run to the last day of the month you paid for; nothing renews afterwards."
+          "body": "Pro and Studio renew every month. Cancel and the paid features run to the last day of the month you paid for; nothing renews afterwards."
         },
         {
           "title": "Yearly plans",
-          "body": "Pro yearly renews once a year. Cancel and the paid features run to the end of the paid year."
+          "body": "The yearly version of each plan renews once a year. Cancel and the paid features run to the end of the paid year."
+        },
+        {
+          "title": "The one-time pack",
+          "body": "The one-time pack is a single purchase rather than a subscription. It never expires, nothing renews, and there is nothing to cancel."
+        },
+        {
+          "title": "The first-month price",
+          "body": "The introductory price is offered to new customers and covers the first billing period only. The plan then renews at its regular price unless you cancel before that renewal."
         }
       ]
     },
@@ -42,11 +50,15 @@
     {
       "id": "what-is-not-refunded",
       "title": "What is not refunded",
-      "body": "Two things stay with us. The part of a period you have already used is not refunded, so a yearly plan that you cancel in month three does not repay the twelve months you bought. And files you already downloaded are written on your own device, so there is nothing for us to take back.",
+      "body": "Three things stay with us. The part of a period you have already used is not refunded, so a yearly plan that you cancel in month three does not repay the twelve months you bought. An introductory price that has already been used is not refunded either. And a one-time pack is spent as it is used: the compressions it includes do not come back as money once they are gone.",
       "items": [
         {
           "title": "A period you have used",
           "body": "When you cancel part-way through a paid period, that period is the one you paid for and it is not refunded."
+        },
+        {
+          "title": "Compressions you have used",
+          "body": "A pack counts its compressions as they are spent, and the ones already used are not returned."
         },
         {
           "title": "Files you already downloaded",
@@ -84,7 +96,7 @@
         },
         {
           "title": "Cancelling from your account",
-          "body": "The [pricing page](/pricing/) holds the plans, what each one costs and when a subscription renews."
+          "body": "The [account page](/pricing/) holds the plan you are on, the renewal date and the button that cancels it."
         }
       ]
     }

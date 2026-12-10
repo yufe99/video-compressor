@@ -238,7 +238,6 @@ body {
 .btn-primary:disabled, .btn-primary[aria-disabled="true"] {
   background: var(--accent);
   color: var(--accent-contrast);
-  opacity: 0.45;
   cursor: not-allowed;
 }
 .btn-secondary {
