@@ -236,9 +236,9 @@ body {
 .btn-primary:hover { background: #7d5300; }
 .btn-primary:active { background: #664400; }
 .btn-primary:disabled, .btn-primary[aria-disabled="true"] {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  opacity: 0.45;
+  background: var(--surface);
+  color: var(--muted);
+  border-color: var(--hairline);
   cursor: not-allowed;
 }
 .btn-secondary {
