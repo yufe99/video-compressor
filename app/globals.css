@@ -390,7 +390,7 @@ body {
   gap: 8px;
   margin-top: 12px;
 }
-.preset-chip {
+.preset-chip, .bench-chip {
   min-height: 36px;
   padding: 0 12px;
   border-radius: var(--radius-tag);
@@ -402,8 +402,8 @@ body {
   cursor: pointer;
   transition: border-color 0.15s ease, color 0.15s ease;
 }
-.preset-chip:hover { border-color: var(--accent); color: #e8ecf1; }
-.preset-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+.preset-chip:hover, .bench-chip:hover { border-color: var(--accent); color: #e8ecf1; }
+.preset-chip[aria-pressed="true"], .bench-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
 
 /* drop zone */
 .dropzone {
