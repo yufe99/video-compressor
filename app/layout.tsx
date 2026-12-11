@@ -4,6 +4,8 @@
 // rendered head via React's stylesheet precedence, so the link lands beside
 // the site's recipe sheet.
 import "./globals.css";
+import { SiteEvents } from "@/components/SiteEvents";
+import { AnalyticsTags } from "@/components/AnalyticsTags";
 
 export const metadata = {
   title: "Shipsite Generated Site",
@@ -11,5 +13,14 @@ export const metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  // The site's own measurement and analytics code: the kit's page_view watcher
+  // and the owner's analytics tags. Both render nothing and run only on the
+  // production build; one mount covers every page.
+  return (
+    <>
+      <SiteEvents />
+      <AnalyticsTags />
+      {children}
+    </>
+  );
 }

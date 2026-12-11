@@ -40,10 +40,19 @@ binding = "CF_VERSION_METADATA"
 
 # Contact messages are stored as one JSON object per message in this R2
 # bucket: the account's D1 limit was already reached when this site was
-# built, so the one store the Worker writes is R2.
+# built, so the stores the Worker writes are R2. The events route
+# (/api/_site/events) writes shipsite_events rows once a D1 is bound; until
+# then it records one JSON object per event in the events bucket below
+# (migrations/0002_shipsite_events.sql applies to that D1 when one is bound).
 [[env.preview.r2_buckets]]
 binding = "CONTACT_BUCKET"
 bucket_name = "video-compressor-contact"
+
+# The site's measurement: one JSON object per visit and key action, kept out
+# of the production bucket so preview test rows never reach visitor data.
+[[env.preview.r2_buckets]]
+binding = "EVENTS_BUCKET"
+bucket_name = "video-compressor-events"
 
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-34a959dd-619-video-compresso.shipsite-preview.dev"
@@ -69,6 +78,13 @@ binding = "CF_VERSION_METADATA"
 binding = "CONTACT_BUCKET"
 bucket_name = "video-compressor-contact"
 
+[[env.production.r2_buckets]]
+binding = "EVENTS_BUCKET"
+bucket_name = "video-compressor-events-production"
+
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-34a959dd-619-video-compresso.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+# The production CSP enforces script-src from the build's manifest, whose
+# allowlist carries the owner's analytics hosts (scripts/csp-script-hosts.mjs).
+CSP_SCRIPT_SRC = "enforce"
