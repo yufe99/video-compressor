@@ -247,6 +247,9 @@
   .ss-plan-periods { display: inline-flex; align-self: center; gap: 0; margin: 0; padding: 4px; border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: 999px; }
   .ss-plan-periods > label { display: inline-flex; align-items: center; min-block-size: 36px; padding-inline: var(--space-s); border-radius: 999px; cursor: pointer; font-weight: 600; }
   .ss-plan-periods > label:has(input:checked) { background: var(--accent, CanvasText); color: var(--on-accent, Canvas); }
+  /* The switch is its two labels: the radio's own dot does not show (Tempo Finder lab, 2026-12-11). */
+  .ss-plan-periods input { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; }
+  .ss-plan-periods > label:has(input:focus-visible) { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
   .ss-plans { display: grid; gap: var(--ss-group); grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); align-items: stretch; }
   .ss-plans-wrap:has(.ss-plan-periods input[value="month"]:checked) .ss-plan[data-billing="year"],
   .ss-plans-wrap:has(.ss-plan-periods input[value="year"]:checked) .ss-plan[data-billing="month"] { display: none; }
@@ -317,3 +320,8 @@
     .ss-index-nav { grid-column: 2; max-inline-size: 18rem; max-block-size: calc(100vh - var(--ss-sticky-top, 96px) - 32px); overflow-y: auto; pointer-events: auto; }
   }
 }
+
+/* Outside the layer on purpose: a site's unlayered `a { color: var(--accent) }` beat the layered button colour, so a
+   link written as the primary button (Closing's action, a plan's checkout) painted accent text on an accent fill and
+   read blank (Tempo Finder lab, 2026-12-11). A class still loses to the site's own button rules, which come later. */
+.ss-primary { color: var(--on-accent, Canvas); text-decoration: none; }

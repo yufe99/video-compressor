@@ -226,8 +226,9 @@ function readsInColumn(child: ReactNode): boolean {
   return isValidElement(child) && (child.type === Faq || (typeof child.type === "string" && READING_TAGS.has(child.type)));
 }
 
-/** A table scrolls inside its own frame on a phone instead of widening the page. */
-function framed(child: ReactNode): ReactNode {
+/** A table scrolls inside its own frame on a phone instead of widening the page; a copy string is its paragraphs, links live. */
+function framed(child: ReactNode, index: number): ReactNode {
+  if (typeof child === "string" || typeof child === "number") return <Fragment key={`copy-${index}`}>{paragraph(child)}</Fragment>;
   return isValidElement(child) && child.type === "table" ? <div key={child.key ?? undefined} className="ss-scroll">{child}</div> : child;
 }
 

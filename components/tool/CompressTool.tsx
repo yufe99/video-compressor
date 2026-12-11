@@ -565,7 +565,7 @@ export default function CompressTool({
             </span>
           </div>
 
-          <fieldset className="bench-presets" aria-describedby="bench-presets-label" data-capability="platform-presets">
+          <fieldset className="bench-presets" aria-describedby="bench-presets-label" data-capability="platform-presets" data-operation="platform-presets" data-state={preset ? "success" : "idle"} data-tool-output>
             <legend className="bench-presets-legend" id="bench-presets-label">{strings.presetLabel}</legend>
             <div className="bench-chips">
               {(Object.keys(PRESETS) as PresetKey[]).map((key) => (
@@ -575,6 +575,7 @@ export default function CompressTool({
                   className="bench-chip"
                   data-chip
                   data-preset={key}
+                  data-jtbd-action="platform-presets"
                   aria-pressed={preset === key}
                   onClick={() => applyPreset(key)}
                 >
@@ -596,6 +597,9 @@ export default function CompressTool({
             className="bench-estimate"
             data-size-estimate
             data-capability="size-estimate"
+            data-operation="size-estimate"
+            data-state={panelState}
+            data-tool-output
             htmlFor="targetmb"
             aria-live="polite"
           >
@@ -644,6 +648,7 @@ export default function CompressTool({
             type="submit"
             className="bench-primary"
             data-tool-primary
+            data-jtbd-action="size-estimate"
             aria-disabled={busy || !hasInput || Boolean(targetError)}
             disabled={false}
           >
