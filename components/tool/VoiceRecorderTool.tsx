@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { track } from "@/lib/shipsite-events";
 
 type RecorderState = "idle" | "recording" | "stopped" | "denied" | "unsupported";
 
@@ -166,6 +167,7 @@ export default function VoiceRecorderTool() {
         audioRef.current?.setAttribute("src", url);
         setHasRecording(true);
         setState("stopped");
+        track("task_complete", { mime: recorder.mimeType });
         setSeconds(0);
         stopTracks();
         // Draw the finished waveform from the decoded take.
@@ -191,6 +193,8 @@ export default function VoiceRecorderTool() {
         rafRef.current = drawLiveWaveform(canvas, analyser, 0);
       }
       recorder.start();
+      // task_start at the moment the take actually starts, never on page load.
+      track("task_start", { mime: recorder.mimeType });
       setSeconds(0);
       setState("recording");
       timerRef.current = window.setInterval(() => {
@@ -291,7 +295,12 @@ export default function VoiceRecorderTool() {
             <span className="recorder-duration" aria-live="polite">
               {durationLabel ?? "Take ready to play"}
             </span>
-            <a className="btn btn-primary recorder-download" href={recordingUrl ?? undefined} download={recordingName}>
+            <a
+              className="btn btn-primary recorder-download"
+              href={recordingUrl ?? undefined}
+              download={recordingName}
+              onClick={() => track("export", { format: "audio/webm" })}
+            >
               Download
             </a>
           </div>

@@ -166,12 +166,79 @@ async function payPlan() {
   return json({ plans: PLANS, entryOffer: ENTRY_OFFER });
 }
 
+// --- Events (owner-accounts.md "Events") ------------------------------------
+// The site's own measurement: the page's track() helper posts each visit and
+// key action here as it happens, and this route stores one row per event.
+const EVENT_NAMES = new Set([
+  "task_start",
+  "task_complete",
+  "export",
+  "checkout",
+  "purchase",
+  "price_view",
+  "page_view",
+]);
+
+function eventId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  return "evt_" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function siteEvents(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (rateLimited(`events:${clientIp(request)}`, 120, 60 * 1000)) {
+    return json({ error: "rate_limited" }, 429);
+  }
+  let body = {};
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "invalid_json" }, 400);
+  }
+  const name = typeof body.name === "string" ? body.name : "";
+  if (!EVENT_NAMES.has(name)) return json({ error: "unknown_event" }, 422);
+  const path = typeof body.path === "string" ? body.path : "/";
+  const props =
+    body.props && typeof body.props === "object" && !Array.isArray(body.props) ? body.props : {};
+  const sid = typeof body.sid === "string" ? body.sid : null;
+  const row = {
+    id: eventId(),
+    name,
+    path,
+    props: JSON.stringify(props),
+    occurred_at: new Date().toISOString(),
+    sid,
+  };
+  if (env.DB) {
+    // The shipsite_events table (migrations/0002_shipsite_events.sql) once a
+    // D1 is bound; the account's D1 limit was reached when this site was built.
+    await env.DB
+      .prepare(
+        "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)"
+      )
+      .bind(row.id, row.name, row.path, row.props, row.occurred_at, row.sid)
+      .run();
+  } else if (env.EVENTS_BUCKET) {
+    // Until then the site's own R2 bucket records one JSON object per event,
+    // keyed by its id, so no visit or key action is lost.
+    await env.EVENTS_BUCKET.put(
+      `events/${row.id}.json`,
+      JSON.stringify({ ...row, environment: env.SHIPSITE_ENVIRONMENT ?? "unknown" }),
+      { httpMetadata: { contentType: "application/json" } }
+    );
+  } else {
+    return json({ error: "events_not_configured" }, 503);
+  }
+  return json({ ok: true });
+}
+
 // --- Router ----------------------------------------------------------------
 export async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const method = request.method;
 
+  if (path === "/api/_site/events") return siteEvents(request, env);
   if (path === "/api/_site/contact") return contact(request, env);
   if (path === "/api/auth/config") {
     return json({ sign_in_ready: googleConnected(env), google: googleConnected(env) ? { clientId: env.GOOGLE_CLIENT_ID } : null });

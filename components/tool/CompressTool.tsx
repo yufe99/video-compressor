@@ -21,6 +21,7 @@ import {
 import type { UIStrings } from "@/lib/ui-strings";
 import type { PaywallOffer } from "@/components/Paywall";
 import { LimitCard, OfferCard, PaywallMoments, WaitCompare } from "@/components/Paywall";
+import { track } from "@/lib/shipsite-events";
 
 export type ToolPlan = "free" | "pro";
 
@@ -338,11 +339,13 @@ export default function CompressTool({
       return;
     }
 
+    track("task_start", { batch: false });
     try {
       const res = await runOne(file, file.name, true);
       if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
       objectUrl.current = res.url;
       setResult(res);
+      track("task_complete");
       appendRuns();
     } catch (err) {
       const e = err as EncodeError;
@@ -370,6 +373,7 @@ export default function CompressTool({
       return;
     }
     queueRef.current = jobs.map((j) => j.file);
+    track("task_start", { batch: true, count: jobs.length });
     const results: JobResult[] = [];
     setBatchResults([]);
     for (const j of jobs) {
@@ -389,6 +393,7 @@ export default function CompressTool({
       if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
       objectUrl.current = last.url;
       setResult(last);
+      track("task_complete", { batch: true, count: results.length });
     }
   }, [bitrate, file, file2, resolution, runOne, strings, targetError, targetMb]);
 

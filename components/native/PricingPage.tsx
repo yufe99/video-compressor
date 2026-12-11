@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { SiteHeader, SiteFooter } from "../site/SiteChrome";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { renderCopy } from "../../lib/copy";
+import { track } from "../../lib/shipsite-events";
 import type { NativeRouteProps } from "./registry";
 
 // The pricing page's job: a visitor who has hit the free allowance reads what
@@ -38,6 +40,24 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
   const comparison = sections.find((sec) => sec.id === "comparison");
   const faq = content.faq ?? [];
 
+  // price_view at the moment the visitor actually sees the plans: when the
+  // pricing section enters view, never on page load.
+  const plansSectionRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const section = plansSectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        track("price_view", { tiers: `${TIER_FREE},${TIER_PRO},${TIER_PRO_ANNUAL}` });
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <a className="skip-link" href="#main">
@@ -52,7 +72,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
             <p className="lede">{renderCopy(heroText)}</p>
           </header>
 
-          <section className="section" aria-labelledby="plans-heading">
+          <section className="section" ref={plansSectionRef} aria-labelledby="plans-heading">
             <div className="wrap">
               <h2 id="plans-heading">{s.pricingComparable}</h2>
               {plans?.body ? <p>{renderCopy(plans.body)}</p> : null}
