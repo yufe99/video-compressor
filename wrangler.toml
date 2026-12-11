@@ -83,7 +83,7 @@ binding = "EVENTS_BUCKET"
 bucket_name = "video-compressor-events-production"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-34a959dd-619-video-compresso.shipsite-preview.dev"
+NEXT_PUBLIC_SITE_URL = "https://videocompressor.cc"
 SHIPSITE_ENVIRONMENT = "production"
 # The production CSP enforces script-src from the build's manifest, whose
 # allowlist carries the owner's analytics hosts (scripts/csp-script-hosts.mjs).
