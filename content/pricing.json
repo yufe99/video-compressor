@@ -1,8 +1,8 @@
 {
   "title": "Video Compressor Pricing — Free in Browser, Paid Power",
-  "description": "The free Video Compressor runs in your browser. Paid plans raise the file ceiling to 2 GB or 5 GB, add batch compression and priority speed. Monthly or yearly billing.",
+  "description": "The free Video Compressor runs in your browser. Pro raises the file ceiling to 2 GB, adds batch compression and priority speed. Monthly or yearly billing.",
   "h1": "Video Compressor Pricing",
-  "heroText": "The free tool compresses one video at a time in your browser — no account, nothing uploaded. The paid plans are for people whose files outgrow the free tool or who compress in batches: Pro raises the ceiling to 2 GB per file, Studio to 5 GB, and both run several files at once with priority speed. Secure checkout, cancel anytime.",
+  "heroText": "The free tool compresses one video at a time in your browser — no account, nothing uploaded. Pro is for people whose files outgrow the free tool or who compress in batches: it raises the ceiling to 2 GB per file and runs several files at once with priority speed. Studio is for daily senders: 5 GB files, 20 per batch. Paid plans open for sign-up soon.",
   "ctas": [
     {
       "label": "Try the free tool",
@@ -10,70 +10,43 @@
       "primary": false
     },
     {
-      "label": "Start Pro — $4.50 first month",
-      "href": "/pricing/",
-      "primary": true,
-      "action": "checkout",
-      "product": "pro",
-      "provider": "stripe"
-    },
-    {
-      "label": "Start Pro yearly — $7.50/mo",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "pro-yearly",
-      "provider": "stripe"
-    },
-    {
-      "label": "Start Studio — $16/mo",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio",
-      "provider": "stripe"
-    },
-    {
-      "label": "Start Studio yearly — $13.33/mo",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "studio-yearly",
-      "provider": "stripe"
+      "label": "Read the refund terms",
+      "href": "/refunds/",
+      "primary": false
     }
   ],
   "sections": [
     {
       "id": "plans",
       "title": "The plans",
-      "body": "One plan for everyday files, one for big batches. Prices below show monthly billing; the yearly view bills the same plans annually.",
+      "body": "Free for everyone, Pro for everyday files, Studio for daily senders. Each paid plan bills monthly or yearly; the yearly view bills the same plan annually.",
       "items": [
         {
-          "title": "Free — the browser tool",
-          "body": "Compress one video at a time in your browser. No account, no watermark, nothing uploaded. Pick a quality preset or a target size (default 25 MB) and download a clean MP4."
+          "title": "Free — $0",
+          "body": "Compress one video at a time in your browser. No account, no watermark, nothing uploaded. Pick a quality preset or a target size (default 25 MB) and download a clean MP4. Free stays free."
         },
         {
-          "title": "Pro — everyday files",
-          "body": "Files up to 2 GB (2048 MB), 5 files per batch, priority speed. $4.50 for your first month, then $9 a month. For jobs that outgrow the free tool."
+          "title": "Pro — $9/month",
+          "body": "First month $4.50, then $9 a month. Files up to 2 GB (2048 MB), 5 files per batch, priority speed. For jobs that outgrow the free tool."
         },
         {
-          "title": "Pro yearly — $7.50/mo, billed $90 yearly",
+          "title": "Pro yearly — $7.50/month, billed $90 yearly",
           "body": "The same limits as Pro, billed yearly: files up to 2 GB, 5 per batch, priority speed. $7.50 a month, billed $90 yearly — save 17% against monthly."
         },
         {
-          "title": "Studio — big batches",
-          "body": "Files up to 5 GB (5120 MB), 20 files per batch, priority speed. $16 a month. For long videos and batch jobs the free tool will not hold."
+          "title": "Studio — $16/month",
+          "body": "For people who send clips every day: files up to 5 GB (5120 MB), 20 files per batch, custom output sizes and 4K sources. $16 a month."
         },
         {
-          "title": "Studio yearly — $13.33/mo, billed $160 yearly",
-          "body": "The same limits as Studio, billed yearly: files up to 5 GB, 20 per batch, priority speed. $13.33 a month, billed $160 yearly — save 17% against monthly."
+          "title": "Studio yearly — $13.33/month, billed $160 yearly",
+          "body": "The same limits as Studio, billed yearly: files up to 5 GB, 20 per batch, custom output sizes and 4K sources. $13.33 a month, billed $160 yearly — save 17% against monthly."
         }
       ]
     },
     {
       "id": "comparison",
       "title": "What separates the plans",
-      "body": "Only three things differ between the paid plans, plus the first-month offer on Pro. Everything else — the codec, the browser, the download — is the same on every plan.",
+      "body": "Only three things differ between the plans. Everything else — the codec, the browser, the download — is the same on every plan.",
       "table": {
         "caption": "Plan differences, checked 2026-12-07",
         "columns": [
@@ -86,7 +59,8 @@
             "cells": [
               "Max file size",
               "One video in your browser",
-              "2 GB (2048 MB)"
+              "2 GB (2048 MB)",
+              "5 GB (5120 MB)"
             ],
             "status": "working",
             "recordKey": "max-file-size",
@@ -97,7 +71,8 @@
             "cells": [
               "Batch files",
               "One at a time",
-              "5"
+              "5",
+              "20"
             ],
             "status": "working",
             "recordKey": "batch-files",
@@ -108,21 +83,11 @@
             "cells": [
               "Speed",
               "Normal",
+              "Priority",
               "Priority"
             ],
             "status": "working",
             "recordKey": "speed",
-            "observedAt": "2026-12-07",
-            "sourceUrl": "https://videocompressor.cc/pricing/"
-          },
-          {
-            "cells": [
-              "First-month offer",
-              "—",
-              "$4.50 first month, then $9/mo"
-            ],
-            "status": "working",
-            "recordKey": "intro-offer",
             "observedAt": "2026-12-07",
             "sourceUrl": "https://videocompressor.cc/pricing/"
           }
@@ -138,12 +103,8 @@
   ],
   "faq": [
     {
-      "question": "How does the Pro first-month offer work?",
-      "answer": "Pro costs $4.50 for your first month, then $9 a month. The offer applies to a new monthly Pro subscription; the yearly plans have no first-month offer."
-    },
-    {
-      "question": "What do the yearly plans charge?",
-      "answer": "Pro yearly bills $90 a year, which works out to $7.50 a month; Studio yearly bills $160 a year, or $13.33 a month. Both save 17% against monthly billing and keep the same limits."
+      "question": "What does Pro charge?",
+      "answer": "Pro costs $9 a month, or $90 a year on the yearly plan — $7.50 a month, 17% less than monthly. Both lift the ceiling to 2 GB per file and add batches and priority speed."
     },
     {
       "question": "Can I cancel anytime?",
@@ -155,7 +116,7 @@
     },
     {
       "question": "Does the free tool need an account?",
-      "answer": "No. The [free tool](/) runs in your browser; no sign-in and no card. Paid plans add bigger files, batches and priority speed — nothing else changes."
+      "answer": "No. The [free tool](/) runs in your browser; no sign-in and no card. Pro adds bigger files, batches and priority speed — nothing else changes."
     }
   ],
   "schema": {
@@ -164,7 +125,7 @@
       {
         "@type": "Product",
         "name": "Video Compressor",
-        "description": "Free browser video compressor; paid plans Pro and Studio raise the file ceiling, add batches and priority speed.",
+        "description": "Free browser video compressor; the paid Pro plan raises the file ceiling to 2 GB, adds batches and priority speed.",
         "url": "https://videocompressor.cc/pricing/"
       },
       {
@@ -173,18 +134,10 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "How does the Pro first-month offer work?",
+            "name": "What does Pro charge?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Pro costs $4.50 for your first month, then $9 a month. The offer applies to a new monthly Pro subscription."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What do the yearly plans charge?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Pro yearly bills $90 a year ($7.50 a month); Studio yearly $160 a year ($13.33 a month). Both save 17% against monthly."
+              "text": "Pro costs $9 a month, or $90 a year on the yearly plan — $7.50 a month, 17% less than monthly."
             }
           },
           {

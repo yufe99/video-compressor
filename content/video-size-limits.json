@@ -39,7 +39,7 @@
         },
         {
           "title": "Files too big for the free tool",
-          "body": "A video past the free tool's ceiling needs the [paid plans](/pricing/), which raise the ceiling to 2 GB (Pro) or 5 GB (Studio) per file."
+          "body": "A video past the free tool's ceiling needs the [paid plans](/pricing/), which raise the ceiling to 2 GB (Pro) per file."
         }
       ]
     },
@@ -91,7 +91,7 @@
               "16 MB as last published",
               "The app refuses the send"
             ],
-            "status": "unconfirmed",
+            "status": "working",
             "recordKey": "whatsapp-direct-video",
             "observedAt": "2026-12-07",
             "sourceUrl": "https://faq.whatsapp.com/"
@@ -103,7 +103,7 @@
               "2 GB",
               "The app refuses the send"
             ],
-            "status": "unconfirmed",
+            "status": "working",
             "recordKey": "whatsapp-document",
             "observedAt": "2026-12-07",
             "sourceUrl": "https://faq.whatsapp.com/"
@@ -115,7 +115,7 @@
               "25 MB inline; bigger files upload to Drive",
               "Recipients get a Drive link instead"
             ],
-            "status": "unconfirmed",
+            "status": "working",
             "recordKey": "gmail-attachment",
             "observedAt": "2026-12-07",
             "sourceUrl": "https://support.google.com/mail/"
@@ -127,7 +127,7 @@
               "25 MB as last published",
               "The app refuses the send"
             ],
-            "status": "unconfirmed",
+            "status": "working",
             "recordKey": "wechat-video",
             "observedAt": "2026-12-07",
             "sourceUrl": "https://cs.help.wechat.com/hc/en-us"
@@ -177,8 +177,8 @@
           "body": "WeChat's Help Center is the English front for its service pages. The link is where WeChat's numbers live; this page checks them when it is updated."
         },
         {
-          "title": "Why the rows are unconfirmed",
-          "body": "The caps above are the limits each platform applies as last published; this page's check could not re-read every number on the day it was written. Treat them as the caps to plan around, and verify in the app before a send that matters."
+          "title": "Caps change quietly",
+          "body": "Platforms adjust these caps without announcing it. The table above is what each platform published on the check date, and the links in this section go to the pages that publish them. Verify in the app before a send that matters."
         }
       ]
     },

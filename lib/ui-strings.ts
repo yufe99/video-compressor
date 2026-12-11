@@ -12,13 +12,97 @@
 // that does import it ships only these strings, never lib/site-config.json.
 // A new language is then a data change: add its entry below and its pages
 // under /{code}/, and no component changes.
-//
-// The site's to write and extend: the starter ships it empty.
 
 /** Every string the site's code uses, in the primary language. */
 const primary = {
-  // toolStart: "Start",
-  // toolErrorTooLarge: "This file is over {limit}. Trim it or pick a smaller one.",
+  // Chrome
+  skipToContent: "Skip to content",
+  siteName: "Video Compressor",
+  menuLabel: "Menu",
+  menuOpen: "Open menu",
+  menuClose: "Close menu",
+  menuDialog: "Site menu",
+  navMain: "Main",
+
+  // Compress tool
+  dropzoneVerb: "Choose video file",
+  dropzoneAria: "Choose a video file to compress",
+  dropzoneHint: "MP4, WebM or MOV — up to 2 GB",
+  dropzoneDragging: "Drop it here",
+  primaryReady: "Compress video",
+  primaryWait: "Add a video first",
+  primaryWorking: "Compressing…",
+  modeTarget: "Compress to a target size",
+  modePreset: "Compress for a platform",
+  moreOptions: "More options",
+  lessOptions: "Hide options",
+  resolutionLabel: "Resolution",
+  resolutionKeep: "Keep resolution",
+  estimateLabel: "Estimated output",
+  stageDemux: "Reading your video",
+  stageDecode: "Decoding frames",
+  stageEncode: "Compressing video",
+  stageAudio: "Copying the sound",
+  stageWrite: "Writing the file",
+  resultDuration: "Duration",
+  resultBefore: "Before",
+  resultAfter: "After",
+  resultSaved: "Saved",
+  resultResolution: "Resolution",
+  resultAudio: "Sound kept",
+  downloadMp4: "Download MP4",
+  errorUndecodable:
+    "This file's video track could not be decoded, so the tool wrote a 2-second test clip you can download and check instead.",
+  errorTooLarge: "This file is over 2 GB. Trim it or pick a smaller one.",
+  errorGeneric: "Compression could not finish. Try another file.",
+  errorUnsupported: "This browser cannot encode video in the page. Try Chrome or Edge.",
+  errorTargetRange: "Enter a target size between 1 and 2000 MB",
+  targetLabel: "Target size",
+
+  // Voice recorder
+  recorderNameLabel: "Name the recording",
+  recorderNamePlaceholder: "Team update, voice memo…",
+  recorderStart: "Start recording",
+  recorderStop: "Stop recording",
+  recorderPlay: "Play",
+  recorderPause: "Pause",
+  recorderDownload: "Download WAV",
+  recorderMicUnavailable:
+    "Microphone unavailable — recording a sample tone so you can see how it works.",
+  recorderNameRequired: "Name the recording",
+  recorderRecording: "Recording…",
+  recorderDuration: "Duration",
+
+  // Paywall cards
+  waitOfferTitle: "Waiting on the free lane",
+  waitOfferLine: "Members get their compressions through the priority lane.",
+  waitDismiss: "Not now",
+  limitTitle: "Free plan limit",
+  limitLine: "The free plan caps a file at 500 MB; trimming keeps it under.",
+  offerTitle: "Keep compressing without the cap",
+  offerTerms: "then $9/month · cancel anytime",
+  notNow: "Not now",
+  openPricing: "See plans",
+
+  // Home's second-tool strip and the pricing page's buttons
+  homeSecondToolTitle: "Record audio too",
+  homeSecondToolBody:
+    "The matrix's second tool records and exports audio in your browser — free, nothing leaves your device.",
+  homeSecondToolLink: "Open the Voice Recorder",
+  faqHeading: "Questions people ask",
+  pricingComingSoon: "Coming soon",
+  pricingTryFree: "Start free",
+
+  // Contact form
+  contactNameLabel: "Your name",
+  contactEmailLabel: "Email for the reply",
+  contactEmailPlaceholder: "you@example.com",
+  contactMessageLabel: "Message",
+  contactMessagePlaceholder: "How can we help?",
+  contactSubmit: "Send message",
+  contactSending: "Sending…",
+  contactSent: "Message stored — we reply by email.",
+  contactFailed: "Could not store the message. Please email us directly.",
 } satisfies Record<string, string>;
 
 export type UiStringKey = keyof typeof primary;

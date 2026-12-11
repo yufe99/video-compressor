@@ -12,6 +12,51 @@
    radius utilities after the site's CSS variables (bg-accent → var(--accent),
    rounded-control → var(--radius-control), …); a variable the site does not
    define paints nothing. Rename, extend or delete it as the design needs. */
+
+/* The design's tokens: tape-yellow ground, a slate bench for the tool, one
+   teal accent, one radius scale, one type scale. The recipe stylesheet
+   (components/native/recipe-styles.ts) carries the component looks; this file
+   holds the values components and Tailwind utilities both read. */
+:root {
+  --background: #f2c230;
+  --surface: #f6f7f5;
+  --surface-alt: #ecead9;
+  --text: #151b20;
+  --text-muted: #4a565e;
+  --line: #c9b23f;
+  --accent: #0b5d66;
+  --accent-ink: #0b5d66;
+  --on-accent: #ffffff;
+  --accent-soft: #d9e8e9;
+  --accent-line: #0b5d66;
+  --secondary: #2e3b45;
+  --secondary-ink: #2e3b45;
+  --secondary-soft: #e3e6e4;
+  --secondary-line: #8b98a1;
+  --ok: #1d6b40;
+  --ok-ink: #1d6b40;
+  --warn: #8a5a00;
+  --warn-ink: #8a5a00;
+  --bad: #8a1f1f;
+  --bad-ink: #8a1f1f;
+  --ok-soft: #e2efe6;
+  --warn-soft: #f6ead0;
+  --bad-soft: #f3e2e2;
+  --ok-line: #1d6b40;
+  --warn-line: #8a5a00;
+  --bad-line: #8a1f1f;
+  --bench: #1b252c;
+  --bench-raised: #25313a;
+  --bench-edge: #5a6a74;
+  --bench-ink: #f3f6f5;
+  --bench-muted: #b9c5cb;
+  --rail: #f2c230;
+  --heading-font: "Big Shoulders Display", "Arial Narrow", system-ui, sans-serif;
+  --body-font: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --radius: 10px;
+  --radius-control: 6px;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -43,4 +88,23 @@
 
   --radius-panel: var(--radius);
   --radius-control: var(--radius-control);
+}
+
+/* The site's base typesetting, on top of the kit's geometry. */
+body {
+  font-family: var(--body-font);
+}
+.ss-legal,
+.ss-band-prose {
+  max-width: 65ch;
+}
+.ss-legal p,
+.ss-band-prose p {
+  margin: 0 0 14px;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
