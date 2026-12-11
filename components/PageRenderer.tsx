@@ -322,6 +322,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
     "@id": `${homeUrl}#organization`,
     name: config.brandName,
     url: homeUrl,
+    ...(config.contactEmail ? { email: config.contactEmail } : {}),
     ...(config.brandLogo ? { logo: absoluteSiteUrl(config.brandLogo) } : {}),
   } : null;
   const websiteSchema = isHome ? {

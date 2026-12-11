@@ -102,6 +102,28 @@ export function permanentRedirectStatus(status) {
   return status === 307 ? 308 : status;
 }
 
+// Production only: the Worker's own workers.dev address answers 301 to the
+// site's production domain, same path and query, because canonical, sitemap,
+// robots.txt and og:url all use NEXT_PUBLIC_SITE_URL. The preview never
+// redirects (SHIPSITE_ENVIRONMENT is "preview" there), and a request that
+// already sits on the production domain is left alone so the redirect can
+// never loop.
+export function productionDomainRedirect(requestUrl, env) {
+  if (env.SHIPSITE_ENVIRONMENT !== "production") return null;
+  const siteUrl = String(env.NEXT_PUBLIC_SITE_URL ?? "").trim();
+  if (!siteUrl) return null;
+  let url;
+  try { url = new URL(requestUrl); } catch { return null; }
+  const host = url.hostname.toLowerCase();
+  if (host !== "workers.dev" && !host.endsWith(".workers.dev")) return null;
+  let target;
+  try { target = new URL(siteUrl); } catch { return null; }
+  if (target.hostname.toLowerCase() === host) return null;
+  target.pathname = url.pathname;
+  target.search = url.search;
+  return target.toString();
+}
+
 // - Next's hashed build output (/_next/static/), and the platform files
 //   emit-static-assets.mjs names by their hash (/__shipsite/static/), never
 //   change under their name, yet they were served max-age=0, so every page
@@ -116,6 +138,10 @@ export default {
   async fetch(request, env) {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
+    const productionDomainUrl = productionDomainRedirect(request.url, env);
+    if (productionDomainUrl) {
+      return new Response(null, { status: 301, headers: { Location: productionDomainUrl, "Cache-Control": "public, max-age=3600" } });
+    }
     const url = new URL(request.url);
     if (url.pathname.startsWith("/api/")) {
       const apiResponse = await handleApi(request, env);
