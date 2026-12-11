@@ -2032,7 +2032,7 @@
     }
   ],
   "footerNote": "Video Compressor is an independent site run by its owner. It is not affiliated with Discord, WhatsApp or any email provider; the platform size figures are suggestions read from published pages on the dates shown, not guarantees. Your video is compressed in your own browser and this site never stores",
-  "contactEmail": "hello@videocompressor.cc",
+  "contactEmail": "support@videocompressor.cc",
   "freeFirstLaunch": {
     "reason": "accounts_missing",
     "deferred": [

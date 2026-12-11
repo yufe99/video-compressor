@@ -768,3 +768,10 @@ table.preset-table {
 .page-head { padding-block: clamp(28px, 5vw, 48px) 8px; }
 .page-head h1 { font-family: var(--font-display); font-size: clamp(28px, 4vw, 40px); font-weight: 650; line-height: 1.15; margin: 0 0 12px; text-wrap: balance; max-width: 22ch; }
 .page-head p { font-size: 17px; color: #2c333b; max-width: 60ch; margin: 0; }
+
+/* recorder (voice tool) */
+/* The waveform canvas draws into a fixed 560x80 buffer; without a shared
+   width rule it paints at 560px and overflows the viewport on phones
+   (measured 576px scroll width at 390px). Scale the buffer, keep the ratio. */
+.recorder-canvas { display: block; width: 100%; max-width: 100%; height: auto; }
+

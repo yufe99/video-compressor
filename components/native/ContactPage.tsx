@@ -9,7 +9,7 @@ import type { NativeRouteProps } from "./registry";
 // what to write about once the form is in hand.
 export default function ContactPage({ content, config, route }: NativeRouteProps) {
   const s = uiStringsFor(config.language);
-  const email = config.contactEmail ?? "hello@videocompressor.cc";
+  const email = config.contactEmail ?? "support@videocompressor.cc";
   const { h1, heroText, sections } = content;
 
   return (

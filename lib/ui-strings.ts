@@ -198,7 +198,7 @@ const en: UIStrings = {
   contactSubmit: "Send message",
   contactSending: "Sending…",
   contactSent: "Thanks — your note is stored and we read it.",
-  contactFailed: "That did not go through. Please email hello@videocompressor.cc instead.",
+  contactFailed: "That did not go through. Please email support@videocompressor.cc instead.",
   contactConsent: "We store only what you write here, on this site, to reply to you.",
 
   pricingMonthly: "Monthly",
