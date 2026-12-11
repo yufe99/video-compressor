@@ -1,102 +1,79 @@
 {
-  "title": "Video Compressor Refunds and Cancellation Policy",
-  "description": "Video Compressor refunds and cancellation: cancel a plan any time, keep access to the end of the paid period, and see how the one-time pack is handled.",
-  "h1": "Video Compressor refunds and cancellation",
-  "heroText": "Video Compressor plans can be cancelled at any time from your account, and you keep what you have paid for until the end of the period you paid for. This page explains how cancellation works for each plan, how a one-time pack is treated, and how to ask for a refund.",
+  "title": "Video Compressor Refunds & Cancellation",
+  "description": "How refunds and cancellation work on Video Compressor: when we refund a payment, how to cancel a plan, and what happens to your access afterwards.",
+  "h1": "Refunds & Cancellation",
+  "heroText": "Plans on Video Compressor are billed through the [pricing page](/pricing/). If a charge is wrong, we correct it; if you cancel, your access continues to the end of the paid period and no new charge is made.",
   "ctas": [],
   "sections": [
     {
-      "id": "cancelling-a-plan",
+      "id": "when-we-refund",
+      "title": "When we refund",
+      "body": "We refund a payment that was made in error: a duplicate charge, a charge after you cancelled, or a payment for a plan that never activated.",
+      "items": [
+        {
+          "title": "Duplicate charge",
+          "body": "Charged twice by mistake? We return the extra payment."
+        },
+        {
+          "title": "Charged after cancelling",
+          "body": "A charge that lands after you asked to cancel is refunded."
+        },
+        {
+          "title": "Plan never activated",
+          "body": "If a payment didn't deliver the plan you bought, we make it right."
+        }
+      ]
+    },
+    {
+      "id": "how-to-request",
+      "title": "How to request a refund",
+      "body": "Write to us through the [contact page](/contact/) with the email the plan is under and the charge you are asking about. We answer in the order messages arrive.",
+      "items": [
+        {
+          "title": "What to include",
+          "body": "The email the plan is under, the charge date and amount, and what went wrong."
+        },
+        {
+          "title": "How we answer",
+          "body": "Each request is looked at by a person; there is no automatic rejection."
+        }
+      ]
+    },
+    {
+      "id": "cancelling",
       "title": "Cancelling a plan",
-      "body": "Cancellation stops the next renewal and leaves the period you already paid for in place.",
+      "body": "Cancellation stops the next charge. Access to the paid plan continues until the end of the period you already paid for — see the [cancel page](/refund/) for the steps.",
       "items": [
         {
-          "title": "Monthly plans",
-          "body": "Pro and Studio renew every month. Cancel and the paid features run to the last day of the month you paid for; nothing renews afterwards."
+          "title": "Access runs to the period end",
+          "body": "Nothing is switched off mid-period; you keep what you paid for."
         },
         {
-          "title": "Yearly plans",
-          "body": "The yearly version of each plan renews once a year. Cancel and the paid features run to the end of the paid year."
-        },
-        {
-          "title": "The one-time pack",
-          "body": "The one-time pack is a single purchase rather than a subscription. It never expires, nothing renews, and there is nothing to cancel."
-        },
-        {
-          "title": "The first-month price",
-          "body": "The introductory price is offered to new customers and covers the first billing period only. The plan then renews at its regular price unless you cancel before that renewal."
+          "title": "No new charge",
+          "body": "Once cancelled, no further billing happens on that plan."
         }
       ]
     },
     {
-      "id": "how-a-refund-reaches-you",
-      "title": "How a refund reaches you",
-      "body": "Money goes back the way it came in.",
+      "id": "billing-questions",
+      "title": "Billing questions",
+      "body": "The questions people ask about refunds and cancellation, answered briefly.",
       "items": [
         {
-          "title": "The original payment method",
-          "body": "The amount is credited to the card or payment account you used to buy the plan."
+          "title": "Do I get a refund if I cancel?",
+          "body": "A period you already used is not refunded automatically, but a payment made in error is corrected. Write to us through the contact page and we will look at it."
         },
         {
-          "title": "How long it takes",
-          "body": "We issue the credit as soon as the cancellation or the request is confirmed. Your bank or card issuer decides how long it takes to appear."
+          "title": "I was charged twice — what now?",
+          "body": "Tell us through the contact page with the date and amount. Duplicate charges are refunded."
         },
         {
-          "title": "Unused months on a yearly plan",
-          "body": "If you cancel a yearly plan, the months you did not use are refunded to the original payment method."
-        }
-      ]
-    },
-    {
-      "id": "what-is-not-refunded",
-      "title": "What is not refunded",
-      "body": "Three things stay with us. The part of a period you have already used is not refunded, so a yearly plan that you cancel in month three does not repay the twelve months you bought. An introductory price that has already been used is not refunded either. And a one-time pack is spent as it is used: the compressions it includes do not come back as money once they are gone.",
-      "items": [
-        {
-          "title": "A period you have used",
-          "body": "When you cancel part-way through a paid period, that period is the one you paid for and it is not refunded."
+          "title": "Does cancelling delete my videos?",
+          "body": "No. Compression happens in your browser, so the site never holds your video and there is nothing to delete."
         },
         {
-          "title": "Compressions you have used",
-          "body": "A pack counts its compressions as they are spent, and the ones already used are not returned."
-        },
-        {
-          "title": "Files you already downloaded",
-          "body": "Finished files are written on your own device, so they are yours to keep and there is nothing for us to take back."
-        }
-      ]
-    },
-    {
-      "id": "asking-for-a-refund",
-      "title": "Asking for a refund",
-      "body": "Some requests are settled faster by writing than by using the cancellation button.",
-      "steps": [
-        {
-          "title": "Name the plan and the charge",
-          "body": "Say which plan you bought, when the payment was taken and the amount that was charged."
-        },
-        {
-          "title": "Explain what went wrong",
-          "body": "Describe the problem, such as a charge you did not expect or a job that produced nothing usable."
-        },
-        {
-          "title": "Send it through the form",
-          "body": "Use the [contact form](/contact/) so the request is recorded against your account rather than lost in a message."
-        }
-      ]
-    },
-    {
-      "id": "where-to-find-the-rest",
-      "title": "Where to find the rest",
-      "body": "Two other pages hold the details a refund question usually turns on.",
-      "items": [
-        {
-          "title": "What each plan includes",
-          "body": "The [Video Compressor pricing page](/pricing/) lists what every plan covers and what each one costs per period."
-        },
-        {
-          "title": "Cancelling from your account",
-          "body": "The [account page](/contact/) holds the plan you are on, the renewal date and the button that cancels it."
+          "title": "Who handles my payment?",
+          "body": "The payment provider handles checkout; billing questions about a specific charge go through the contact page."
         }
       ]
     }
@@ -104,10 +81,19 @@
   "schema": {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "Video Compressor refunds and cancellation",
+    "headline": "Refunds & Cancellation",
+    "description": "How refunds and cancellation work on Video Compressor: when we refund a payment, how to cancel a plan, and what happens to your access afterwards.",
     "publisher": {
       "@type": "Organization",
-      "name": "Video Compressor"
+      "name": "Video Compressor",
+      "url": "https://videocompressor.cc/"
     }
+  },
+  "hero": {
+    "src": "/images/pricing-payment.png",
+    "alt": "Eyeglasses resting on a laptop beside a payment screen",
+    "caption": "Refunds and cancellation, in plain words.",
+    "credit": "Leeloo The First via Pexels",
+    "sourceUrl": "https://www.pexels.com/photo/eyeglasses-on-top-of-a-laptop-8937447/"
   }
 }

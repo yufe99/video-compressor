@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-08T09:04:45.731Z",
+  "updatedAt": "2026-12-11T05:12:23.690Z",
   "assets": {
     "/images/account-usage.png": {
       "path": "/images/account-usage.png",
@@ -200,6 +200,95 @@
       "annotatedAt": "2026-12-08T09:04:45.731Z",
       "sourceEtag": "60ee4c46233a78ba4a9be8fe1103c3a6"
     },
+    "/images/home-send-clip.png": {
+      "path": "/images/home-send-clip.png",
+      "width": 867,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "A hand holds a smartphone with a short video clip playing on its screen, positioned as if about to send the clip.",
+      "subjectTags": [
+        "hand",
+        "smartphone",
+        "video clip",
+        "sending",
+        "mobile",
+        "screen"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "decorative-texture",
+        "atmospheric-background",
+        "section-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-11T05:12:23.690Z",
+      "sourceEtag": "95d3779e99c8e6ffdf06868e120a1a33"
+    },
+    "/images/mp4-compressor-desk.png": {
+      "path": "/images/mp4-compressor-desk.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#b9b9b4",
+        "#d5d7d6",
+        "#8b867c",
+        "#c7c9c7",
+        "#abaaa4"
+      ],
+      "contentDescription": "A person sits at a desk viewing a video clip playing on a laptop screen; the workspace shows a chair and desk items around the laptop.",
+      "subjectTags": [
+        "person",
+        "laptop",
+        "desk",
+        "video playback",
+        "workspace",
+        "monitor"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 80,
+      "suitableRoles": [
+        "atmospheric-background",
+        "decorative-texture"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-09T18:20:44.596Z",
+      "sourceEtag": "9a67cea690a23b94920888a1e538eb8f"
+    },
+    "/images/mp4-size-factors.png": {
+      "path": "/images/mp4-size-factors.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "A laptop sits on a desk with a video clip playing on its screen in a workspace setting.",
+      "subjectTags": [
+        "laptop",
+        "desk",
+        "video playback",
+        "workspace",
+        "screen",
+        "monitor"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 80,
+      "suitableRoles": [
+        "decorative-texture",
+        "atmospheric-background",
+        "section-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-11T05:12:23.690Z",
+      "sourceEtag": "3384b050cb33330c8db444c510819d9a"
+    },
     "/images/pricing-payment.png": {
       "path": "/images/pricing-payment.png",
       "width": 868,
@@ -233,9 +322,70 @@
       "annotator": "vlm",
       "annotatedAt": "2026-12-08T09:04:45.731Z",
       "sourceEtag": "a11c3b133d693e00bb59a25f99383703"
+    },
+    "/images/voice-note-desk.png": {
+      "path": "/images/voice-note-desk.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "A person speaks toward a laptop microphone while taking notes, with a notebook beside the laptop.",
+      "subjectTags": [
+        "person",
+        "laptop",
+        "microphone",
+        "voice note",
+        "notebook",
+        "speaking"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 81,
+      "suitableRoles": [
+        "decorative-texture",
+        "atmospheric-background",
+        "section-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-11T05:12:23.690Z",
+      "sourceEtag": "1be4b86fc6aaaf1d84cd25b93ea83cae"
+    },
+    "/images/voice-recorder-mic.png": {
+      "path": "/images/voice-recorder-mic.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [
+        "#f3f6f8",
+        "#e4e7e7",
+        "#edf1f5",
+        "#c5c8c9",
+        "#ced4d9"
+      ],
+      "contentDescription": "A person speaks toward a laptop microphone while taking handwritten notes; a notebook and pen sit beside the laptop on the desk.",
+      "subjectTags": [
+        "person",
+        "microphone",
+        "laptop",
+        "notes",
+        "recording",
+        "workspace"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 78,
+      "suitableRoles": [
+        "atmospheric-background",
+        "decorative-texture"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-12-09T18:20:44.596Z",
+      "sourceEtag": "840704a440273e15a1902a31cc33550e"
     }
   },
   "vision": {
-    "lastVlmSuccessAt": "2026-12-08T09:04:45.731Z"
+    "lastVlmSuccessAt": "2026-12-11T05:12:23.690Z"
   }
 }

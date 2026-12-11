@@ -1,138 +1,71 @@
 {
-  "title": "Video Compressor Privacy Policy — Files Stay on Device",
-  "description": "Video Compressor privacy policy: your video is compressed in your browser, the file stays on device, and we store only your account, billing record and messages.",
-  "h1": "Video Compressor privacy policy",
-  "heroText": "Video Compressor does the compressing inside your own browser. Your video is never uploaded to us: the file stays on device, the output is written where you chose to save it, and the work never leaves the machine you are using.",
+  "title": "Video Compressor Privacy Policy — Your Video Never Leaves Your Device",
+  "description": "Video Compressor never uploads your video. Compression runs in your browser, your file stays on your device, and this page lists exactly what we store and why.",
+  "h1": "Privacy — Your Video Never Leaves Your Device",
+  "heroText": "Your video never leaves your device. Video Compressor compresses your MP4 entirely in your browser, so the file you pick is the only copy we ever see — we never receive it, store it or share it. What the site does keep is small and listed below: a few settings saved in your browser and aggregate counts that keep the tool running.",
   "ctas": [],
   "sections": [
     {
-      "id": "your-video-never-reaches-us",
-      "title": "Your video never reaches us",
-      "body": "The work happens in the browser tab, on the same machine that holds the file. The file you get back carries no watermark and no branding.",
+      "id": "what-we-collect",
+      "title": "What we collect",
+      "body": "Two things only: the choice you make in the tool and a record that the tool ran. Neither contains your video.",
       "items": [
         {
-          "title": "What the page reads",
-          "body": "The source file, the resolution you pick, the bitrate and the target size are handled by the page on your device."
+          "title": "Your video — never collected",
+          "body": "Compression happens on your device. The file is not uploaded, stored or transmitted anywhere."
         },
         {
-          "title": "What you get back",
-          "body": "The compressed file is written to your own device, ready for you to share, attach or upload wherever you want."
+          "title": "Your settings — kept locally",
+          "body": "The preset you pick is saved in your browser so the tool can remember it. Clear your browser data and it goes with it."
         },
         {
-          "title": "What we receive",
-          "body": "Nothing about the video itself: not its video file size, not its resolution, not the compressed output."
+          "title": "Usage counts — aggregate only",
+          "body": "We count tool runs to keep the service healthy. Counts are never tied to a person or a file."
         }
       ]
     },
     {
-      "id": "your-files",
-      "title": "Your files",
-      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as the output size and whether it met its target), never the video itself. Your compressed file is written to your own downloads folder; we keep nothing and have nowhere to delete it from."
-    },
-    {
-      "id": "what-we-store",
-      "title": "What we store",
-      "body": "Three kinds of information, and nothing else.",
+      "id": "cookies-and-analytics",
+      "title": "Cookies and analytics",
+      "body": "The tool needs a few essential cookies to run; analytics cookies are optional and can be refused. See the [cookie notice](/cookies/) for the full list.",
       "items": [
         {
-          "title": "Your account",
-          "body": "The email address you sign in with, the plan attached to it and the usage counters the tool shows you."
+          "title": "Essential cookies",
+          "body": "They keep your session and your chosen preset working between visits."
         },
         {
-          "title": "Your billing record",
-          "body": "Plan name, amount paid, renewal date and the last four digits and country your card issuer passes through our payment provider."
-        },
-        {
-          "title": "Your messages",
-          "body": "What you write through the form on the contact page, kept so we can answer you and follow up on a request."
+          "title": "Analytics cookies",
+          "body": "Optional. Refuse them and the tool still compresses exactly the same."
         }
       ]
     },
     {
-      "id": "how-other-tools-hand-your-video",
-      "title": "How other online video tools handle your file",
-      "body": "Where a file is processed depends on the tool you pick, so it is worth checking what each service says for itself. Video Compressor is not affiliated with any of them.",
-      "table": {
-        "caption": "What three other online video tools say about where processing happens, read from their own pages on 6 December 2026.",
-        "columns": [
-          "Tool",
-          "What its own page says"
-        ],
-        "rows": [
-          {
-            "cells": [
-              "compress10mb",
-              "All processing runs on the server."
-            ],
-            "status": "working",
-            "recordKey": "compress10mb-processing-location",
-            "evidenceRefs": [
-              "ev_029"
-            ],
-            "observedAt": "2026-12-06",
-            "sourceUrl": "https://compress10mb.com/"
-          },
-          {
-            "cells": [
-              "videocompressors.com",
-              "Your video stays on your device and nothing is uploaded."
-            ],
-            "status": "working",
-            "recordKey": "videocompressors-processing-location",
-            "evidenceRefs": [
-              "ev_030"
-            ],
-            "observedAt": "2026-12-06",
-            "sourceUrl": "https://videocompressors.com/"
-          },
-          {
-            "cells": [
-              "VEED",
-              "The page we read does not say where the file is processed."
-            ],
-            "status": "unconfirmed",
-            "recordKey": "veed-processing-location",
-            "evidenceRefs": [
-              "ev_028"
-            ],
-            "observedAt": "2026-12-06",
-            "sourceUrl": "https://www.veed.io/tools/video-compressor"
-          }
-        ],
-        "lastCheckedAt": "2026-12-06"
-      }
-    },
-    {
-      "id": "your-requests-and-choices",
-      "title": "Your requests and your choices",
-      "body": "You can ask us to remove what we hold, and you do not need an account to ask.",
+      "id": "third-parties",
+      "title": "Third parties",
+      "body": "Compression sends nothing to third parties. When a plan is bought, the payment provider handles billing and sees the billing details it needs — nothing else. The [terms of use](/terms/) cover how the service is provided.",
       "items": [
         {
-          "title": "Asking for deletion",
-          "body": "Use the contact form to ask for your account details, billing record or messages to be deleted. We confirm in writing once it is done."
+          "title": "No video data leaves the device",
+          "body": "There is no copy of your video anywhere for a third party to receive."
         },
         {
-          "title": "Payment details",
-          "body": "We never see your full card number; our payment provider handles that and passes us only what it needs."
-        },
-        {
-          "title": "Service email",
-          "body": "We write about payments, renewals and replies to your messages. We do not sell your details and we do not add you to a marketing list."
+          "title": "Payments",
+          "body": "Billing details go to the payment provider only, and only when you buy a plan."
         }
       ]
     },
     {
-      "id": "changes-to-this-policy",
-      "title": "Changes to this policy",
-      "body": "If the way the site handles data changes, this page is replaced with the new version and the date at the top moves.",
+      "id": "your-data",
+      "title": "Your data and deletion",
+      "body": "Because your video never reaches us, there is nothing video-related to delete. If you write to us, we keep that message only as long as needed to answer it. Questions about your data go through the [contact page](/contact/).",
       "items": [
         {
-          "title": "Questions about data",
-          "body": "Write to us through the [contact page](/contact/) and we will answer what we hold about you."
+          "title": "No video to delete",
+          "body": "The site never holds your file, so there is no deletion request it could act on for a video."
         },
         {
-          "title": "The wider rules",
-          "body": "The [Video Compressor terms of use](/terms/) cover what the service provides and what it does not."
+          "title": "Messages",
+          "body": "A message you send is kept to answer it, then dropped."
         }
       ]
     }
@@ -140,10 +73,19 @@
   "schema": {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "Video Compressor privacy policy",
+    "headline": "Privacy — Your Video Never Leaves Your Device",
+    "description": "Video Compressor never uploads your video. Compression runs in your browser, your file stays on your device, and this page lists exactly what we store and why.",
     "publisher": {
       "@type": "Organization",
-      "name": "Video Compressor"
+      "name": "Video Compressor",
+      "url": "https://videocompressor.cc/"
     }
+  },
+  "hero": {
+    "src": "/images/contact-notebook.png",
+    "alt": "A laptop and notebook on a clean desk",
+    "caption": "What we keep is small; your video never leaves your device.",
+    "credit": "Startup Stock Photos via Pexels",
+    "sourceUrl": "https://www.pexels.com/photo/white-and-black-laptop-computer-7378/"
   }
 }

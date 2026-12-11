@@ -1,105 +1,146 @@
 {
-  "title": "Voice Recorder — Record Audio in Your Browser, Free",
-  "description": "Record voice notes, meetings and demos straight in your browser with the Voice Recorder: play it back, see the duration and waveform, download it. Nothing uploaded, no signup.",
-  "h1": "Voice Recorder — record audio in your browser",
-  "heroText": "Record audio straight into your browser, play it back while it is still in the page, and download it when you are done. The recording never leaves your device.",
+  "title": "Video Compressor — Voice Recorder: Record & Export in Browser",
+  "description": "Record a voice note in your browser and export it ready to send. No account, nothing uploaded, and your recording stays on your device.",
+  "h1": "Voice Recorder — Record & Export in Your Browser",
+  "heroText": "Record your voice where you are: Video Compressor's recorder captures audio from your microphone in the browser, lets you listen back, and exports the recording to your device. Nothing is uploaded and no account is needed — the recording is yours alone.",
   "ctas": [
     {
-      "label": "Compress a video free",
-      "href": "/",
+      "label": "Record my voice",
+      "href": "/voice-recorder/",
       "primary": true
     }
   ],
   "sections": [
     {
-      "id": "what-it-records",
-      "title": "What the Voice Recorder records",
-      "body": "One job: capture sound through your device's microphone and hand the recording back to you as a file.",
-      "items": [
+      "id": "how-it-works",
+      "title": "How it works",
+      "body": "Three steps, all on your device.",
+      "steps": [
         {
-          "title": "Voice memos and notes",
-          "body": "Record a reminder, a to-do list or a message for someone, then download it and send it wherever you like."
+          "title": "Allow the microphone",
+          "body": "The browser asks once; grant it and recording starts when you press record."
         },
         {
-          "title": "Meetings and demos",
-          "body": "Capture what was said in a call or a walkthrough so the words survive the meeting."
+          "title": "Record and listen back",
+          "body": "Speak, stop, then play the take back before you commit to it."
         },
         {
-          "title": "Loops and takes",
-          "body": "Record a take, listen to it, record it again — the page keeps the last take until you replace it."
+          "title": "Export and send",
+          "body": "Save the recording to your device, then attach it to a message or upload it wherever you need it."
         }
       ]
     },
     {
-      "id": "how-it-works",
-      "title": "How it works",
-      "body": "Three things happen on this page, and none of them leave your device.",
-      "steps": [
+      "id": "what-you-get",
+      "title": "What you get",
+      "body": "A recording that never leaves the device, made without an account.",
+      "items": [
         {
-          "title": "Press record",
-          "body": "The browser asks for the microphone once. Your voice is captured locally and written to memory as it is spoken."
+          "title": "Your recording stays local",
+          "body": "The capture and the export both happen in your browser; the site never receives a copy."
         },
         {
-          "title": "Watch the waveform",
-          "body": "The waveform draws as you record, and the timer counts the length of the take."
+          "title": "No sign-in",
+          "body": "Record and export without an account; nothing is required to start."
         },
         {
-          "title": "Play it back and download",
-          "body": "Press play to hear the take, then download it as a WebM file. Nothing was uploaded and no account was needed."
+          "title": "Ready to send",
+          "body": "A voice note for email or WhatsApp: check the [video file size limits](/video-size-limits/) if you are sending it with a video."
         }
       ]
     },
     {
       "id": "privacy",
-      "title": "Where the recording goes",
-      "body": "The recorder keeps the site's privacy promise: the audio is captured in your browser and never sent anywhere.",
+      "title": "Privacy",
+      "body": "The recording never leaves your device, so there is no copy on our side to protect or delete. The [privacy page](/privacy/) lists what the site does keep.",
       "items": [
         {
           "title": "Nothing uploaded",
-          "body": "The recording lives in your browser's memory while you work with it. There is no server copy to delete."
+          "body": "Microphone audio is captured and written locally; no upload happens at any step."
         },
         {
-          "title": "No signup, no account",
-          "body": "Recording, playback and download are free for everyone, with no account and no watermark."
-        },
-        {
-          "title": "Your microphone stays yours",
-          "body": "The microphone is released the moment recording stops, and the browser asks again next time."
+          "title": "No account, no tracking of the audio",
+          "body": "Aggregate counts may note that the recorder ran; never what was said."
         }
       ]
     },
     {
-      "id": "sister-site",
-      "title": "The sister site",
-      "body": "This site records sound from your microphone. Its sister site, videotoaudio.site, does a different job: it pulls the audio out of a video when the sound you want is already inside a clip. Use this page to record new audio, and videotoaudio.site when you want the audio out of a video.",
+      "id": "limits",
+      "title": "Honest limits",
+      "body": "Browser recording follows what your device allows: an older browser or a slow connection can limit length or quality. Paid plans on the [pricing page](/pricing/) are for the video tool's larger files and batch jobs, not for recording.",
       "items": [
         {
-          "title": "videotoaudio.site",
-          "body": "Extract the audio track from a video in your browser — the same way, nothing uploaded and no signup.",
-          "url": "https://videotoaudio.site/"
+          "title": "Device-dependent",
+          "body": "A phone in a quiet room records better than a laptop across a noisy office."
+        },
+        {
+          "title": "No fixed promise",
+          "body": "We don't quote a maximum length we can't guarantee; your device sets it."
         }
       ]
     },
     {
-      "id": "back-home",
-      "title": "Back to the home page",
-      "body": "The video compressor is the first tool on the home page.",
-      "items": [
-        {
-          "title": "Compress a video free",
-          "body": "Open the home page — the compressor tool is the first thing you see.",
-          "url": "/"
-        }
-      ]
+      "id": "record-now",
+      "title": "Record your voice",
+      "body": "The recorder is on this page, ready when you are."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do I need to install anything?",
+      "answer": "No. The recorder runs in a recent browser such as Chrome or Edge; nothing is installed and nothing is uploaded."
+    },
+    {
+      "question": "Where is my recording stored?",
+      "answer": "On your device. The browser keeps it while you work and the export writes it where you choose; the site never receives a copy."
+    },
+    {
+      "question": "Can I record on my phone?",
+      "answer": "Yes, in a modern mobile browser with the microphone permission granted. A quiet room and a close microphone matter more than the device."
+    },
+    {
+      "question": "Is it free?",
+      "answer": "Yes. Recording and export are free with no account; paid plans on the [pricing page](/pricing/) are for the video tool's larger files and batch jobs."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Voice Recorder — record audio in your browser",
+    "@type": [
+      "SoftwareApplication",
+      "FAQPage"
+    ],
+    "name": "Voice Recorder — Video Compressor",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any modern browser",
     "publisher": {
       "@type": "Organization",
-      "name": "Video Compressor"
-    }
+      "name": "Video Compressor",
+      "url": "https://videocompressor.cc/"
+    },
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Do I need to install anything?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. The recorder runs in a recent browser such as Chrome or Edge; nothing is installed and nothing is uploaded."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where is my recording stored?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "On your device. The browser keeps it while you work and the export writes it where you choose; the site never receives a copy."
+        }
+      }
+    ]
+  },
+  "hero": {
+    "src": "/images/voice-recorder-mic.png",
+    "alt": "A woman testing a studio microphone",
+    "caption": "Record in your browser, export ready to send.",
+    "credit": "RDNE Stock project via Pexels",
+    "sourceUrl": "https://www.pexels.com/photo/woman-testing-the-microphone-8369650/"
   }
 }

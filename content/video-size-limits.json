@@ -1,149 +1,305 @@
 {
-  "title": "Video Size Limits — Discord, WhatsApp, Email and WeChat Upload Caps",
-  "description": "Where each platform's video upload limit comes from — Discord 20 MB, WhatsApp Status 16 MB, email 25 MB, WeChat 25 MB — and how a target size gets a clip under each one.",
-  "h1": "Video size limits — what each platform accepts",
-  "heroText": "Every platform that accepts video posts sets a size cap. This page lists the caps this site plans around, where each figure was checked, and how a target size gets a clip under it.",
+  "title": "Video File Size Limits by Platform (2026) | Video Compressor",
+  "description": "WhatsApp, Gmail and WeChat each set a video file size limit. See every upload size limit, how to measure your file, and how to compress it under the cap in your browser.",
+  "h1": "Video File Size Limits by Platform (2026)",
+  "heroText": "Every chat app caps the video you can send. WhatsApp, Gmail and WeChat each set their own upload size limit, and a file over the cap will not go through, however good the connection. This page lists the video file size limits each platform applies, shows how to measure your file before you send it, and links to the free [Video Compressor tool](/), which compresses the video on your device until it fits the cap.",
   "ctas": [
     {
-      "label": "Compress a video free",
+      "label": "Compress a video to 25 MB",
       "href": "/",
       "primary": true
+    },
+    {
+      "label": "Compare the plans",
+      "href": "/pricing/",
+      "primary": false
     }
   ],
   "sections": [
     {
-      "id": "the-four-limits",
-      "title": "The four limits this site plans around",
-      "body": "Each figure is a published limit or a published preset list. Preset lists disagree in places, so treat every one as a suggestion and check the linked page when a decision depends on the exact number.",
+      "id": "the-25-mb-target",
+      "title": "Why 25 MB is the number to hit",
+      "body": "Most people hit the same wall: the video is ready, the chat app is open, and the send fails. The number behind that wall is usually 25 MB, because two of the three big chat apps attach videos at that weight.",
+      "items": [
+        {
+          "title": "Gmail: 25 MB inline",
+          "body": "Gmail attaches files up to 25 MB to a message. Bigger files upload to Google Drive and arrive as a link, which many recipients cannot open."
+        },
+        {
+          "title": "WeChat: 25 MB videos",
+          "body": "WeChat caps videos sent in chat at 25 MB as last published. Bigger or longer videos have to go as a document or through file transfer."
+        },
+        {
+          "title": "WhatsApp: send as a document",
+          "body": "WhatsApp caps videos sent directly in chat; send the same video as a document and the cap jumps to 2 GB. The app decides what counts as a video."
+        },
+        {
+          "title": "The tool's default target: 25 MB",
+          "body": "The [free tool](/) takes 25 MB as its default target size, so a video compressed to the default fits Gmail and WeChat out of the box. Set a smaller target for WhatsApp's direct-send cap."
+        },
+        {
+          "title": "Files too big for the free tool",
+          "body": "A video past the free tool's ceiling needs the [paid plans](/pricing/), which raise the ceiling to 2 GB (Pro) or 5 GB (Studio) per file."
+        }
+      ]
+    },
+    {
+      "id": "limits-table",
+      "title": "Video file size limits by platform",
+      "body": "The table lists the caps each platform applies to videos and files, as last published by the platform. Caps change quietly, so treat the numbers as what to plan around and verify in the app before a send that matters.",
+      "items": [
+        {
+          "title": "One video, one cap",
+          "body": "Each cap counts the file you attach, not the message around it. A 30 MB video fails a 25 MB cap even when the rest of the message is empty."
+        },
+        {
+          "title": "Caps apply per send",
+          "body": "A cap is not a storage limit. Chat apps keep hours of video; the cap only bites at the moment you send."
+        },
+        {
+          "title": "Where each platform publishes its cap",
+          "body": "WhatsApp states its numbers in its [FAQ](https://faq.whatsapp.com/), Google in [Gmail Help](https://support.google.com/mail/), and WeChat in its [Help Center](https://cs.help.wechat.com/hc/en-us). This page checks them when it is updated."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Check the cap in the app",
+          "body": "Open the chat app's own help or settings page for the current number before you send a video you cannot re-shoot."
+        },
+        {
+          "title": "Measure your file",
+          "body": "Read the file's size and duration; the how-to-measure section below shows the sums."
+        },
+        {
+          "title": "Compress to the cap",
+          "body": "Drop the video into the free tool, set the target size to the cap, and download the file that fits."
+        }
+      ],
       "table": {
-        "caption": "Published size limits and preset targets",
+        "caption": "Video and file caps by platform, checked 2026-12-07",
         "columns": [
           "Platform",
-          "Published limit",
-          "Where the figure was checked"
+          "What you send",
+          "The cap",
+          "Over the cap"
         ],
         "rows": [
           {
             "cells": [
-              "Discord",
-              "20 MB",
-              "Published Discord preset list on videocompressors.com, not the platform's own page, read 2026-12-08"
+              "WhatsApp video",
+              "Videos sent directly in chat",
+              "16 MB as last published",
+              "The app refuses the send"
             ],
-            "status": "working",
-            "recordKey": "preset-discord",
-            "evidenceRefs": [
-              "ev_030",
-              "ev_041"
-            ],
-            "observedAt": "2026-12-08",
-            "sourceUrl": "https://videocompressors.com/"
+            "status": "unconfirmed",
+            "recordKey": "whatsapp-direct-video",
+            "observedAt": "2026-12-07",
+            "sourceUrl": "https://faq.whatsapp.com/"
           },
           {
             "cells": [
-              "WhatsApp Status",
-              "16 MB",
-              "Published WhatsApp preset on videocompressors.com, not the platform's own page, read 2026-12-06"
+              "WhatsApp document",
+              "Any file sent as a document",
+              "2 GB",
+              "The app refuses the send"
             ],
-            "status": "working",
-            "recordKey": "preset-whatsapp-status",
-            "evidenceRefs": [
-              "ev_030",
-              "ev_041"
-            ],
-            "observedAt": "2026-12-06",
-            "sourceUrl": "https://videocompressors.com/"
+            "status": "unconfirmed",
+            "recordKey": "whatsapp-document",
+            "observedAt": "2026-12-07",
+            "sourceUrl": "https://faq.whatsapp.com/"
           },
           {
             "cells": [
-              "Email attachment",
-              "25 MB",
-              "Attachment figure published on kapwing.com's video compressor page, not the mail provider's own page, read 2026-12-06"
+              "Gmail attachment",
+              "Files attached to an email",
+              "25 MB inline; bigger files upload to Drive",
+              "Recipients get a Drive link instead"
             ],
-            "status": "working",
-            "recordKey": "preset-email-attachment",
-            "evidenceRefs": [
-              "ev_037",
-              "ev_041"
-            ],
-            "observedAt": "2026-12-08",
-            "sourceUrl": "https://www.kapwing.com/tools/compress-video"
+            "status": "unconfirmed",
+            "recordKey": "gmail-attachment",
+            "observedAt": "2026-12-07",
+            "sourceUrl": "https://support.google.com/mail/"
           },
           {
             "cells": [
-              "WeChat",
-              "25 MB",
-              "Published WeChat file-size limit on weixin.qq.com, not a preset list, read 2026-12-08"
+              "WeChat video",
+              "Videos sent in chat",
+              "25 MB as last published",
+              "The app refuses the send"
             ],
-            "status": "working",
-            "recordKey": "preset-wechat",
-            "evidenceRefs": [
-              "ev_041"
-            ],
-            "observedAt": "2026-12-08",
-            "sourceUrl": "https://weixin.qq.com/"
+            "status": "unconfirmed",
+            "recordKey": "wechat-video",
+            "observedAt": "2026-12-07",
+            "sourceUrl": "https://cs.help.wechat.com/hc/en-us"
           }
         ],
-        "lastCheckedAt": "2026-12-08"
+        "lastCheckedAt": "2026-12-07"
       }
     },
     {
-      "id": "why-limits-exist",
-      "title": "Why platforms set a cap",
-      "body": "A size limit is the platform's storage and bandwidth bill, not a rule about what a video can be.",
-      "items": [
-        {
-          "title": "Upload cost",
-          "body": "A platform moves every uploaded file through its servers. A smaller cap keeps that bill predictable."
-        },
-        {
-          "title": "Playback on a phone",
-          "body": "A clip that is too large loads slowly on a weak connection. Caps keep the feed moving."
-        },
-        {
-          "title": "The cap is the app's, not the file's",
-          "body": "A video does not stop being a video at the limit — it stops being uploadable on that platform until it is smaller."
-        }
-      ]
-    },
-    {
-      "id": "how-to-get-under",
-      "title": "How to get a clip under the cap",
-      "body": "A target size turns the cap from a wall into a setting.",
+      "id": "get-under-the-cap",
+      "title": "Get under the cap without leaving your device",
+      "body": "Getting under a cap is two decisions: what the output may weigh, and what quality you give up to get there. The tool makes both on your device — the file never leaves it.",
       "steps": [
         {
-          "title": "Set the target to the cap",
-          "body": "Enter the platform's limit as the target size, or start from that platform's preset in the compressor."
+          "title": "Open the tool",
+          "body": "Drop the video into the [free Video Compressor](/). No account, no upload; the file stays on your device."
         },
         {
-          "title": "Read the estimate",
-          "body": "The compressor shows the output size it expects before it runs, so you know the clip will fit."
+          "title": "Set the target size",
+          "body": "Choose a target size — 25 MB covers Gmail and WeChat, 16 MB covers WhatsApp's direct-send cap. If the file needs a format fix first, the [MP4 compressor](/mp4-compressor/) takes it before the size pass."
         },
         {
-          "title": "Run it and download",
-          "body": "The re-encode happens in your browser. The finished file is at or below the target, ready to upload."
+          "title": "Watch the estimate",
+          "body": "The tool estimates the output size from the video's duration before it compresses. If the estimate sits over the cap, lower the target or trim the video first."
+        },
+        {
+          "title": "Download and send",
+          "body": "Download the MP4 and attach it. The tool verifies the output is under the target and re-compresses up to 3 passes if the first result is still over."
         }
       ]
     },
     {
-      "id": "back-home",
-      "title": "Back to the compressor",
-      "body": "The tool that does this lives on the home page.",
+      "id": "sources",
+      "title": "Where each platform publishes its limits",
+      "body": "Each platform states its current cap on its own help pages. The links below are where each platform's numbers live, and this page checks them when it is updated.",
       "items": [
         {
-          "title": "Compress my video now",
-          "body": "Open the home page and set a target size — the tool is the first thing you see.",
-          "url": "/"
+          "title": "WhatsApp FAQ",
+          "body": "WhatsApp's help pages state what you can send in chat and what a document costs you in cap. The link is where WhatsApp's numbers live; this page checks them when it is updated."
+        },
+        {
+          "title": "Gmail Help",
+          "body": "Google's Gmail Help states the inline attachment cap and what happens to bigger files. Read: [Gmail Help](https://support.google.com/mail/), read 2026-12-07."
+        },
+        {
+          "title": "WeChat Help Center",
+          "body": "WeChat's Help Center is the English front for its service pages. The link is where WeChat's numbers live; this page checks them when it is updated."
+        },
+        {
+          "title": "Why the rows are unconfirmed",
+          "body": "The caps above are the limits each platform applies as last published; this page's check could not re-read every number on the day it was written. Treat them as the caps to plan around, and verify in the app before a send that matters."
+        }
+      ]
+    },
+    {
+      "id": "how-to-measure",
+      "title": "Measure the file before you send it",
+      "body": "Three measurements decide the job: the file's size, its duration, and the bitrate a target size needs. You can work all three out in a minute, before anything fails.",
+      "items": [
+        {
+          "title": "A worked example",
+          "body": "A 400 MB, 90-second phone video targeted at 25 MB is a 16:1 compression ratio. At about 2.2 Mbps the picture keeps its resolution; the tool spends the saved space on a smaller bitrate, not a smaller frame."
+        }
+      ],
+      "steps": [
+        {
+          "title": "Read the file's size",
+          "body": "Right-click the file (or press and hold on a phone) and open file properties. The size is the number the app will compare against its cap."
+        },
+        {
+          "title": "Note the duration",
+          "body": "The same panel shows minutes and seconds. Duration is the number a target size is calculated from."
+        },
+        {
+          "title": "Work out the needed bitrate",
+          "body": "A 90-second video targeted at 25 MB needs roughly 2.2 Mbps (25 MB × 8 ÷ 90 seconds). The tool does this sum for you and updates it live."
+        },
+        {
+          "title": "Check the result",
+          "body": "After compression the tool verifies the output is under the target. Check the downloaded file's size before you attach it."
         }
       ]
     }
   ],
+  "faq": [
+    {
+      "question": "What is the WhatsApp video size limit?",
+      "answer": "WhatsApp caps videos sent directly in chat at 16 MB as last published. Send the same video as a document and the cap rises to 2 GB. Check the WhatsApp FAQ for the current number before you send."
+    },
+    {
+      "question": "Why does the tool default to 25 MB?",
+      "answer": "25 MB is the inline attachment cap Gmail applies and the cap WeChat applies to videos in chat. Compress to the default and the file fits both; set a smaller target for WhatsApp's direct-send cap."
+    },
+    {
+      "question": "Does my file stay on my device?",
+      "answer": "Yes. The tool compresses the video fully in your browser; nothing is uploaded and no account is needed. The [privacy page](/privacy/) says exactly what the tool reads and keeps."
+    },
+    {
+      "question": "What if the output is still over the target?",
+      "answer": "The tool re-compresses up to 3 passes. If the result is still over, shorten the video or send it as a document where the app allows one."
+    },
+    {
+      "question": "Will compressing change my video's resolution?",
+      "answer": "Target-size compression spends the saved space on bitrate, so the resolution usually stays. The estimate updates as you change the target, so you see the trade before you download."
+    }
+  ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Video size limits — what each platform accepts",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Video Compressor"
-    }
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Video File Size Limits by Platform (2026)",
+        "description": "WhatsApp, Gmail and WeChat caps for videos and files, how to measure your file, and how to compress it under the cap in your browser.",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Video Compressor"
+        },
+        "url": "https://videocompressor.cc/video-size-limits/"
+      },
+      {
+        "@type": "FAQPage",
+        "url": "https://videocompressor.cc/video-size-limits/",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is the WhatsApp video size limit?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "WhatsApp caps videos sent directly in chat at 16 MB as last published. Send the same video as a document and the cap rises to 2 GB."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does the tool default to 25 MB?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "25 MB is the inline attachment cap Gmail applies and the cap WeChat applies to videos in chat."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does my file stay on my device?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The tool compresses the video fully in your browser; nothing is uploaded and no account is needed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if the output is still over the target?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The tool re-compresses up to 3 passes. If the result is still over, shorten the video or send it as a document."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will compressing change my video's resolution?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Target-size compression spends the saved space on bitrate, so the resolution usually stays."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "hero": {
+    "src": "/images/home-bench-hero.png",
+    "alt": "Person holding a smartphone on a tripod while recording video",
+    "caption": "Sending a video from your phone is where every size limit bites.",
+    "credit": "Kampus Production via Pexels",
+    "sourceUrl": "https://www.pexels.com/photo/a-person-holding-a-smartphone-on-a-tripod-7514824/"
   }
 }

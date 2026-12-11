@@ -1,226 +1,225 @@
 {
-  "title": "Video Compressor Pricing — Free and Pro",
-  "description": "Video Compressor pricing: Free $0 with 20 compressions a month, and Pro $9 a month or $90 a year. Every plan runs in your browser — nothing is uploaded.",
-  "route": "/pricing/",
-  "frozen": true,
-  "schema": {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage",
-        "name": "Video Compressor Pricing",
-        "description": "Video Compressor pricing: Free $0 with 20 compressions a month, and Pro $9 a month or $90 a year. Every plan runs in your browser — nothing is uploaded.",
-        "url": "https://videocompressor.biz/pricing/"
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "What happens when I cancel?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Your free allowance keeps working and your browser keeps the saved presets. Nothing else changes."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Do unused compressions carry over?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. The allowance is a monthly cap, not a credit balance, so it resets at the start of each month."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What does Pro add over the free plan?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Pro raises the monthly allowance to 100 compressions, allows up to 5 videos in one run, raises the source ceiling to 4K and 60 minutes, switches the encoder to the hardware-accelerated path and unlocks an exact custom target size."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How does Free compare to other compressors?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "FreeConvert starts at $9.99 a month, Clideo $9 a month and VEED $12 a month; Free is $0, with nothing uploaded and no account."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What does yearly billing change?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Nothing except the allowance keeps resetting monthly and the price is billed once a year instead of once a month."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can I get a refund?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes — see the refunds page."
-            }
-          }
-        ]
-      },
-      {
-        "@type": "Product",
-        "name": "Video Compressor Free",
-        "description": "Free video compression in your browser, 20 compressions a month.",
-        "brand": { "@type": "Brand", "name": "Video Compressor" },
-        "offers": [
-          {
-            "@type": "Offer",
-            "itemOffered": "Video Compressor Free",
-            "price": "0",
-            "priceCurrency": "USD",
-            "availability": "https://schema.org/InStock"
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": "Video Compressor Pro",
-            "description": "$9 a month.",
-            "price": "9",
-            "priceCurrency": "USD",
-            "priceSpecification": { "@type": "PriceSpecification", "billingPeriod": "P1M" },
-            "availability": "https://schema.org/InStock"
-          },
-          {
-            "@type": "Offer",
-            "itemOffered": "Video Compressor Pro",
-            "description": "$90 a year, billed yearly.",
-            "price": "90",
-            "priceCurrency": "USD",
-            "priceSpecification": { "@type": "PriceSpecification", "billingPeriod": "P1Y" },
-            "availability": "https://schema.org/InStock"
-          }
-        ]
-      }
-    ]
-  },
-  "h1": "Video Compressor pricing",
-  "heroText": "The free plan is built for the occasional clip; Pro is built for the people who send one every day. Every plan runs in your browser — nothing is uploaded.",
+  "title": "Video Compressor Pricing — Free in Browser, Paid Power",
+  "description": "The free Video Compressor runs in your browser. Paid plans raise the file ceiling to 2 GB or 5 GB, add batch compression and priority speed. Monthly or yearly billing.",
+  "h1": "Video Compressor Pricing",
+  "heroText": "The free tool compresses one video at a time in your browser — no account, nothing uploaded. The paid plans are for people whose files outgrow the free tool or who compress in batches: Pro raises the ceiling to 2 GB per file, Studio to 5 GB, and both run several files at once with priority speed. Secure checkout, cancel anytime.",
   "ctas": [
-    { "label": "Compress a video free", "href": "/" },
-    { "label": "See the plans", "href": "/pricing/" },
-    { "label": "Read the refund terms", "href": "/refunds/" }
+    {
+      "label": "Try the free tool",
+      "href": "/",
+      "primary": false
+    },
+    {
+      "label": "Start Pro — $4.50 first month",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "pro",
+      "provider": "stripe"
+    },
+    {
+      "label": "Start Pro yearly — $7.50/mo",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "pro-yearly",
+      "provider": "stripe"
+    },
+    {
+      "label": "Start Studio — $16/mo",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio",
+      "provider": "stripe"
+    },
+    {
+      "label": "Start Studio yearly — $13.33/mo",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "studio-yearly",
+      "provider": "stripe"
+    }
   ],
-  "pageType": "pricing",
   "sections": [
     {
       "id": "plans",
-      "heading": "The plans",
-      "headingLevel": 2,
-      "body": "Free is the default and stays free forever. Pro is the tier a visitor should land on. Every plan runs the same encoder in your browser; the plans differ in how much they let through.",
+      "title": "The plans",
+      "body": "One plan for everyday files, one for big batches. Prices below show monthly billing; the yearly view bills the same plans annually.",
       "items": [
         {
-          "title": "Free — for the occasional clip",
-          "body": "$0. Twenty compressions a month, one file at a time, and sources up to 1080p and 5 minutes. This is the plan most visitors should start on; it is not a trial that ends."
+          "title": "Free — the browser tool",
+          "body": "Compress one video at a time in your browser. No account, no watermark, nothing uploaded. Pick a quality preset or a target size (default 25 MB) and download a clean MP4."
         },
         {
-          "title": "Pro — for people sending clips every week",
-          "body": "$9 a month. One hundred compressions a month, up to 5 videos in one run, sources up to 4K and 60 minutes, the hardware-accelerated encoder, and an exact custom target size. This is the tier a visitor should land on."
+          "title": "Pro — everyday files",
+          "body": "Files up to 2 GB (2048 MB), 5 files per batch, priority speed. $4.50 for your first month, then $9 a month. For jobs that outgrow the free tool."
         },
         {
-          "title": "Pro — for people who will use it all year",
-          "body": "$90 a year, billed yearly, which works out at about $7.50 a month. The same allowance as Pro monthly, billed once a year instead of twelve times."
+          "title": "Pro yearly — $7.50/mo, billed $90 yearly",
+          "body": "The same limits as Pro, billed yearly: files up to 2 GB, 5 per batch, priority speed. $7.50 a month, billed $90 yearly — save 17% against monthly."
+        },
+        {
+          "title": "Studio — big batches",
+          "body": "Files up to 5 GB (5120 MB), 20 files per batch, priority speed. $16 a month. For long videos and batch jobs the free tool will not hold."
+        },
+        {
+          "title": "Studio yearly — $13.33/mo, billed $160 yearly",
+          "body": "The same limits as Studio, billed yearly: files up to 5 GB, 20 per batch, priority speed. $13.33 a month, billed $160 yearly — save 17% against monthly."
         }
       ]
     },
     {
       "id": "comparison",
-      "heading": "What each plan unlocks",
-      "headingLevel": 2,
-      "body": "The plans differ in how much they let through; the encoder and the privacy promise do not change.",
+      "title": "What separates the plans",
+      "body": "Only three things differ between the paid plans, plus the first-month offer on Pro. Everything else — the codec, the browser, the download — is the same on every plan.",
       "table": {
-        "columns": ["", "Free", "Pro"],
+        "caption": "Plan differences, checked 2026-12-07",
+        "columns": [
+          "Free",
+          "Pro",
+          "Studio"
+        ],
         "rows": [
           {
-            "recordKey": "monthly-allowance",
-            "cells": ["Compressions a month", "20", "100"]
+            "cells": [
+              "Max file size",
+              "One video in your browser",
+              "2 GB (2048 MB)"
+            ],
+            "status": "working",
+            "recordKey": "max-file-size",
+            "observedAt": "2026-12-07",
+            "sourceUrl": "https://videocompressor.cc/pricing/"
           },
           {
-            "recordKey": "files-per-run",
-            "cells": ["Videos in one run", "1", "Up to 5"]
+            "cells": [
+              "Batch files",
+              "One at a time",
+              "5"
+            ],
+            "status": "working",
+            "recordKey": "batch-files",
+            "observedAt": "2026-12-07",
+            "sourceUrl": "https://videocompressor.cc/pricing/"
           },
           {
-            "recordKey": "source-resolution",
-            "cells": ["Source resolution", "Up to 1080p", "Up to 4K"]
+            "cells": [
+              "Speed",
+              "Normal",
+              "Priority"
+            ],
+            "status": "working",
+            "recordKey": "speed",
+            "observedAt": "2026-12-07",
+            "sourceUrl": "https://videocompressor.cc/pricing/"
           },
           {
-            "recordKey": "clip-length",
-            "cells": ["Clip length", "Up to 5 minutes", "Up to 60 minutes"]
-          },
-          {
-            "recordKey": "encoding-path",
-            "cells": ["Encoding path", "Software, in your browser", "Hardware-accelerated, in your browser"]
-          },
-          {
-            "recordKey": "target-size",
-            "cells": ["Target size", "Preset targets", "Exact custom target"]
-          },
-          {
-            "recordKey": "support",
-            "cells": ["Support", "Standard email", "Priority email"]
+            "cells": [
+              "First-month offer",
+              "—",
+              "$4.50 first month, then $9/mo"
+            ],
+            "status": "working",
+            "recordKey": "intro-offer",
+            "observedAt": "2026-12-07",
+            "sourceUrl": "https://videocompressor.cc/pricing/"
           }
         ],
-        "lastCheckedAt": "2026-12-08",
-        "sourceUrl": "#plans"
+        "lastCheckedAt": "2026-12-07"
       }
     },
     {
       "id": "faq",
-      "heading": "Questions before paying",
-      "headingLevel": 2,
-      "body": ""
-    },
-    {
-      "id": "trust",
-      "heading": "The same promise on every plan",
-      "headingLevel": 2,
-      "body": "Nothing is uploaded on any plan, at any price. The file is read and written inside your browser tab, and the tab is the only place it ever lives. The plans differ in how much they let through, never in where the file goes.",
-      "items": [
-        {
-          "title": "Nothing is uploaded",
-          "body": "Compression runs inside your browser tab on every plan. No account, no upload, no server copy of your file — at any price."
-        },
-        {
-          "title": "The free plan is not a trial",
-          "body": "Free keeps its 20 compressions a month forever. It is not a 14-day trial that ends in a paywall; it is the plan most visitors should start on."
-        },
-        {
-          "title": "Cancel whenever",
-          "body": "Cancel from your account page at any time; the free allowance and your saved presets keep working."
-        }
-      ]
+      "title": "Billing, cancelling, refunds",
+      "body": "The questions people ask at checkout, answered once."
     }
   ],
   "faq": [
     {
-      "question": "What happens when I cancel?",
-      "answer": "Your free allowance keeps working and your browser keeps the saved presets. Nothing else changes."
+      "question": "How does the Pro first-month offer work?",
+      "answer": "Pro costs $4.50 for your first month, then $9 a month. The offer applies to a new monthly Pro subscription; the yearly plans have no first-month offer."
     },
     {
-      "question": "Do unused compressions carry over?",
-      "answer": "No. The allowance is a monthly cap, not a credit balance, so it resets at the start of each month."
+      "question": "What do the yearly plans charge?",
+      "answer": "Pro yearly bills $90 a year, which works out to $7.50 a month; Studio yearly bills $160 a year, or $13.33 a month. Both save 17% against monthly billing and keep the same limits."
     },
     {
-      "question": "What does Pro add over the free plan?",
-      "answer": "Pro raises the monthly allowance to 100 compressions, allows up to 5 videos in one run, raises the source ceiling to 4K and 60 minutes, switches the encoder to the hardware-accelerated path and unlocks an exact custom target size."
+      "question": "Can I cancel anytime?",
+      "answer": "Yes. Cancel from your account and the plan runs to the close of your paid period; jobs already finished stay yours. Nothing is charged after you cancel."
     },
     {
-      "question": "How does Free compare to other compressors?",
-      "answer": "FreeConvert starts at $9.99 a month, Clideo $9 a month and VEED $12 a month; Free is $0, with nothing uploaded and no account."
+      "question": "What is your refund policy?",
+      "answer": "Refunds follow the [Refunds & Cancellation page](/refunds/), which says what a refund covers and how to ask for one. Write to us on the [contact page](/contact/) only when that page does not answer your case."
     },
     {
-      "question": "What does yearly billing change?",
-      "answer": "Nothing except the allowance keeps resetting monthly and the price is billed once a year instead of once a month."
-    },
-    {
-      "question": "Can I get a refund?",
-      "answer": "Yes — see the refunds page."
+      "question": "Does the free tool need an account?",
+      "answer": "No. The [free tool](/) runs in your browser; no sign-in and no card. Paid plans add bigger files, batches and priority speed — nothing else changes."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "name": "Video Compressor",
+        "description": "Free browser video compressor; paid plans Pro and Studio raise the file ceiling, add batches and priority speed.",
+        "url": "https://videocompressor.cc/pricing/"
+      },
+      {
+        "@type": "FAQPage",
+        "url": "https://videocompressor.cc/pricing/",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does the Pro first-month offer work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Pro costs $4.50 for your first month, then $9 a month. The offer applies to a new monthly Pro subscription."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What do the yearly plans charge?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Pro yearly bills $90 a year ($7.50 a month); Studio yearly $160 a year ($13.33 a month). Both save 17% against monthly."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I cancel anytime?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Cancel from your account and the plan runs to the close of your paid period."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is your refund policy?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Refunds follow the Refunds & Cancellation page, which says what a refund covers and how to ask for one."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does the free tool need an account?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The free tool runs in your browser; no sign-in and no card."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "hero": {
+    "src": "/images/pricing-payment.png",
+    "alt": "Eyeglasses resting on top of a laptop",
+    "caption": "Paid plans buy headroom: bigger files, batches, priority speed.",
+    "credit": "Leeloo The First via Pexels",
+    "sourceUrl": "https://www.pexels.com/photo/eyeglasses-on-top-of-a-laptop-8937447/"
+  }
 }

@@ -1,0 +1,77 @@
+{
+  "title": "Video Compressor — Cancel Your Plan",
+  "description": "Cancel your Video Compressor plan in a few steps: stop the next charge, keep access to the end of your paid period, and restart any time.",
+  "h1": "Cancel Your Plan",
+  "heroText": "Cancelling a Video Compressor plan takes a few minutes. Your access to the paid features continues until the end of the period you already paid for, the next charge is stopped, and you can start a plan again whenever you like.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "how-to-cancel",
+      "title": "How to cancel",
+      "body": "Where you bought the plan decides the exact button, so the reliable route is a message to us.",
+      "steps": [
+        {
+          "title": "Find your plan",
+          "body": "Open the [pricing page](/pricing/) to see the plans and the email each one is billed to."
+        },
+        {
+          "title": "Write to us",
+          "body": "Use the [contact page](/contact/) with the email the plan is under and the word cancel."
+        },
+        {
+          "title": "We switch it off",
+          "body": "We turn the plan off, stop the next charge, and tell you the last date you are covered."
+        }
+      ]
+    },
+    {
+      "id": "what-happens-next",
+      "title": "What happens next",
+      "body": "Four things change, and none of them touches your videos.",
+      "items": [
+        {
+          "title": "Access runs to the period end",
+          "body": "You keep the paid features until the paid period ends; nothing stops mid-period."
+        },
+        {
+          "title": "No new charge",
+          "body": "The next billing cycle is cancelled; nothing further is billed."
+        },
+        {
+          "title": "Your videos are unaffected",
+          "body": "Compression runs in your browser, so the site never holds them and there is nothing to lose."
+        },
+        {
+          "title": "Restart any time",
+          "body": "Start any plan again from the pricing page whenever you need it."
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "title": "Refunds or something else?",
+      "body": "If you want money back rather than a cancellation, the [refunds page](/refunds/) covers refund requests; anything else goes through the [contact page](/contact/).",
+      "items": [
+        {
+          "title": "Refund requests",
+          "body": "Payments made in error are corrected there."
+        },
+        {
+          "title": "Other questions",
+          "body": "Billing, plans or the tool: one message through the contact page."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Cancel Your Plan",
+    "description": "Cancel your Video Compressor plan in a few steps: stop the next charge, keep access to the end of your paid period, and restart any time.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Video Compressor",
+      "url": "https://videocompressor.cc/"
+    }
+  }
+}

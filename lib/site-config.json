@@ -1,387 +1,555 @@
 {
-  "title": "Video Compressor — Compress Video Online, Free, No Upload",
-  "description": "Compress video in your browser to any target size — no upload, no sign-up, no watermark. Free to use; upgrade for the hardware fast lane, 4K and batch runs.",
+  "title": "Video Compressor — Compress Video Free in Your Browser",
+  "description": "Compress video free, 100% in your browser — no upload, no sign-up, no watermark. Pick a preset or a target size like 25 MB, see the estimated output size, then download.",
   "brandName": "Video Compressor",
-  "domain": "video-compressor.shipsite-preview.dev",
+  "domain": "videocompressor.cc",
   "language": "en",
   "locales": [],
   "routes": [
-    {
-      "path": "/",
-      "contentKey": "home",
-      "title": "Video Compressor: Compress Video Online Free, No Upload",
-      "description": "Compress video in your browser: pick a file, set a target size, and download an MP4 at or below it. Nothing is uploaded, no signup, no watermark.",
-      "index": true,
-      "canonical": "/",
-      "navLabel": "Video Compressor",
-      "role": "home",
-      "routeArchetype": "home_tool",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "7ecd03f21dd9ac3aeccf99ffbfeffa9192fa2e3bfd4f22b012df3774baff5820",
-      "requiredStates": [
-        "empty",
-        "selected_or_uploaded",
-        "processing",
-        "success",
-        "validation_error",
-        "runtime_error",
-        "reset"
-      ],
-      "requiredActions": [
-        "select_or_upload",
-        "preview_source",
-        "start_or_confirm_processing",
-        "preview_result",
-        "download",
-        "replace_or_reset"
-      ],
-      "copyContractRef": "copy:83e14da7c52d4fc1bfceadfadf7e59dc37fccb8f762ae45a2b3fc1d5d2d1e6b2",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-08"
-    },
-    {
-      "path": "/pricing/",
-      "contentKey": "pricing",
-      "title": "Video Compressor Pricing — Free and Pro",
-      "description": "Video Compressor pricing: Free $0 with 20 compressions a month, and Pro $9 a month or $90 a year. Every plan runs in your browser — nothing is uploaded.",
-      "index": true,
-      "canonical": "/pricing/",
-      "navLabel": "Pricing",
-      "role": "pricing",
-      "routeArchetype": "pricing",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/pricing/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "1de3c43dd311736e539f2ecf6ce43a5de8401fd938cad42f7be591839ed7ed85",
-      "requiredStates": [
-        "plans_ready",
-        "checkout_unavailable_or_removed"
-      ],
-      "requiredActions": [
-        "inspect_plan_limits",
-        "select_plan_or_contact"
-      ],
-      "copyContractRef": "copy:ebd3b54ebc16a09765f6ce809dd2092e4d4ad94708cb5060449b5d4fbdde2c32",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-08"
-    },
-    {
-      "path": "/contact/",
-      "contentKey": "contact",
-      "title": "Video Compressor Contact — Support and Feedback",
-      "description": "Video Compressor contact: write to the site's owner about a wrong result, a missing feature, a billing question or a deletion request, and what to include in each.",
-      "index": true,
-      "canonical": "/contact/",
-      "navLabel": "Contact",
-      "role": "contact",
-      "routeArchetype": "article_guide",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/contact/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "823ac87ffb1c0ae9a5448a2f05e4d1f5f9af18e0e19605a3c67846b5a93308c0",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_context",
-        "follow_contextual_cta"
-      ],
-      "copyContractRef": "copy:d8e4da1cd96373f0c93884d983ed771514854e2c17c1f5a7b5c310c651e7e432",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-08"
-    },
-    {
-      "path": "/privacy/",
-      "contentKey": "privacy",
-      "title": "Video Compressor Privacy Policy — Files Stay on Device",
-      "description": "Video Compressor privacy policy: your video is compressed in your browser, the file stays on device, and we store only your account, billing record and messages.",
-      "index": true,
-      "canonical": "/privacy/",
-      "navLabel": "Privacy",
-      "role": "legal",
-      "routeArchetype": "legal",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/privacy/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "cc4c59df1e39941490d466b5a4c3321afa0231d67566b04e78060af62f946069",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_document",
-        "return_to_product"
-      ],
-      "copyContractRef": "copy:3b5217fb2a21c16ade6c88f8df69d1589a6397bba2f6eb9a71c935f615587afd",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-08"
-    },
-    {
-      "path": "/terms/",
-      "contentKey": "terms",
-      "title": "Video Compressor Terms of Use — Free Online Compression",
-      "description": "Video Compressor terms of use: what the free tool does, what a paid plan adds, how the output size estimate works, and what you may compress.",
-      "index": true,
-      "canonical": "/terms/",
-      "navLabel": "Terms",
-      "role": "legal",
-      "routeArchetype": "legal",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/terms/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "a5c3141f488c2df3f11da1cb84246c6e279533de4c1ab7fb20587c04bd5eed64",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_document",
-        "return_to_product"
-      ],
-      "copyContractRef": "copy:89b7b68eeeed07d3e036517ad572403dda27c9ea9766336df2fab79ca21b879d",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-08"
-    },
-    {
-      "path": "/refunds/",
-      "contentKey": "refunds",
-      "title": "Video Compressor Refunds and Cancellation Policy",
-      "description": "Video Compressor refunds and cancellation: cancel a plan any time, keep access to the end of the paid period, and see how the one-time pack is handled.",
-      "index": true,
-      "canonical": "/refunds/",
-      "navLabel": "Refunds",
-      "role": "legal",
-      "routeArchetype": "legal",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/refunds/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "e97eb9597cf853ddbc267a1746a32bef08b14af241ad19717f1b39fcf081428f",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_document",
-        "return_to_product"
-      ],
-      "copyContractRef": "copy:a41d2e7856d2bc93df85a725728be2c7b85a0cbe5bd5703d82c1cf76f375a01f",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-08"
-    },
-    {
-      "path": "/mp4-compressor/",
-      "contentKey": "mp4-compressor",
-      "title": "MP4 Compressor — Shrink an MP4 to an Exact Size",
-      "description": "Compress an MP4 to an exact file size in your browser: what MP4 compression changes, which settings matter, and platform upload limits from Discord 20 MB to WeChat 25 MB.",
-      "index": true,
-      "canonical": "/mp4-compressor/",
-      "navLabel": "MP4 Compressor",
-      "role": "tool",
-      "routeArchetype": "article_guide",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": null,
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_context",
-        "follow_contextual_cta"
-      ],
-      "copyContractRef": null,
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-09"
-    },
-    {
-      "path": "/voice-recorder/",
-      "contentKey": "voice-recorder",
-      "title": "Voice Recorder — Record Audio in Your Browser, Free",
-      "description": "Record voice notes, meetings and demos straight in your browser with the Voice Recorder: play it back, see the duration and waveform, download it. Nothing uploaded, no signup.",
-      "index": true,
-      "canonical": "/voice-recorder/",
-      "navLabel": "Voice Recorder",
-      "role": "tool",
-      "routeArchetype": "tool",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/voice-recorder/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": null,
-      "requiredStates": [
-        "empty",
-        "recording",
-        "stopped",
-        "denied",
-        "unsupported"
-      ],
-      "requiredActions": [
-        "record",
-        "stop",
-        "playback",
-        "download"
-      ],
-      "copyContractRef": null,
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-09"
-    },
-    {
-      "path": "/video-size-limits/",
-      "contentKey": "video-size-limits",
-      "title": "Video Size Limits — Platform Upload Caps from 16 MB to 25 MB",
-      "description": "What each platform accepts before you compress: Discord 20 MB, WhatsApp Status 16 MB, email 25 MB, WeChat 25 MB, and how to hit an exact target size.",
-      "index": true,
-      "canonical": "/video-size-limits/",
-      "navLabel": "Size Limits",
-      "role": "guide",
-      "routeArchetype": "article_guide",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/video-size-limits/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": null,
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_context",
-        "follow_contextual_cta"
-      ],
-      "copyContractRef": null,
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-09"
-    }
-  ],
+  {
+    "path": "/",
+    "contentKey": "home",
+    "title": "Video Compressor — Compress Video Free in Your Browser",
+    "description": "Video Compressor: compress video free in your browser — preset or 25 MB target, live output-size estimate, no-watermark MP4. No sign-up, nothing uploaded.",
+    "index": true,
+    "canonical": "/",
+    "navLabel": "Home",
+    "role": "home",
+    "routeArchetype": "home_tool",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "a0d29be57c4d604fc95a2d91a7a2173c60e2d66a30ca1433cbea07a78f7551db",
+    "requiredStates": [
+      "empty",
+      "selected_or_uploaded",
+      "processing",
+      "success",
+      "validation_error",
+      "runtime_error",
+      "reset"
+    ],
+    "requiredActions": [
+      "select_or_upload",
+      "preview_source",
+      "start_or_confirm_processing",
+      "preview_result",
+      "download",
+      "replace_or_reset"
+    ],
+    "copyContractRef": "copy:fd9ee7d1dbbf68283bad6ba3af6907d19de711d964c2b456e005efc7b456a759",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-11"
+  },
+  {
+    "path": "/video-size-limits/",
+    "contentKey": "video-size-limits",
+    "title": "Video File Size Limits by Platform (2026) | Video Compressor",
+    "description": "WhatsApp, Gmail and WeChat each set a video file size limit. See every upload size limit, how to measure your file, and how to compress it under the cap in your browser.",
+    "index": true,
+    "canonical": "/video-size-limits/",
+    "navLabel": "Size Limits",
+    "role": "guide",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/video-size-limits/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "d8f611fa537347d9616b1abeded36489333dc2af9fc6f4c28475dfeaa3e1bb9c",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:fb559744aaffc14a7106bb0fd53d3e75080c7a261e6a3dc478c426b9808fff6d",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-11"
+  },
+  {
+    "path": "/pricing/",
+    "contentKey": "pricing",
+    "title": "Video Compressor Pricing — Free in Browser, Paid Power",
+    "description": "The free Video Compressor runs in your browser. Paid plans raise the file ceiling to 2 GB or 5 GB, add batch compression and priority speed. Monthly or yearly billing.",
+    "index": true,
+    "canonical": "/pricing/",
+    "navLabel": "Pricing",
+    "role": "pricing",
+    "routeArchetype": "pricing",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pricing/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "171ac420d676e954f9fc8e5fd4dfff1abf35c531dcc4c133da8ab0882d4390c5",
+    "requiredStates": [
+      "plans_ready",
+      "checkout_unavailable_or_removed"
+    ],
+    "requiredActions": [
+      "inspect_plan_limits",
+      "select_plan_or_contact"
+    ],
+    "copyContractRef": "copy:de9dbfa53ee8475b44e2dab4180cf85acdaabbd72e64106949b7007993084fce",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-11"
+  },
+  {
+    "path": "/contact/",
+    "contentKey": "contact",
+    "title": "Contact Video Compressor",
+    "description": "Questions about a result, a missing feature or a billing issue? Write through the form below — plain words, the file's numbers, and what you expected.",
+    "index": true,
+    "canonical": "/contact/",
+    "navLabel": "Contact",
+    "role": "contact",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/contact/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "dfe25c4465a77411ed705dadc15d5942b425bd79100cfa8313eff90e8d43b7b4",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:624766e44a4baa3dc337232dee3d0460132e3fef1499c41f3520828e2cbea306",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-11"
+  },
+  {
+    "path": "/privacy/",
+    "contentKey": "privacy",
+    "title": "Video Compressor Privacy Policy — Your Video Never Leaves Your Device",
+    "description": "Video Compressor never uploads your video. Compression runs in your browser, your file stays on your device, and this page lists exactly what we store and why.",
+    "index": true,
+    "canonical": "/privacy/",
+    "navLabel": "Privacy",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/privacy/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "b14d36bd00508c6aa02b05dc996b242e77a095d725ae79b12f891a9223cabb58",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:7a32bea899ac38b8673821fd9a74df513f5b2126365906ac4b63709fc14a025a",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-11"
+  },
+  {
+    "path": "/terms/",
+    "contentKey": "terms",
+    "title": "Video Compressor Terms of Use",
+    "description": "The terms for using Video Compressor: what you may compress, that your content stays yours, how the browser tool is provided, and how we change these terms.",
+    "index": true,
+    "canonical": "/terms/",
+    "navLabel": "Terms",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/terms/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "453bae070046389f31f322a438933ef93b01c559ff4005688446e74872f1578e",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:55b9bce67b69525bd6784c1653f46cf823060dbf6888b01642f7501577b410a6",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-11"
+  },
+  {
+    "path": "/refunds/",
+    "contentKey": "refunds",
+    "title": "Video Compressor Refunds & Cancellation",
+    "description": "How refunds and cancellation work on Video Compressor: when we refund a payment, how to cancel a plan, and what happens to your access afterwards.",
+    "index": true,
+    "canonical": "/refunds/",
+    "navLabel": "Refunds",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/refunds/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "9ab96399a34ef2b5629d949850fc9a8412c1612292a1e0b5b1033bb183b07eda",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:10fe0054f5a070096d2c7fd6f212d6788e7648aa31ad7d96a01e9b43c3f4ec1d",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-11"
+  },
+  {
+    "path": "/mp4-compressor/",
+    "contentKey": "mp4-compressor",
+    "title": "Video Compressor — MP4 Compressor, Free in Your Browser",
+    "description": "Compress an MP4 free in your browser: keep H.264 video, shrink the file to a target size such as 25 MB, and download a clean MP4. Nothing is uploaded.",
+    "index": true,
+    "canonical": "/mp4-compressor/",
+    "navLabel": "MP4",
+    "role": "tool_variant",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "6179a0463423d833e5e368a2bfc0df0858e800aa611b81004ee7d844d9fef0fe",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:543c766734f0609f27e52ba0b93a6df701309767671e567bd05a48ca718ce5cc",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-11"
+  },
+  {
+    "path": "/voice-recorder/",
+    "contentKey": "voice-recorder",
+    "title": "Video Compressor — Voice Recorder: Record & Export in Browser",
+    "description": "Record a voice note in your browser and export it ready to send. No account, nothing uploaded, and your recording stays on your device.",
+    "index": true,
+    "canonical": "/voice-recorder/",
+    "navLabel": "Recorder",
+    "role": "tool",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/voice-recorder/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "0bc8ac7960c79ae1b0276b878f1f00e726c55e04b8d9b94373506471f55547d9",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:7be4fed7aa2b782f927fcc672b304ddf57ffd43cf4684a18f38355ea150a5518",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-11"
+  },
+  {
+    "path": "/cookies/",
+    "contentKey": "cookies",
+    "title": "Video Compressor Cookie Notice",
+    "description": "Which cookies Video Compressor sets, why, and how to refuse them. A few essential cookies keep the tool working; analytics are optional.",
+    "index": true,
+    "canonical": "/cookies/",
+    "navLabel": "Video Compressor Cookie Notice",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/cookies/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "0e2d99ec30bcf0a16745b1240eb74bcaf8e58398575ec71a9e480b299ab6c889",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:7c1225cc02dcafe1eba746bcccfd0f8481a0dc476adcd21430110f569cd153e2",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-11"
+  },
+  {
+    "path": "/refund/",
+    "contentKey": "refund",
+    "title": "Video Compressor — Cancel Your Plan",
+    "description": "Cancel your Video Compressor plan in a few steps: stop the next charge, keep access to the end of your paid period, and restart any time.",
+    "index": true,
+    "canonical": "/refund/",
+    "navLabel": "Video Compressor — Cancel Your Plan",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/refund/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "c399aed1e91e3c315288cdbf5ce91e2fee20a23b3cc9f38b360271730a97096c",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:a462f3b356da530c1f486af9e89ffd7d8d14c847d2787b9e1a4fcbcbd1d3c6b4",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-11"
+  }
+],
   "nav": [
-    {
-      "label": "Video Compressor",
-      "href": "/"
-    },
-    {
-      "label": "Pricing",
-      "href": "/pricing/"
-    }
-  ],
-  "navGroups": [],
+  {
+    "label": "Compressor",
+    "href": "/"
+  },
+  {
+    "label": "Pricing",
+    "href": "/pricing/"
+  }
+],
+  "navGroups": [
+  {
+    "label": "Guides",
+    "items": [
+      {
+        "label": "MP4",
+        "href": "/mp4-compressor/"
+      },
+      {
+        "label": "Size Limits",
+        "href": "/video-size-limits/"
+      },
+      {
+        "label": "Recorder",
+        "href": "/voice-recorder/"
+      }
+    ]
+  }
+],
   "navMore": [],
   "design": {
-    "background": "#e8ecf1",
-    "surface": "#ffffff",
-    "text": "#14181d",
-    "accent": "#9a6700",
-    "font": "system-ui, sans-serif"
-  },
+  "background": "#f2c230",
+  "surface": "#f6f7f5",
+  "text": "#151b20",
+  "accent": "#0b5d66",
+  "font": "system-ui, sans-serif"
+},
   "visual": {
-    "layoutArchetype": "One wide bench under a compact headline: the opening is two",
-    "navigationModel": "A flat header on the pale ground — the brass square mark and",
-    "heroComposition": "A two-line headline and one sentence on the left eight colum",
-    "radiusFamily": "6px on controls and cards, 10px on the bench panel, 4px on t",
-    "buttonGeometry": "Flat rectangles, 48px tall, 6px corners, no shadow and no gr",
-    "surfaceTreatment": "Three surfaces: the cool grey ground, white cards on it, and",
-    "backgroundTexture": "None. The only recurring graphic is the size rail — one hori",
-    "dataDisplay": "One row of three tabular figures with their labels above the",
-    "iconLanguage": "Almost none: an upload arrow on the drop zone, a play triang",
-    "sectionSequence": [
-      "the-bench-tool",
-      "what-you-get-back",
-      "how-it-works",
-      "what-the-free-plan-does-not-do",
-      "platform-presets",
-      "the-closing-call-back-to-the-tool",
-      "frequently-asked-questions"
-    ],
-    "density": "comfortable",
-    "motion": "subtle",
-    "motionMotifs": [
-      "the rail filling from the left while the job runs",
-      "the running step chip pulsing once every two seconds",
-      "the result bay arriving with an 8px rise and a fade"
-    ],
-    "typeScale": 1.45,
-    "headingWeight": 650,
-    "headingCase": "none",
-    "contentMeasure": 72,
-    "maxWidth": 1200,
-    "colors": {
-      "background": "#e8ecf1",
-      "surface": "#ffffff",
-      "text": "#14181d",
-      "accent": "#9a6700",
-      "secondary": "#1e2730",
-      "gradient": {
-        "angle": 180,
-        "from": "#dfdcd4",
-        "to": "#d1c4a9"
-      },
-      "font": "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif",
-      "headingFont": "'Instrument Sans', 'Segoe UI', system-ui, sans-serif"
+  "layoutArchetype": "A tape-yellow opening that hands straight to one slate bench",
+  "navigationModel": "One row: the square mark and the wordmark on the left, four",
+  "heroComposition": "Headline and one sentence on the tape-yellow field, then the",
+  "radiusFamily": "Small and machined: 6px on controls and chips, 10px on the b",
+  "buttonGeometry": "Flat rectangles, 48px tall, 6px corners, no shadow and no gr",
+  "surfaceTreatment": "Flat fills only, one tone step apart: tape yellow ground, co",
+  "backgroundTexture": "None. The only recurring graphic is the MB size rail drawn i",
+  "dataDisplay": "Numbers in tabular figures; the three result figures lead, e",
+  "iconLanguage": "Almost none: an upload arrow outline in the drop zone, a tri",
+  "sectionSequence": [
+    "the-tool-and-its-result",
+    "how-the-job-runs",
+    "which-caps-exist",
+    "what-the-tool-cannot-do",
+    "back-to-the-tool"
+  ],
+  "density": "comfortable",
+  "motion": "subtle",
+  "motionMotifs": [
+    "a press answers within 0.15s by deepening the fill",
+    "the progress bar and stage chips advance as each stage repor",
+    "the result's three figures rise 10px into place when the run"
+  ],
+  "typeScale": 1.35,
+  "headingWeight": 700,
+  "headingCase": "none",
+  "contentMeasure": 72,
+  "maxWidth": 1200,
+  "colors": {
+    "background": "#f2c230",
+    "surface": "#f6f7f5",
+    "text": "#151b20",
+    "accent": "#0b5d66",
+    "secondary": "#2e3b45",
+    "gradient": {
+      "angle": 180,
+      "from": "#d6b636",
+      "to": "#ada440"
     },
-    "variantDefaults": {
-      "hero": "The display face at display size in the ground's ink, with t",
-      "tool": "One bounded slate panel. Inside it, in order: the file row (",
-      "cards": "Plain blocks on the ground, a heading and a sentence each, n",
-      "faq": "Questions in the display face at 20px, answers in body text,",
-      "table": "One rule under the header row and one under each row; the ca",
-      "footer": "A slate band with the site's links in three groups and one l",
-      "media": "A monochrome crop with a slight contrast lift, set to the wi",
-      "result": "Three tabular figures (Original, Compressed, Saved) on one l",
-      "actions": "One action, the tool's own verb, set as a quiet underlined l",
-      "steps": "Four numbered steps, the number set at the size of its own t"
-    },
-    "aestheticDirection": "daylight bench — a cool grey workshop in daylight with one s",
-    "customDialect": {
-      "space": {
-        "related": 1,
-        "group": 1.15,
-        "section": 1.5
-      },
-      "headingTracking": "-0.01em",
-      "displayFloorBoost": 1,
-      "textureOpacity": 0.05,
-      "motion": {
-        "duration": 0.9,
-        "distance": 1.5,
-        "ease": "cubic-bezier(0.2,0,0,1)"
-      }
-    },
-    "firstScreenBrief": "",
-    "brandVoice": {
-      "headline": "Video Compressor: compress video online free",
-      "lede": "Pick a video, set the size you need, and download an MP4 that fits — compressed on your own device, with nothing uploaded."
-    },
-    "signatureObject": "",
-    "subjectInventory": []
+    "font": "'Hanken Grotesk','Segoe UI',sans-serif",
+    "headingFont": "'Big Shoulders Display','Arial Narrow',sans-serif"
   },
+  "variantDefaults": {
+    "hero": "Headline in the display face at display size on the tape-yel",
+    "tool": "One slate bench card holding the whole loop: drop zone, cap",
+    "cards": "Plain blocks on the ground with a heading and one or two lin",
+    "steps": "Numbered plainly at the size of the text, one line under eac",
+    "table": "One rule under the header row, tabular figures in the number",
+    "faq": "Questions in the display face at medium size, answers in bod",
+    "footer": "Slate band with the site's links in three groups and one lin",
+    "media": "A photograph set to its column's width with a small caption"
+  },
+  "aestheticDirection": "tape-measure yellow field over a slate bench, with a graduat",
+  "customDialect": {
+    "space": {
+      "related": 0.9,
+      "group": 1,
+      "section": 1.15
+    },
+    "headingTracking": "-0.01em",
+    "displayFloorBoost": 1.1,
+    "textureOpacity": 0,
+    "motion": {
+      "duration": 0.6,
+      "distance": 0.6,
+      "ease": "cubic-bezier(0.2,0,0,1)"
+    }
+  },
+  "firstScreenBrief": "",
+  "brandVoice": {
+    "headline": "Compress video on your own device — nothing uploaded.",
+    "lede": "Drop a video, pick a platform cap or type a size, and download a clean MP4 that fits — free, in your browser."
+  },
+  "signatureObject": "",
+  "subjectInventory": []
+},
   "composition": {
+  "root": {
+    "type": "shell",
+    "children": [
+      {
+        "type": "nav"
+      },
+      {
+        "type": "hero",
+        "variant": "the tape-yellow field: a two-line headline and one sentence",
+        "emphasis": "lead"
+      },
+      {
+        "type": "tool",
+        "variant": "one slate bench card: drop zone on the left half, cap chips",
+        "source": "tool",
+        "emphasis": "lead",
+        "capability": "compress-video"
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 7,
+            "children": [
+              {
+                "type": "steps",
+                "variant": "four numbered steps set as plain blocks on the ground, one l",
+                "source": "how-it-works"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "span": 5,
+            "children": [
+              {
+                "type": "media",
+                "variant": "one photograph at the column's width, caption under it"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "children": [
+          {
+            "type": "cards",
+            "variant": "cap cards on the ground: the platform name and its number, n",
+            "source": "platform-presets"
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 5,
+            "children": [
+              {
+                "type": "media",
+                "variant": "the same photograph treatment, cropped to the column"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "span": 7,
+            "children": [
+              {
+                "type": "cards",
+                "variant": "honest-limit blocks, each a heading and one sentence",
+                "source": "limitations"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "children": [
+          {
+            "type": "prose",
+            "source": "start"
+          },
+          {
+            "type": "actions",
+            "variant": "one quiet link in the tool's own verb pointing at #tool",
+            "label": "Compress a video"
+          }
+        ]
+      },
+      {
+        "type": "footer"
+      }
+    ]
+  }
+},
+  "routeCompositions": {
+  "/video-size-limits/": {
     "root": {
       "type": "shell",
       "children": [
         {
           "type": "nav"
+        },
+        {
+          "type": "hero",
+          "variant": "the tape-yellow field with the page's one headline and one s"
         },
         {
           "type": "row",
@@ -391,61 +559,250 @@
               "span": 8,
               "children": [
                 {
-                  "type": "hero",
-                  "source": "opening",
-                  "emphasis": "lead"
+                  "type": "prose",
+                  "source": "the-25-mb-target"
+                }
+              ]
+            },
+            {
+              "type": "aside",
+              "span": 4,
+              "children": [
+                {
+                  "type": "media",
+                  "variant": "the size-rail figure drawn in code, no photograph"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "source": "limits-table",
+          "mobilePresentation": "cards"
+        },
+        {
+          "type": "steps",
+          "source": "get-under-the-cap"
+        },
+        {
+          "type": "prose",
+          "source": "sources",
+          "emphasis": "quiet"
+        },
+        {
+          "type": "steps",
+          "source": "how-to-measure"
+        },
+        {
+          "type": "actions",
+          "variant": "one link into the home tool",
+          "label": "Compress a video"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/pricing/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "variant": "one line and the monthly/yearly toggle, no prose"
+        },
+        {
+          "type": "cards",
+          "variant": "plan cards side by side: name, the price the buyer pays toda",
+          "source": "plans"
+        },
+        {
+          "type": "table",
+          "source": "comparison",
+          "mobilePresentation": "cards"
+        },
+        {
+          "type": "faq",
+          "source": "faq"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/contact/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "variant": "one headline and one sentence saying how fast a reply comes"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 6,
+              "children": [
+                {
+                  "type": "actions",
+                  "variant": "the page's message form (data-shipsite-contact) with its sta",
+                  "label": "Send a message"
                 }
               ]
             },
             {
               "type": "group",
-              "span": 4,
+              "span": 6,
               "children": [
                 {
-                  "type": "media",
-                  "variant": "tall monochrome crop, set in the opening row's right column"
+                  "type": "cards",
+                  "source": "what-to-write-about"
+                },
+                {
+                  "type": "cards",
+                  "source": "what-to-include"
+                },
+                {
+                  "type": "cards",
+                  "source": "what-we-cannot-help-with",
+                  "emphasis": "quiet"
                 }
               ]
             }
           ]
         },
         {
-          "type": "group",
-          "span": 12,
-          "children": [
-            {
-              "type": "tool",
-              "variant": "the bench: a slate panel holding the file row, the target ro",
-              "capability": "compress-to-target"
-            }
-          ]
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/privacy/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
         },
         {
-          "type": "group",
-          "span": 12,
-          "children": [
-            {
-              "type": "prose",
-              "variant": "the section's own heading and sentence, set as a lead",
-              "source": "tool"
-            },
-            {
-              "type": "cards",
-              "variant": "three plain blocks on the ground, heading plus a sentence ea",
-              "source": "tool"
-            }
-          ]
+          "type": "hero"
         },
         {
-          "type": "group",
-          "span": 12,
-          "children": [
-            {
-              "type": "steps",
-              "variant": "four numbered steps, the number set at the size of its text",
-              "source": "how-it-works"
-            }
-          ]
+          "type": "prose",
+          "source": "what-we-collect"
+        },
+        {
+          "type": "prose",
+          "source": "cookies-and-analytics"
+        },
+        {
+          "type": "prose",
+          "source": "third-parties"
+        },
+        {
+          "type": "prose",
+          "source": "your-data"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/terms/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "using-the-tool"
+        },
+        {
+          "type": "prose",
+          "source": "your-content"
+        },
+        {
+          "type": "prose",
+          "source": "how-the-service-works"
+        },
+        {
+          "type": "prose",
+          "source": "availability-and-changes"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/refunds/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "when-we-refund"
+        },
+        {
+          "type": "prose",
+          "source": "how-to-request"
+        },
+        {
+          "type": "prose",
+          "source": "cancelling"
+        },
+        {
+          "type": "prose",
+          "source": "billing-questions"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/mp4-compressor/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "variant": "the tape-yellow field with the page's headline and one sente"
+        },
+        {
+          "type": "tool",
+          "variant": "the same slate bench card, preset to MP4 with the target fie",
+          "capability": "compress-to-target-size"
+        },
+        {
+          "type": "steps",
+          "source": "how-it-works"
         },
         {
           "type": "row",
@@ -456,8 +813,7 @@
               "children": [
                 {
                   "type": "cards",
-                  "variant": "four plain blocks, heading plus a sentence each",
-                  "source": "limitations"
+                  "source": "what-affects-size"
                 }
               ]
             },
@@ -467,42 +823,32 @@
               "children": [
                 {
                   "type": "media",
-                  "variant": "monochrome close crop, quiet behind the four blocks"
+                  "variant": "one photograph at the column's width with its caption"
                 }
               ]
             }
           ]
         },
         {
-          "type": "group",
-          "span": 12,
-          "children": [
-            {
-              "type": "table",
-              "variant": "three rows, one rule under the header row and one under each",
-              "source": "platform-presets"
-            }
-          ]
+          "type": "cards",
+          "source": "for-whatsapp-and-email"
+        },
+        {
+          "type": "cards",
+          "source": "limits",
+          "emphasis": "quiet"
         },
         {
           "type": "group",
-          "span": 12,
           "children": [
+            {
+              "type": "prose",
+              "source": "start-now"
+            },
             {
               "type": "actions",
-              "variant": "one action, the tool's own verb, pointing back at #tool",
-              "source": "start-now"
-            }
-          ]
-        },
-        {
-          "type": "group",
-          "span": 12,
-          "children": [
-            {
-              "type": "faq",
-              "variant": "questions in display face, answers in body text, space betwe",
-              "source": "faq"
+              "variant": "one link back to this page's tool",
+              "label": "Compress your MP4"
             }
           ]
         },
@@ -512,1538 +858,933 @@
       ]
     }
   },
-  "routeCompositions": {
-    "/pricing/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "hero",
-                "source": "opening",
-                "emphasis": "lead"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "cards",
-                "variant": "six plan blocks in two rows of three, each block opening wit",
-                "source": "plans"
-              }
-            ]
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 8,
-                "children": [
-                  {
-                    "type": "table",
-                    "variant": "one rule under the header row and one under each row, numeri",
-                    "source": "comparison"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 4,
-                "children": [
-                  {
-                    "type": "prose",
-                    "source": "trust"
-                  },
-                  {
-                    "type": "media",
-                    "variant": "monochrome crop, quiet beside the trust paragraph"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "faq",
-                "variant": "questions in display face, answers in body text, space betwe",
-                "source": "faq"
-              }
-            ]
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/contact/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "hero",
-                "source": "opening",
-                "emphasis": "lead"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "cards",
-                "variant": "four plain blocks on the ground, heading plus a sentence eac",
-                "source": "what-to-write-about"
-              }
-            ]
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 7,
-                "children": [
-                  {
-                    "type": "cards",
-                    "variant": "four plain blocks, heading plus a sentence each",
-                    "source": "what-to-include"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "steps",
-                "variant": "three numbered steps",
-                "source": "how-we-answer"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "cards",
-                "variant": "four plain blocks, heading plus a sentence each",
-                "source": "what-we-cannot-help-with"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "prose",
-                "source": "before-you-write"
-              }
-            ]
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/account/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "hero",
-                "source": "opening",
-                "emphasis": "lead"
-              }
-            ]
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 7,
-                "children": [
-                  {
-                    "type": "cards",
-                    "variant": "four fact blocks, each a label and its value set as data",
-                    "source": "what-your-account-shows"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 5,
-                "children": [
-                  {
-                    "type": "media",
-                    "variant": "monochrome crop, quiet beside the facts"
-                  },
-                  {
-                    "type": "actions",
-                    "variant": "one sign-in action for the account"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "steps",
-                "variant": "four numbered steps",
-                "source": "using-your-account"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "cards",
-                "variant": "three plain blocks, heading plus a sentence each",
-                "source": "your-account-and-your-data"
-              }
-            ]
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/privacy/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "group",
-            "span": 8,
-            "children": [
-              {
-                "type": "hero",
-                "source": "opening",
-                "emphasis": "lead"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 8,
-            "children": [
-              {
-                "type": "prose",
-                "source": "your-video-never-reaches-us"
-              },
-              {
-                "type": "prose",
-                "source": "what-we-store"
-              },
-              {
-                "type": "prose",
-                "source": "how-other-tools-hand-your-video"
-              },
-              {
-                "type": "prose",
-                "source": "your-requests-and-choices"
-              },
-              {
-                "type": "prose",
-                "source": "changes-to-this-policy"
-              }
-            ]
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/terms/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "group",
-            "span": 8,
-            "children": [
-              {
-                "type": "hero",
-                "source": "opening",
-                "emphasis": "lead"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 8,
-            "children": [
-              {
-                "type": "prose",
-                "source": "the-service"
-              },
-              {
-                "type": "prose",
-                "source": "estimates-resolution-and-targets"
-              },
-              {
-                "type": "prose",
-                "source": "plans-and-limits"
-              },
-              {
-                "type": "prose",
-                "source": "acceptable-use"
-              },
-              {
-                "type": "prose",
-                "source": "disclaimers"
-              },
-              {
-                "type": "prose",
-                "source": "changes-and-ending"
-              }
-            ]
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/refunds/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "group",
-            "span": 8,
-            "children": [
-              {
-                "type": "hero",
-                "source": "opening",
-                "emphasis": "lead"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 8,
-            "children": [
-              {
-                "type": "prose",
-                "source": "cancelling-a-plan"
-              },
-              {
-                "type": "prose",
-                "source": "how-a-refund-reaches-you"
-              },
-              {
-                "type": "prose",
-                "source": "what-is-not-refunded"
-              },
-              {
-                "type": "prose",
-                "source": "asking-for-a-refund"
-              },
-              {
-                "type": "prose",
-                "source": "where-to-find-the-rest"
-              }
-            ]
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 8,
-                "children": [
-                  {
-                    "type": "hero",
-                    "source": "opening",
-                    "emphasis": "lead"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 4,
-                "children": [
-                  {
-                    "type": "media",
-                    "variant": "tall monochrome crop, set in the opening row's right column"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "tool",
-                "variant": "the bench: a slate panel holding the file row, the target ro",
-                "capability": "compress-to-target"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "prose",
-                "variant": "the section's own heading and sentence, set as a lead",
-                "source": "tool"
-              },
-              {
-                "type": "cards",
-                "variant": "three plain blocks on the ground, heading plus a sentence ea",
-                "source": "tool"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "steps",
-                "variant": "four numbered steps, the number set at the size of its text",
-                "source": "how-it-works"
-              }
-            ]
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 7,
-                "children": [
-                  {
-                    "type": "cards",
-                    "variant": "four plain blocks, heading plus a sentence each",
-                    "source": "limitations"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 5,
-                "children": [
-                  {
-                    "type": "media",
-                    "variant": "monochrome close crop, quiet behind the four blocks"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "table",
-                "variant": "three rows, one rule under the header row and one under each",
-                "source": "platform-presets"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "actions",
-                "variant": "one action, the tool's own verb, pointing back at #tool",
-                "source": "start-now"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 12,
-            "children": [
-              {
-                "type": "faq",
-                "variant": "questions in display face, answers in body text, space betwe",
-                "source": "faq"
-              }
-            ]
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
+  "/voice-recorder/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "variant": "the tape-yellow field with the page's headline and one sente"
+        },
+        {
+          "type": "tool",
+          "variant": "the same slate bench card, built around one large Record con",
+          "capability": "voice-recorder"
+        },
+        {
+          "type": "steps",
+          "source": "how-it-works"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "cards",
+                  "source": "what-you-get"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "media",
+                  "variant": "one photograph at the column's width with its caption"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "prose",
+          "source": "privacy"
+        },
+        {
+          "type": "cards",
+          "source": "limits",
+          "emphasis": "quiet"
+        },
+        {
+          "type": "group",
+          "children": [
+            {
+              "type": "prose",
+              "source": "record-now"
+            },
+            {
+              "type": "actions",
+              "variant": "one link back to this page's recorder",
+              "label": "Record a voice note"
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
     }
   },
+  "/cookies/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "essential-cookies"
+        },
+        {
+          "type": "prose",
+          "source": "analytics-cookies"
+        },
+        {
+          "type": "prose",
+          "source": "your-choices"
+        },
+        {
+          "type": "prose",
+          "source": "third-party-cookies"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/refund/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero"
+        },
+        {
+          "type": "prose",
+          "source": "how-to-cancel"
+        },
+        {
+          "type": "prose",
+          "source": "what-happens-next"
+        },
+        {
+          "type": "prose",
+          "source": "questions"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "variant": "the tape-yellow field: a two-line headline and one sentence",
+          "emphasis": "lead"
+        },
+        {
+          "type": "tool",
+          "variant": "one slate bench card: drop zone on the left half, cap chips",
+          "source": "tool",
+          "emphasis": "lead",
+          "capability": "compress-video"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "steps",
+                  "variant": "four numbered steps set as plain blocks on the ground, one l",
+                  "source": "how-it-works"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "media",
+                  "variant": "one photograph at the column's width, caption under it"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "children": [
+            {
+              "type": "cards",
+              "variant": "cap cards on the ground: the platform name and its number, n",
+              "source": "platform-presets"
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "media",
+                  "variant": "the same photograph treatment, cropped to the column"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "cards",
+                  "variant": "honest-limit blocks, each a heading and one sentence",
+                  "source": "limitations"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "children": [
+            {
+              "type": "prose",
+              "source": "start"
+            },
+            {
+              "type": "actions",
+              "variant": "one quiet link in the tool's own verb pointing at #tool",
+              "label": "Compress a video"
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  }
+},
   "capabilities": [],
   "toolSpecs": [
-    {
-      "id": "compress-to-target",
-      "title": "Compress a video to a target size on this device",
-      "jtbd": "Compresses a video the visitor picks from their own device to a target file size they set, encoding it entirely in the browser and handing back a downloadable file that is at or below that target size.",
-      "inputs": [
-        {
-          "id": "source",
-          "kind": "file",
-          "label": "Video file",
-          "required": true,
-          "typical": {
-            "kind": "video",
-            "profile": "a 20-90 second phone or camera clip in MP4, MOV or WebM, 30-200 MB, up to 1080p"
-          }
-        },
-        {
-          "id": "targetmb",
-          "kind": "number",
-          "label": "Target file size (MB)",
-          "required": true
-        },
-        {
-          "id": "resolution",
-          "kind": "select",
-          "label": "Resolution",
-          "options": [
-            {
-              "value": "Original",
-              "label": "Original"
-            },
-            {
-              "value": "720p",
-              "label": "720p"
-            },
-            {
-              "value": "480p",
-              "label": "480p"
-            },
-            {
-              "value": "360p",
-              "label": "360p"
-            }
-          ]
-        },
-        {
-          "id": "bitratekbps",
-          "kind": "number",
-          "label": "Bitrate (kbps)",
-          "required": true
+  {
+    "id": "compress-video",
+    "title": "Compress a video in your browser",
+    "jtbd": "Compress a video fully inside the visitor's browser: the file never leaves the device; pick a quality preset or a target output size, watch the estimated output size update live, then download a watermark-free MP4.",
+    "inputs": [
+      {
+        "id": "video",
+        "kind": "file",
+        "label": "Your video",
+        "required": true,
+        "typical": {
+          "kind": "video",
+          "profile": "a 1-3 minute 1080p phone or screen recording, 40-300 MB, MP4 or MOV"
         }
-      ],
-      "output": {
-        "label": "A compressed MP4 and three figures",
-        "description": "An MP4 (H.264 video, AAC audio) at or below the target size, shown as three readouts labelled 'Original', 'Compressed' and 'Saved', with a playable preview, a 'Download' button and a 'Compress another"
       },
-      "acceptance": [
-        {
-          "id": "clip-to-one-megabyte",
-          "given": {
-            "targetmb": "1",
-            "resolution": "480p",
-            "bitratekbps": "600"
+      {
+        "id": "preset",
+        "kind": "select",
+        "label": "Platform cap",
+        "required": true,
+        "options": [
+          {
+            "value": "discord",
+            "label": "Discord — 20 MB"
           },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "Original"
-            },
-            {
-              "kind": "contains",
-              "value": "Compressed"
-            }
-          ],
-          "actions": [
-            {
-              "do": "upload",
-              "target": "#source",
-              "fixture": "video-mp4"
-            },
-            {
-              "do": "click",
-              "target": "@primary"
-            },
-            {
-              "do": "wait",
-              "ms": 6000
-            },
-            {
-              "do": "assert-text",
-              "target": "[data-tool-output]",
-              "contains": "Compressed"
-            },
-            {
-              "do": "assert-text",
-              "target": "[data-tool-output]",
-              "contains": "Saved"
-            }
-          ],
-          "files": {
-            "source": {
-              "name": "shipsite-test-video.mp4",
-              "mimeType": "video/mp4",
-              "base64": "AAAAGGZ0eXBpc29t"
-            }
+          {
+            "value": "email",
+            "label": "Email — 25 MB"
+          },
+          {
+            "value": "wechat",
+            "label": "WeChat — 25 MB"
+          },
+          {
+            "value": "whatsapp",
+            "label": "WhatsApp — 16 MB"
+          },
+          {
+            "value": "custom",
+            "label": "Custom size"
           }
-        },
-        {
-          "id": "target-below-the-minimum",
-          "given": {
-            "targetmb": "0"
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "at least 0.1 MB"
-            }
-          ],
-          "expectedState": "error"
-        }
-      ],
-      "execution": "client",
-      "privacy": "in-browser",
-      "privacyNote": "The file is read and encoded with a browser media library in the visitor's own page; no video byte is sent to the site or to any server."
-    },
-    {
-      "id": "size-estimate",
-      "title": "Estimate the compressed size before encoding starts",
-      "jtbd": "Estimates the compressed file size before encoding starts from the target size, resolution and bitrate, and updates that estimate live whenever the visitor changes the target, the preset or the resolution.",
-      "inputs": [
-        {
-          "id": "targetmb",
-          "kind": "number",
-          "label": "Target file size (MB)",
-          "required": true
-        },
-        {
-          "id": "resolution",
-          "kind": "select",
-          "label": "Resolution",
-          "options": [
-            {
-              "value": "Original",
-              "label": "Original"
-            },
-            {
-              "value": "720p",
-              "label": "720p"
-            },
-            {
-              "value": "480p",
-              "label": "480p"
-            },
-            {
-              "value": "360p",
-              "label": "360p"
-            }
-          ]
-        },
-        {
-          "id": "bitratekbps",
-          "kind": "number",
-          "label": "Bitrate (kbps)",
-          "required": true
-        }
-      ],
-      "output": {
-        "label": "The estimated output size in MB",
-        "description": "One line reading 'Estimated output 20.0 MB' beside the rail. The method: estimated MB = the smaller of the target size and (target size x bitrate / 8000 x resolution factor), with a resolution factor"
+        ]
       },
-      "acceptance": [
-        {
-          "id": "estimate-at-720p",
-          "given": {
-            "targetmb": "25",
-            "resolution": "720p",
-            "bitratekbps": "8000"
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "Estimated"
-            },
-            {
-              "kind": "contains",
-              "value": "20.0 MB"
-            }
-          ]
-        },
-        {
-          "id": "estimate-at-original-with-a-low",
-          "given": {
-            "targetmb": "25",
-            "resolution": "Original",
-            "bitratekbps": "4000"
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "12.5 MB"
-            }
-          ]
-        }
-      ],
-      "execution": "client",
-      "privacy": "in-browser",
-      "privacyNote": "A pure arithmetic estimate from three numbers the visitor typed; nothing is sent anywhere."
-    },
-    {
-      "id": "platform-presets",
-      "title": "One-click size presets for Discord, WhatsApp and email",
-      "jtbd": "Offers one-click size presets for Discord, WhatsApp and email, showing for each preset the size, the date it was checked and the page it was checked on; a preset that is not verified shows a suggested target the visitor can change.",
-      "inputs": [
-        {
-          "id": "preset",
-          "kind": "select",
-          "label": "Platform preset",
-          "options": [
-            {
-              "value": "Discord",
-              "label": "Discord — 8 MB or 25 MB"
-            },
-            {
-              "value": "WhatsApp Status",
-              "label": "WhatsApp Status — 16 MB"
-            },
-            {
-              "value": "Email attachment",
-              "label": "Email attachment — 25 MB"
-            }
-          ]
-        }
-      ],
-      "output": {
-        "label": "The preset's suggested target with its source and date",
-        "description": "Choosing a preset writes its suggested target into the target field and shows the figure, the page the figure was read on and the date it was read, and leaves the target editable. Discord reads '8 MB"
+      {
+        "id": "target-mb",
+        "kind": "number",
+        "label": "Target size (MB)",
+        "placeholder": "25",
+        "required": true
       },
-      "acceptance": [
-        {
-          "id": "whatsapp-status-preset",
-          "given": {
-            "preset": "WhatsApp Status"
+      {
+        "id": "quality",
+        "kind": "select",
+        "label": "Quality",
+        "required": true,
+        "options": [
+          {
+            "value": "high",
+            "label": "High quality"
           },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "16 MB"
-            },
-            {
-              "kind": "contains",
-              "value": "videocompressors.com"
-            },
-            {
-              "kind": "contains",
-              "value": "2026-12-06"
-            }
-          ]
-        },
-        {
-          "id": "email-preset",
-          "given": {
-            "preset": "Email attachment"
+          {
+            "value": "balanced",
+            "label": "Balanced"
           },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "25 MB"
-            },
-            {
-              "kind": "contains",
-              "value": "kapwing.com"
-            }
-          ]
-        },
-        {
-          "id": "discord-preset",
-          "given": {
-            "preset": "Discord"
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "8 MB"
-            }
-          ]
-        }
-      ],
-      "execution": "client",
-      "privacy": "in-browser",
-      "privacyNote": "The preset table is printed in the page; choosing a preset changes three numbers and sends nothing."
-    },
-    {
-      "id": "cpu-chunk-encode",
-      "title": "Encode on a phone with no hardware encoder",
-      "jtbd": "Runs the whole job on a phone with no hardware encoder by falling back to CPU encoding in chunks, showing progress, an estimated time remaining and the finished file while the page stays usable.",
-      "inputs": [
-        {
-          "id": "source",
-          "kind": "file",
-          "label": "Video file",
-          "required": true,
-          "typical": {
-            "kind": "video",
-            "profile": "a 20-90 second phone clip in MP4, 30-200 MB, up to 1080p"
+          {
+            "value": "small",
+            "label": "Small size"
           }
-        },
-        {
-          "id": "targetmb",
-          "kind": "number",
-          "label": "Target file size (MB)",
-          "required": true
-        },
-        {
-          "id": "resolution",
-          "kind": "select",
-          "label": "Resolution",
-          "options": [
-            {
-              "value": "Original",
-              "label": "Original"
-            },
-            {
-              "value": "720p",
-              "label": "720p"
-            },
-            {
-              "value": "480p",
-              "label": "480p"
-            },
-            {
-              "value": "360p",
-              "label": "360p"
-            }
-          ]
-        }
-      ],
-      "output": {
-        "label": "The finished file, with progress that never freezes",
-        "description": "While the job runs, one progress panel names the stage now running in words ('Reading the file', 'Encoding', 'Finishing'), one bar fills for the whole job, three step chips tick to 'done' as they fini"
-      },
-      "acceptance": [
-        {
-          "id": "fallback-completes-the-job",
-          "given": {
-            "targetmb": "5",
-            "resolution": "720p"
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "Compressed"
-            }
-          ],
-          "actions": [
-            {
-              "do": "upload",
-              "target": "#source",
-              "fixture": "video-mp4"
-            },
-            {
-              "do": "click",
-              "target": "@primary"
-            },
-            {
-              "do": "wait",
-              "ms": 8000
-            },
-            {
-              "do": "assert-count",
-              "target": "[data-progress-step]",
-              "min": 3
-            },
-            {
-              "do": "assert-text",
-              "target": "[data-tool-output]",
-              "contains": "Compressed"
-            }
-          ],
-          "files": {
-            "source": {
-              "name": "shipsite-test-video.mp4",
-              "mimeType": "video/mp4",
-              "base64": "AAAAGGZ0eXBpc29t"
-            }
-          }
-        }
-      ],
-      "execution": "client",
-      "privacy": "in-browser",
-      "privacyNote": "Chunked CPU encoding runs inside the visitor's page; the clip is never uploaded."
-    },
-    {
-      "id": "result-preview-download",
-      "title": "Show the sizes, play the result, hand over the file",
-      "jtbd": "Shows the original size, the compressed size and the percentage saved next to a playable preview of the compressed file, and offers the download before asking for anything.",
-      "inputs": [
-        {
-          "id": "source",
-          "kind": "file",
-          "label": "Video file",
-          "required": true,
-          "typical": {
-            "kind": "video",
-            "profile": "a 20-90 second phone clip in MP4, 30-200 MB, up to 1080p"
-          }
-        },
-        {
-          "id": "targetmb",
-          "kind": "number",
-          "label": "Target file size (MB)",
-          "required": true
-        },
-        {
-          "id": "resolution",
-          "kind": "select",
-          "label": "Resolution",
-          "options": [
-            {
-              "value": "Original",
-              "label": "Original"
-            },
-            {
-              "value": "720p",
-              "label": "720p"
-            },
-            {
-              "value": "480p",
-              "label": "480p"
-            },
-            {
-              "value": "360p",
-              "label": "360p"
-            }
-          ]
-        },
-        {
-          "id": "bitratekbps",
-          "kind": "number",
-          "label": "Bitrate (kbps)",
-          "required": true
-        }
-      ],
-      "output": {
-        "label": "Three figures, a player and the file",
-        "description": "The result bay shows 'Original', 'Compressed' and 'Saved' as three large tabular figures, the compressed clip in a player with one play control that reads Pause while it plays, and a 'Download' button"
-      },
-      "acceptance": [
-        {
-          "id": "result-figures-and-download",
-          "given": {
-            "targetmb": "2",
-            "resolution": "480p",
-            "bitratekbps": "600"
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "Saved"
-            }
-          ],
-          "actions": [
-            {
-              "do": "upload",
-              "target": "#source",
-              "fixture": "video-mp4"
-            },
-            {
-              "do": "click",
-              "target": "@primary"
-            },
-            {
-              "do": "wait",
-              "ms": 6000
-            },
-            {
-              "do": "assert-count",
-              "target": "[data-tool-preview] video",
-              "min": 1
-            },
-            {
-              "do": "download",
-              "target": "Download",
-              "minBytes": 500,
-              "type": "mp4"
-            }
-          ],
-          "files": {
-            "source": {
-              "name": "shipsite-test-video.mp4",
-              "mimeType": "video/mp4",
-              "base64": "AAAAGGZ0eXBpc29t"
-            }
-          }
-        }
-      ],
-      "execution": "client",
-      "privacy": "in-browser",
-      "privacyNote": "The preview plays a blob URL created in the page; nothing is uploaded and the file is never stored on the site."
-    }
-  ],
-  "runtimeRequirements": {
-    "requiresCapability": true,
-    "requiredCapabilityOperations": [],
-    "toolPromises": [
-      "Compresses a video the visitor picks from their own device to a target file size they set, encoding it entirely in the browser and handing back a downloadable file that is at or below that target size.",
-      "Estimates the compressed file size before encoding starts from the target size, resolution and bitrate, and updates that estimate live whenever the visitor changes the target, the preset or the resolution.",
-      "Offers one-click size presets for Discord, WhatsApp and email, showing for each preset the size, the date it was checked and the page it was checked on; a preset that is not verified shows a suggested target the visitor can change.",
-      "Runs the whole job on a phone with no hardware encoder by falling back to CPU encoding in chunks, showing progress, an estimated time remaining and the finished file while the page stays usable.",
-      "Shows the original size, the compressed size and the percentage saved next to a playable preview of the compressed file, and offers the download before asking for anything."
+        ]
+      }
     ],
-    "requiresAuth": true,
-    "requiresBilling": false
+    "output": {
+      "label": "Compressed MP4",
+      "description": "A watermark-free H.264 MP4 the visitor downloads, shown with the original size, the compressed size, the percent saved and a playable preview; before the run the card shows the video's duration and th"
+    },
+    "acceptance": [
+      {
+        "id": "compress-under-the-email-cap",
+        "given": {
+          "preset": "email",
+          "target-mb": "25",
+          "quality": "balanced"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "0:02"
+          }
+        ],
+        "actions": [
+          {
+            "do": "click",
+            "target": "@primary"
+          },
+          {
+            "do": "wait-for",
+            "target": "[data-tool-output]",
+            "attr": "data-state",
+            "value": "done",
+            "timeoutMs": 8000
+          },
+          {
+            "do": "assert-text",
+            "target": "[data-tool-output]",
+            "contains": "0:02"
+          },
+          {
+            "do": "download",
+            "target": "Download MP4",
+            "type": "mp4",
+            "minSeconds": 1
+          }
+        ],
+        "files": {
+          "video": {
+            "name": "shipsite-test-video.mp4",
+            "mimeType": "video/mp4",
+            "base64": "AAAAGGZ0eXBpc29t"
+          }
+        }
+      },
+      {
+        "id": "target-out-of-range",
+        "given": {
+          "preset": "custom",
+          "target-mb": "0",
+          "quality": "balanced"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Enter a target size between 1 and 2000 MB"
+          }
+        ],
+        "files": {
+          "video": {
+            "name": "shipsite-test-video.mp4",
+            "mimeType": "video/mp4",
+            "base64": "AAAAGGZ0eXBpc29t"
+          }
+        },
+        "expectedState": "error"
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "The video is decoded, re-encoded and written back inside the visitor's browser; nothing is uploaded and nothing is stored. The page loads its encoder code from this site's own files."
   },
+  {
+    "id": "compress-to-target-size",
+    "title": "Compress a video to an exact target size",
+    "jtbd": "Compress a video to a target size (default 25 MB): estimate the bitrate from duration, compress, verify the output is under the target, re-compress harder if needed (max 3 passes), download in-browser.",
+    "inputs": [
+      {
+        "id": "video",
+        "kind": "file",
+        "label": "Your MP4",
+        "required": true,
+        "typical": {
+          "kind": "video",
+          "profile": "a 1-3 minute 1080p MP4 screen or phone recording, 40-300 MB"
+        }
+      },
+      {
+        "id": "target-mb",
+        "kind": "number",
+        "label": "Target size (MB)",
+        "placeholder": "25",
+        "required": true
+      }
+    ],
+    "output": {
+      "label": "MP4 under the target",
+      "description": "An MP4 whose size is verified to be under the target, shown with the pass count used, the original size, the compressed size and a Download MP4 button."
+    },
+    "acceptance": [
+      {
+        "id": "under-25-mb",
+        "given": {
+          "target-mb": "25"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "0:02"
+          }
+        ],
+        "actions": [
+          {
+            "do": "click",
+            "target": "@primary"
+          },
+          {
+            "do": "wait-for",
+            "target": "[data-tool-output]",
+            "attr": "data-state",
+            "value": "done",
+            "timeoutMs": 8000
+          },
+          {
+            "do": "assert-text",
+            "target": "[data-tool-output]",
+            "contains": "0:02"
+          },
+          {
+            "do": "download",
+            "target": "Download MP4",
+            "type": "mp4",
+            "minSeconds": 1
+          }
+        ],
+        "files": {
+          "video": {
+            "name": "shipsite-test-video.mp4",
+            "mimeType": "video/mp4",
+            "base64": "AAAAGGZ0eXBpc29t"
+          }
+        }
+      },
+      {
+        "id": "target-out-of-range",
+        "given": {
+          "target-mb": "0"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Enter a target size between 1 and 2000 MB"
+          }
+        ],
+        "files": {
+          "video": {
+            "name": "shipsite-test-video.mp4",
+            "mimeType": "video/mp4",
+            "base64": "AAAAGGZ0eXBpc29t"
+          }
+        },
+        "expectedState": "error"
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "Every pass runs in the visitor's browser; the file is never uploaded and no copy is kept after the tab closes."
+  },
+  {
+    "id": "voice-recorder",
+    "title": "Record a voice note and export it",
+    "jtbd": "Record a voice note in the visitor's browser, play it back, and export it as a small video file ready to send, with the recording's name shown on the result.",
+    "inputs": [
+      {
+        "id": "take-name",
+        "kind": "text",
+        "label": "Recording name",
+        "placeholder": "Team update",
+        "required": true
+      }
+    ],
+    "output": {
+      "label": "Recorded voice note",
+      "description": "The finished take with its name, its length, a Play/Pause control and an Export recording action; nothing is uploaded."
+    },
+    "acceptance": [
+      {
+        "id": "record-and-play-back",
+        "given": {
+          "take-name": "Team update"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Team update"
+          }
+        ],
+        "actions": [
+          {
+            "do": "click",
+            "target": "Start recording"
+          },
+          {
+            "do": "wait",
+            "ms": 1500
+          },
+          {
+            "do": "click",
+            "target": "Stop recording"
+          },
+          {
+            "do": "wait-for",
+            "target": "[data-tool-output]",
+            "attr": "data-state",
+            "value": "recorded",
+            "timeoutMs": 8000
+          },
+          {
+            "do": "assert-text",
+            "target": "[data-tool-output]",
+            "contains": "Team update"
+          },
+          {
+            "do": "click",
+            "target": "Play"
+          },
+          {
+            "do": "wait",
+            "ms": 500
+          },
+          {
+            "do": "click",
+            "target": "Pause"
+          }
+        ]
+      },
+      {
+        "id": "needs-a-name",
+        "given": {
+          "take-name": ""
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "Name the recording"
+          }
+        ],
+        "expectedState": "error"
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "Audio is captured and written in the visitor's browser; no recording is uploaded or stored."
+  }
+],
+  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Compress a video fully inside the visitor's browser: the file never leaves the device; pick a quality preset or a target output size, watch the estimated output size update live, then download a watermark-free MP4.","Compress a video to a target size (default 25 MB): estimate the bitrate from duration, compress, verify the output is under the target, re-compress harder if needed (max 3 passes), download in-browser."],"requiresAuth":true,"requiresBilling":false},
   "publicSalesAllowed": false,
-  "runtimePrivacy": {
-    "analytics": "aggregate",
-    "requiresConsent": false
-  },
+  "freeFirstLaunch": {"reason":"accounts_missing","deferred":["google_sign_in","payment_platform"]},
+  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
   "demandSelectionHash": "4818a175adbc878288efcb180882c44b5e3bb9d7a3bb75a9161c784928558131",
   "assetPlan": [
-    {
-      "path": "/images/home-bench-hero.png",
-      "subject": "A hand holding a smartphone upright in a bright room, the phone's back toward the viewer as a short clip is being filmed",
-      "purpose": "",
-      "alt": "A hand holding a smartphone upright in a bright room, filming a short clip.",
-      "source": "https://images.pexels.com/photos/7514824/pexels-photo-7514824.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/a-person-holding-a-smartphone-on-a-tripod-7514824/",
-      "license": "pexels-license",
-      "attribution": "Kampus Production via Pexels",
-      "kind": "decorative",
-      "role": "hero-subject",
-      "route": "/",
-      "sectionId": null,
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "Set as the right column of the opening row, cropped to a tall 3:4 frame and pulled to monochrome with a slight contrast lift, so it belongs to the grey ground a",
-      "shape": "tall rectangle, 3:4"
-    },
-    {
-      "path": "/images/home-how-it-works.png",
-      "subject": "A laptop open on a desk with a clip being played back",
-      "purpose": "",
-      "alt": "A laptop open on a desk, playing a video clip.",
-      "source": "https://images.pexels.com/photos/7485211/pexels-photo-7485211.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/crop-man-using-laptop-while-making-music-7485211/",
-      "license": "pexels-license",
-      "attribution": "Erik Mclean via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "how-it-works",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "A wide, tightly cropped monochrome strip set beside the four steps, cut so the screen is a bright rectangle in a dark frame, echoing the bench panel's shape.",
-      "shape": "wide rectangle, 16:9"
-    },
-    {
-      "path": "/images/home-free-plan-limits.png",
-      "subject": "A smartphone lying on a desk next to a closed laptop",
-      "purpose": "",
-      "alt": "A smartphone lying on a desk beside a closed laptop.",
-      "source": "https://images.pexels.com/photos/1350461/pexels-photo-1350461.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/iphone-beside-laptop-computer-1350461/",
-      "license": "pexels-license",
-      "attribution": "Hasan Albari via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "limitations",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "A square monochrome crop set in the right column beside the four limit blocks, quiet enough that the blocks keep the eye.",
-      "shape": "square"
-    },
-    {
-      "path": "/images/home-platform-presets.png",
-      "subject": "A phone held in one hand showing a short clip, ready to be sent",
-      "purpose": "",
-      "alt": "A phone held in one hand, a short clip on its screen.",
-      "source": "https://images.pexels.com/photos/106400/pexels-photo-106400.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/black-smartphone-turned-on-106400/",
-      "license": "pexels-license",
-      "attribution": "vee terzy via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "platform-presets",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "A narrow monochrome crop set beside the preset table, its bright screen the only light in the frame, so the table stays the subject.",
-      "shape": "portrait rectangle, 3:4"
-    },
-    {
-      "path": "/images/pricing-payment.png",
-      "subject": "A hand holding a payment card over a laptop keyboard",
-      "purpose": "",
-      "alt": "A hand holding a payment card above a laptop keyboard.",
-      "source": "https://images.pexels.com/photos/8937447/pexels-photo-8937447.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/eyeglasses-on-top-of-a-laptop-8937447/",
-      "license": "pexels-license",
-      "attribution": "Leeloo The First via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/pricing/",
-      "sectionId": "trust",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "A small monochrome crop set under the trust paragraph, cropped so only the card and the edge of the keyboard are in frame.",
-      "shape": "wide rectangle, 3:2"
-    },
-    {
-      "path": "/images/contact-notebook.png",
-      "subject": "An open notebook and a pen beside a laptop, with a few handwritten notes",
-      "purpose": "",
-      "alt": "An open notebook with handwritten notes beside a laptop and a pen.",
-      "source": "https://images.pexels.com/photos/7378/startup-photos-7378.jpg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/white-and-black-laptop-computer-7378/",
-      "license": "pexels-license",
-      "attribution": "Startup Stock Photos via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/contact/",
-      "sectionId": "what-to-include",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "A square monochrome crop set in the column beside the details, the handwriting unreadable and out of focus so it adds no false information.",
-      "shape": "square"
-    },
-    {
-      "path": "/images/account-usage.png",
-      "subject": "A person reading a plan summary on a laptop screen",
-      "purpose": "",
-      "alt": "A person reading a plan summary on a laptop screen.",
-      "source": "https://images.pexels.com/photos/6077097/pexels-photo-6077097.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/person-typing-on-a-laptop-6077097/",
-      "license": "pexels-license",
-      "attribution": "KATRIN BOLOVTSOVA via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/account/",
-      "sectionId": "what-your-account-shows",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "A square monochrome crop set beside the fact blocks, the screen turned away so nothing on it can be read as this site's figures.",
-      "shape": "square"
-    },
-    {
-      "path": "/images/entities/preset-discord.svg",
-      "subject": "Discord",
-      "purpose": "",
-      "alt": "Discord",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "preset-discord",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/preset-whatsapp-status.svg",
-      "subject": "WhatsApp Status",
-      "purpose": "",
-      "alt": "WhatsApp Status",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "preset-whatsapp-status",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/preset-email-attachment.svg",
-      "subject": "Email attachment",
-      "purpose": "",
-      "alt": "Email attachment",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "preset-email-attachment",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/price-allowance.svg",
-      "subject": "Compressions per month",
-      "purpose": "",
-      "alt": "Compressions per month",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "price-allowance",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/price-resolution.svg",
-      "subject": "Source resolution",
-      "purpose": "",
-      "alt": "Source resolution",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "price-resolution",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/price-duration.svg",
-      "subject": "Clip length",
-      "purpose": "",
-      "alt": "Clip length",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "price-duration",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/price-batch.svg",
-      "subject": "Videos per run",
-      "purpose": "",
-      "alt": "Videos per run",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "price-batch",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/price-encoding.svg",
-      "subject": "Encoding path",
-      "purpose": "",
-      "alt": "Encoding path",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "price-encoding",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/price-target.svg",
-      "subject": "Target size",
-      "purpose": "",
-      "alt": "Target size",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "price-target",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/price-presets.svg",
-      "subject": "Presets you save",
-      "purpose": "",
-      "alt": "Presets you save",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "price-presets",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/price-support.svg",
-      "subject": "Support",
-      "purpose": "",
-      "alt": "Support",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "price-support",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/compress10mb-processing-location.svg",
-      "subject": "compress10mb",
-      "purpose": "",
-      "alt": "compress10mb",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "compress10mb-processing-location",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/videocompressors-processing-location.svg",
-      "subject": "videocompressors.com",
-      "purpose": "",
-      "alt": "videocompressors.com",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "videocompressors-processing-location",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/veed-processing-location.svg",
-      "subject": "VEED",
-      "purpose": "",
-      "alt": "VEED",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "veed-processing-location",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    }
-  ],
-  "recipeCss": ":root{--background:#E8ECF1;--surface:#FFFFFF;--text:#14181D;--muted:#4A545F;--line:#C6CDD6;--accent:#9A6700;--accent-deep:#7F5300;--secondary:#1E2730;--panel-ink:#F2F4F6;--panel-line:#3C4754;--radius:6px;--control-h:48px;--s1:8px;--s2:16px;--s3:24px;--s4:40px;--s5:64px;--measure:72ch;--display:'Instrument Sans','Segoe UI',system-ui,sans-serif;--text-face:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif}\nhtml{font-size:100%;-webkit-text-size-adjust:100%}\nbody{margin:0;background:var(--background);color:var(--text);font-family:var(--text-face);font-size:19px;line-height:1.55}\nh1,h2,h3{font-family:var(--display);font-weight:650;line-height:1.12;letter-spacing:-0.01em;margin:0 0 var(--s2)}\nh1{font-size:46px}h2{font-size:30px}h3{font-size:21px}\np{margin:0 0 var(--s2);max-width:var(--measure)}\np,li,figcaption{text-wrap:pretty}\nh1,h2,h3,.lead{text-wrap:balance}\na{color:var(--accent-deep)}\n.container{max-width:1200px;margin:0 auto;padding:0 var(--s3)}\nsection{margin:0 0 var(--s5)}\n.site-header{background:var(--background);border-bottom:1px solid var(--line)}\n.site-header .container{display:flex;align-items:center;gap:var(--s4);min-height:72px}\n.brand{display:flex;align-items:center;gap:var(--s2);font-family:var(--display);font-weight:650;font-size:20px;color:var(--text);text-decoration:none}\n.site-nav{display:flex;gap:var(--s2);margin-left:auto}\n.site-nav a{color:var(--text);text-decoration:none;padding:12px 4px;font-size:17px}\n.site-nav a:hover{text-decoration:underline}\n.site-nav a:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}\n.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--control-h);padding:0 var(--s3);border-radius:var(--radius);border:2px solid transparent;font:600 18px/1 var(--display);cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease}\n.btn-primary{background:var(--accent);color:#fff}\n.btn-primary:hover{background:var(--accent-deep)}\n.btn-primary:active{background:#6B4500}\n.btn-primary[aria-disabled='true']{background:#C3C9D2;color:var(--text);cursor:not-allowed}\n.btn-secondary{background:transparent;color:var(--text);border-color:var(--text)}\n.btn-secondary:hover{background:#DFE4EA}\n.bench{background:var(--secondary);color:var(--panel-ink);border-radius:10px;padding:var(--s3)}\n.bench h2,.bench h3{color:#fff}\n.bench-row{display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}\n.dropzone{border:2px dashed var(--panel-line);border-radius:var(--radius);padding:var(--s3);background:#232C36}\n.dropzone.is-dragover{border-color:var(--accent);background:#2A343F}\n.dropzone .btn{min-width:200px}\n.field{display:flex;flex-direction:column;gap:6px;font-size:16px;color:#D8DEE5}\ninput[type='number'],input[type='text'],input[type='email'],select,textarea{font:inherit;font-size:17px;color:var(--text);background:var(--surface);border:2px solid var(--line);border-radius:var(--radius);min-height:var(--control-h);padding:8px 12px}\n.bench input,.bench select{background:#232C36;color:#fff;border-color:var(--panel-line)}\ninput:focus-visible,select:focus-visible,textarea:focus-visible{border-color:var(--accent)}\n.rail{position:relative;height:34px;background:#2C3742;border-radius:4px;overflow:hidden}\n.rail-fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--accent);transition:width .2s linear}\n.rail-limit{position:absolute;top:0;bottom:0;width:3px;background:#fff}\n.rail-label{display:flex;justify-content:space-between;font-size:16px;color:#D8DEE5;font-variant-numeric:tabular-nums}\n.chips{display:flex;gap:var(--s1);flex-wrap:wrap}\n.chip{border:2px solid var(--panel-line);background:#232C36;color:#fff;border-radius:var(--radius);padding:10px 14px;font:500 16px/1 var(--text-face);cursor:pointer}\n.chip:hover{border-color:var(--accent)}\n.chip[aria-pressed='true']{background:var(--accent);border-color:var(--accent);color:#fff}\n.steps{counter-reset:step;display:grid;gap:var(--s3)}\n.steps li{list-style:none;display:grid;grid-template-columns:40px 1fr;gap:var(--s2)}\ntable{width:100%;border-collapse:collapse;font-size:17px}\ncaption{text-align:left;color:var(--muted);font-size:16px;padding-bottom:var(--s1)}\nth,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}\nth{font-family:var(--display);font-weight:650}\n.cards{display:grid;gap:var(--s3);grid-template-columns:repeat(3,minmax(0,1fr))}\n.faq dt{font-family:var(--display);font-weight:650;font-size:21px;margin-top:var(--s3)}\n.faq dd{margin:0 0 var(--s2);max-width:var(--measure)}\n.site-footer{background:var(--secondary);color:var(--panel-ink);padding:var(--s5) 0 var(--s4);margin-top:var(--s5)}\n.site-footer a{color:#F2F4F6}\n.site-footer h3{color:#fff;font-size:17px}\n@media (max-width:900px){body{font-size:17px}h1{font-size:34px}.cards{grid-template-columns:1fr}.container{padding:0 var(--s2)}.bench{padding:var(--s2)}}\n@media (max-width:480px){h1{font-size:30px}.site-header .container{flex-wrap:wrap;min-height:64px}.dropzone .btn{width:100%;min-width:0}.rail{height:26px}}\n@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}",
+  {
+    "path": "/images/home-send-clip.png",
+    "subject": "A hand holding a phone with a short video clip on its screen, about to send it",
+    "purpose": "",
+    "alt": "A hand holding a smartphone with a video clip playing on its screen",
+    "source": "https://images.pexels.com/photos/13002122/pexels-photo-13002122.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/person-holding-mobile-phone-with-white-clip-13002122/",
+    "license": "pexels-license",
+    "attribution": "Abdullah Asad via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "platform-presets",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Set to the column's width with square corners, no frame and no shadow, the yellow ground behind it and a small caption under it in the muted tone.",
+    "caption": "The clip is ready to send; the app it is going to is what sets the size it must fit under."
+  },
+  {
+    "path": "/images/mp4-size-factors.png",
+    "subject": "A laptop on a desk playing back a video clip",
+    "purpose": "",
+    "alt": "A laptop on a desk with a video clip playing on its screen",
+    "source": "https://images.pexels.com/photos/6298412/pexels-photo-6298412.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/youtube-website-on-laptop-screen-6298412/",
+    "license": "pexels-license",
+    "attribution": "Joshua Miranda via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/mp4-compressor/",
+    "sectionId": "what-affects-size",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Set to the column's width with square corners, no frame and no shadow, the caption under it at the small step.",
+    "caption": "Length, resolution and bitrate are what decide how much room the clip takes."
+  },
+  {
+    "path": "/images/voice-note-desk.png",
+    "subject": "A person speaking toward a laptop microphone while taking notes",
+    "purpose": "",
+    "alt": "A person speaking into a laptop microphone with a notebook beside it",
+    "source": "https://images.pexels.com/photos/5083610/pexels-photo-5083610.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/electronic-devices-in-close-up-5083610/",
+    "license": "pexels-license",
+    "attribution": "Jeremy Enns via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/voice-recorder/",
+    "sectionId": "what-you-get",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "Set to the column's width with square corners, no frame and no shadow, the caption under it at the small step.",
+    "caption": "The note is recorded on the same machine it was spoken into, and it leaves only when the visitor exports it."
+  },
+  {
+    "path": "/images/entities/whatsapp-direct-video.svg",
+    "subject": "WhatsApp video",
+    "purpose": "",
+    "alt": "WhatsApp video",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "whatsapp-direct-video",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/whatsapp-document.svg",
+    "subject": "WhatsApp document",
+    "purpose": "",
+    "alt": "WhatsApp document",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "whatsapp-document",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/gmail-attachment.svg",
+    "subject": "Gmail attachment",
+    "purpose": "",
+    "alt": "Gmail attachment",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "gmail-attachment",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/wechat-video.svg",
+    "subject": "WeChat video",
+    "purpose": "",
+    "alt": "WeChat video",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "wechat-video",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/max-file-size.svg",
+    "subject": "Max file size",
+    "purpose": "",
+    "alt": "Max file size",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "max-file-size",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/batch-files.svg",
+    "subject": "Batch files",
+    "purpose": "",
+    "alt": "Batch files",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "batch-files",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/speed.svg",
+    "subject": "Speed",
+    "purpose": "",
+    "alt": "Speed",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "speed",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/intro-offer.svg",
+    "subject": "First-month offer",
+    "purpose": "",
+    "alt": "First-month offer",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "intro-offer",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/mp4-size-resolution.svg",
+    "subject": "Resolution",
+    "purpose": "",
+    "alt": "Resolution",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "mp4-size-resolution",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/mp4-size-duration.svg",
+    "subject": "Duration",
+    "purpose": "",
+    "alt": "Duration",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "mp4-size-duration",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/mp4-size-bitrate.svg",
+    "subject": "Bitrate",
+    "purpose": "",
+    "alt": "Bitrate",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "mp4-size-bitrate",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/mp4-size-codec.svg",
+    "subject": "Codec",
+    "purpose": "",
+    "alt": "Codec",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "mp4-size-codec",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  }
+],
+  "recipeCss": ":root{--background:#F2C230;--surface:#F6F7F5;--text:#151B20;--accent:#0B5D66;--on-accent:#FFFFFF;--secondary:#2E3B45;--bench:#1B252C;--bench-raised:#25313A;--bench-edge:#5A6A74;--bench-ink:#F3F6F5;--bench-muted:#B9C5CB;--rail:#F2C230;--heading-font:'Big Shoulders Display','Arial Narrow',sans-serif;--body-font:'Hanken Grotesk','Segoe UI',sans-serif;--radius:10px;--control-radius:6px}\nhtml{font-size:16px;-webkit-text-size-adjust:100%}\nbody{background:var(--background);color:var(--text);font-family:var(--body-font);font-size:18px;line-height:1.6}\nh1,h2,h3{font-family:var(--heading-font);font-weight:700;line-height:1.05;text-wrap:balance}\np,li,figcaption,td,th{text-wrap:pretty}\na{color:inherit}\nimg{display:block;max-width:100%;height:auto}\n.ss-header{background:var(--background);color:var(--text)}\n.ss-header a{text-decoration:none}\n.ss-header a:hover{text-decoration:underline;text-underline-offset:4px}\n.ss-hero{background:var(--background);color:var(--text)}\n.ss-hero-lead{color:var(--secondary)}\n.ss-tool{background:var(--bench);color:var(--bench-ink);border-radius:var(--radius)}\n.ss-tool :focus-visible{outline:3px solid var(--rail);outline-offset:3px}\n.ss-drop{background:var(--bench-raised);border:2px dashed var(--bench-edge);border-radius:var(--control-radius);color:var(--bench-muted)}\n.ss-drop.is-dragover,.ss-drop[data-dragover=true]{border-color:var(--rail);background:#2D3B45;color:var(--bench-ink)}\n.ss-field-label{color:var(--bench-muted)}\n.ss-field-control,.ss-field input,.ss-field select{background:var(--bench-raised);color:var(--bench-ink);border:2px solid var(--bench-edge);border-radius:var(--control-radius)}\n.ss-primary{background:var(--accent);color:var(--on-accent);border:2px solid var(--accent);border-radius:var(--control-radius);font-family:var(--heading-font);font-weight:700;transition:background-color .15s ease,border-color .15s ease}\n.ss-primary:hover{background:#084B52;border-color:#084B52}\n.ss-primary:active{background:#063D44;border-color:#063D44}\n.ss-primary[aria-disabled=true],.ss-primary:disabled{background:#3A4A52;border-color:#3A4A52;color:#A9B7BE;cursor:not-allowed}\n.ss-primary:focus-visible{outline:3px solid var(--rail);outline-offset:3px}\n.ss-section{background:var(--surface);color:var(--text)}\n.ss-section[data-band=ground]{background:var(--background)}\n.ss-rail{background:var(--bench-raised);color:var(--bench-muted)}\n.ss-rail-cap{background:var(--rail)}\n.ss-rail-mark{background:var(--accent)}\n.ss-chip{background:transparent;color:var(--bench-ink);border:2px solid var(--bench-edge);border-radius:var(--control-radius);transition:background-color .15s ease,border-color .15s ease}\n.ss-chip:hover{border-color:var(--bench-ink)}\n.ss-chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}\n.ss-progress{background:var(--bench-raised);border-radius:var(--control-radius)}\n.ss-progress span{background:var(--rail)}\n.ss-alert{background:var(--bench-raised);color:var(--bench-ink);border-left:4px solid var(--rail);border-radius:var(--control-radius)}\n.ss-table th{color:var(--text);font-family:var(--heading-font)}\n.ss-table td{font-variant-numeric:tabular-nums}\n.ss-footer{background:var(--bench);color:var(--bench-ink)}\n.ss-footer a{color:var(--bench-ink)}\n.ss-footer a:hover{text-decoration:underline;text-underline-offset:4px}\n[data-tool-output][data-state=done] .ss-result{animation:ss-rise .4s cubic-bezier(.2,0,0,1) both}\n@keyframes ss-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}\n@media (prefers-reduced-motion:reduce){.ss-primary,.ss-chip{transition:none}[data-tool-output][data-state=done] .ss-result{animation:none}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-    "executableCapabilityIds": [
-      "compress-to-target",
-      "size-estimate",
-      "platform-presets",
-      "cpu-chunk-encode",
-      "result-preview-download"
-    ],
-    "authE2E": false,
-    "billingE2E": false,
-    "backendMode": "WORKER_REQUIRED"
-  },
-  "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&display=swap",
-    "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;700&display=swap"
+  "executableCapabilityIds": [
+    "compress-video",
+    "compress-to-target-size",
+    "voice-recorder"
   ],
+  "authE2E": false,
+  "billingE2E": false,
+  "backendMode": "WORKER_REQUIRED"
+},
+  "fontLinks": ["https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@400;700&display=swap"],
   "ogImage": "/images/home-bench-hero.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-    {
-      "title": "Compress",
-      "links": [
-        {
-          "label": "Video Compressor",
-          "href": "/"
-        },
-        {
-          "label": "Pricing",
-          "href": "/pricing/"
-        }
-      ]
-    },
-    {
-      "title": "Tools",
-      "links": [
-        {
-          "label": "MP4 Compressor",
-          "href": "/mp4-compressor/"
-        },
-        {
-          "label": "Voice Recorder",
-          "href": "/voice-recorder/"
-        },
-        {
-          "label": "Video Size Limits",
-          "href": "/video-size-limits/"
-        }
-      ]
-    },
-    {
-      "title": "Support",
-      "links": [
-        {
-          "label": "Contact",
-          "href": "/contact/"
-        }
-      ]
-    },
-    {
-      "title": "Legal",
-      "links": [
-        {
-          "label": "Privacy",
-          "href": "/privacy/"
-        },
-        {
-          "label": "Terms",
-          "href": "/terms/"
-        },
-        {
-          "label": "Refunds",
-          "href": "/refunds/"
-        }
-      ]
-    }
-  ],
-  "footerNote": "Video Compressor is an independent site run by its owner. It is not affiliated with Discord, WhatsApp or any email provider; the platform size figures are suggestions read from published pages on the dates shown, not guarantees. Your video is compressed in your own browser and this site never stores",
-  "freeFirstLaunch": {
-    "reason": "accounts_missing",
-    "deferred": [
-      "google_sign_in",
-      "payment_platform"
+  {
+    "title": "Tools",
+    "links": [
+      {
+        "label": "Video Compressor",
+        "href": "/"
+      },
+      {
+        "label": "MP4 Compressor",
+        "href": "/mp4-compressor/"
+      },
+      {
+        "label": "Voice Recorder",
+        "href": "/voice-recorder/"
+      }
     ]
   },
-  "analyticsTags": {
-    "cloudflare": "aff60b8d154c49178bac423d6eaaef44",
-    "plausible": {
-      "src": "https://plausible.shipsolo.io/js/script.js",
-      "domain": "videocompressor.cc"
-    }
+  {
+    "title": "Learn",
+    "links": [
+      {
+        "label": "Size Limits",
+        "href": "/video-size-limits/"
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing/"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact/"
+      }
+    ]
+  },
+  {
+    "title": "Legal",
+    "links": [
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Terms",
+        "href": "/terms/"
+      },
+      {
+        "label": "Refunds",
+        "href": "/refunds/"
+      },
+      {
+        "label": "Cookies",
+        "href": "/cookies/"
+      },
+      {
+        "label": "Cancel your plan",
+        "href": "/refund/"
+      }
+    ]
   }
+],
+  "footerNote": "Video Compressor is an independent site run by its owner and is not affiliated with Discord, WhatsApp, WeChat or any other platform named here. Compression runs in your browser and your file is never uploaded."
 }

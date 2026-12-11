@@ -1,138 +1,92 @@
 {
-  "title": "Video Compressor Terms of Use — Free Online Compression",
-  "description": "Video Compressor terms of use: what the free tool does, what a paid plan adds, how the output size estimate works, and what you may compress.",
-  "h1": "Video Compressor terms of use",
-  "heroText": "These terms cover your use of Video Compressor, an independent site run by its owner. By compressing a video here you accept them. If you would rather not accept them, the free tool is yours to leave at any time.",
+  "title": "Video Compressor Terms of Use",
+  "description": "The terms for using Video Compressor: what you may compress, that your content stays yours, how the browser tool is provided, and how we change these terms.",
+  "h1": "Terms of Use",
+  "heroText": "Video Compressor is a free browser tool. These terms say what you may do with it, that your video stays yours, and how the service is provided. Compression runs on your device, so the site never holds your file.",
   "ctas": [],
   "sections": [
     {
-      "id": "the-service",
-      "title": "What the service provides",
-      "body": "The site compresses a video you choose from your own device down to a size target you set, and hands the finished file back to you.",
+      "id": "using-the-tool",
+      "title": "Using the tool",
+      "body": "Compress videos you own or are allowed to share. Nothing here asks you to hand over your file, because the tool never takes it.",
       "items": [
         {
-          "title": "What you receive",
-          "body": "A compressed copy of your video at or below the size you asked for, playable and ready to share."
+          "title": "Videos you have the right to share",
+          "body": "Compress content you created or were given, for personal or small-business use."
         },
         {
-          "title": "What you keep",
-          "body": "Your video and the compressed file remain yours. No rights in your content pass to us, and we claim none."
+          "title": "No illegal or infringing content",
+          "body": "Don't process material you may not share, and don't use the tool to bypass a platform's own rules."
         },
         {
-          "title": "What it is not",
-          "body": "Not a hosting service, an editor or a library of stock footage, and not a membership of any file-sharing platform."
+          "title": "Provided as-is and free",
+          "body": "The tool is offered without warranties beyond what it does; paid plans are described on the [pricing page](/pricing/)."
         }
       ]
     },
     {
-      "id": "estimates-resolution-and-targets",
-      "title": "Estimates, resolution and targets",
-      "body": "Before encoding starts the tool shows an output size estimate worked out from the target size, the resolution and the bitrate, and it updates whenever you change the target, the preset or the resolution.",
+      "id": "your-content",
+      "title": "Your content",
+      "body": "Your video stays yours. Video Compressor never takes possession of your file: it is read, compressed and written back to your device in one step.",
       "items": [
         {
-          "title": "The estimate is a calculation",
-          "body": "It is worked out from the numbers you set, not measured from your file. The finished file is what decides the outcome."
+          "title": "No licence granted to us",
+          "body": "Because we never receive the file, there is nothing for us to licence, copy or keep."
         },
         {
-          "title": "Resolution sets the ceiling",
-          "body": "The same resolution at the same bitrate holds more detail than a lower one, so a high resolution at a small target means a lower bitrate."
+          "title": "You keep ownership",
+          "body": "Ownership of the video and any rights in it stay with you throughout."
         },
         {
-          "title": "Compression ratio",
-          "body": "How much can be saved depends on the source: a camera original has more room than a file that was already compressed."
+          "title": "Nothing is learned from your video",
+          "body": "The site receives no video data, so no content of yours is analysed anywhere."
         }
       ]
     },
     {
-      "id": "plans-and-limits",
-      "title": "Plans, limits and what a paid plan adds",
-      "body": "The free tool and the paid plans carry different limits. The [Video Compressor pricing page](/pricing/) sets out what each plan buys.",
+      "id": "how-the-service-works",
+      "title": "How the service works",
+      "body": "The tool runs in your browser and needs a recent desktop browser such as Chrome or Edge to encode video.",
       "items": [
         {
-          "title": "Using the free tool",
-          "body": "Compressing on the free tier needs no account and applies only to your own files."
+          "title": "In your browser",
+          "body": "Encoding happens on your device, so the site never receives a copy of the video."
         },
         {
-          "title": "What a paid plan changes",
-          "body": "A paid plan re-runs the same job on the browser's hardware encoder for a faster result, and compresses a batch of several videos in one run."
+          "title": "No account needed",
+          "body": "You can compress without signing in; sign-in is only for paid plans."
         },
         {
-          "title": "How usage is counted",
-          "body": "Each plan counts a set number of compressions per month and sets limits on source resolution, maximum duration and files per batch."
+          "title": "Browser support",
+          "body": "An older browser may refuse to run the encoder; the page says so plainly rather than failing silently."
         }
       ]
     },
     {
-      "id": "acceptable-use",
-      "title": "Acceptable use",
-      "body": "Compressing your own material is the intended use. Three lines describe what we ask in return.",
+      "id": "availability-and-changes",
+      "title": "Availability and changes",
+      "body": "We aim to keep the tool available but don't guarantee uninterrupted access. We may update these terms; the current version is posted here, and the [privacy page](/privacy/) explains the data side. Questions go through the [contact page](/contact/).",
       "items": [
         {
-          "title": "Only what you have the right to use",
-          "body": "Do not compress material you have no right to use, and do not use the site for anything unlawful."
+          "title": "Best effort",
+          "body": "The tool is offered as a working utility, not as a guaranteed service level."
         },
         {
-          "title": "The limits of the service you send it to",
-          "body": "A compressed file stays your responsibility. Check the upload size limit of the platform you send it to before you send it."
-        },
-        {
-          "title": "One job, done in your browser",
-          "body": "The site compresses. It never signs in to Discord, to an email account or to any other service on your behalf."
+          "title": "Updated terms",
+          "body": "Material changes are posted on this page; continued use means you accept them."
         }
       ]
-    },
-    {
-      "id": "disclaimers",
-      "title": "Disclaimers",
-      "body": "The tool is offered as it is, with the limits below.",
-      "items": [
-        {
-          "title": "No quality promise",
-          "body": "We do not promise a particular picture quality, a particular speed on a particular device, or that every target size is reachable from every source."
-        },
-        {
-          "title": "Keep your own copies",
-          "body": "The work happens on your device, so no finished file is held by us and none can be returned to you."
-        },
-        {
-          "title": "Other services keep their own rules",
-          "body": "Where you send a compressed file, the terms and the limits of that service apply, and they are not ours."
-        }
-      ]
-    },
-    {
-      "id": "changes-and-ending",
-      "title": "Changes, ending your use and who these terms are with",
-      "body": "The version of these terms on this page is the one that applies to your use.",
-      "items": [
-        {
-          "title": "Changes to the terms",
-          "body": "When the service changes, this page is updated and the date at the top moves with it."
-        },
-        {
-          "title": "Ending your use",
-          "body": "Stop using the site whenever you like. A paid plan ends as described on the [refunds and cancellation page](/refunds/)."
-        },
-        {
-          "title": "Who runs the site",
-          "body": "These terms are between you and the independent owner of this site, and you can reach that owner on the [contact page](/contact/)."
-        }
-      ]
-    },
-    {
-      "id": "open-source-licenses",
-      "title": "Open-source licences",
-      "body": "The encoder that runs in your browser is FFmpeg, used under the LGPL licence. The H.264 encoding path uses OpenH264, used under the BSD licence. The site does not ship or link any GPL-licensed component, and in particular does not use libx264. The output is compressed media and carries no GPL requirement.",
-      "items": []
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "Video Compressor terms of use",
+    "headline": "Terms of Use",
+    "description": "The terms for using Video Compressor: what you may compress, that your content stays yours, how the browser tool is provided, and how we change these terms.",
     "publisher": {
       "@type": "Organization",
-      "name": "Video Compressor"
+      "name": "Video Compressor",
+      "url": "https://videocompressor.cc/"
     }
   }
 }

@@ -1,47 +1,6 @@
-// Design recipe tokens for Video Compressor.
-// These mirror the CSS variables in app/globals.css so components can
-// reference them in TypeScript (e.g. for SVG generation, dynamic styles).
-
-export const recipe = {
-  background: "#E8ECF1",
-  surface: "#FFFFFF",
-  surfaceAlt: "#F1F4F8",
-  text: "#14181D",
-  textMuted: "#4A545F",
-  line: "#C6CDD6",
-  accent: "#9A6700",
-  accentDeep: "#7F5300",
-  accentInk: "#FFFFFF",
-  onAccent: "#FFFFFF",
-  accentSoft: "#F5EDD8",
-  accentLine: "#D4B96A",
-  secondary: "#1E2730",
-  secondaryInk: "#F2F4F6",
-  secondarySoft: "#2C3742",
-  secondaryLine: "#3C4754",
-  panelBg: "#232C36",
-  panelInk: "#F2F4F6",
-  panelLine: "#3C4754",
-  ok: "#2D6A4F",
-  warn: "#9A6700",
-  bad: "#9B2226",
-  radius: "6px",
-  radiusControl: "6px",
-  controlH: "48px",
-  space1: "8px",
-  space2: "16px",
-  space3: "24px",
-  space4: "40px",
-  space5: "64px",
-  measure: "72ch",
-  fontDisplay: "'Instrument Sans', 'Segoe UI', system-ui, sans-serif",
-  fontBody: "'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif",
-  fontMono: "'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace",
-} as const;
-
-export type Recipe = typeof recipe;
-
-// The platform's PageRenderer and not-found page read the design's CSS text
-// from this export (inlined as a <style> when no hashed asset carries it),
-// so it carries the same tokens app/globals.css declares on :root.
-export const recipeStyles = `:root{--bg:${recipe.background};--surface:${recipe.surface};--surface-alt:${recipe.surfaceAlt};--text:${recipe.text};--text-muted:${recipe.textMuted};--line:${recipe.line};--accent:${recipe.accent};--accent-deep:${recipe.accentDeep};--accent-ink:${recipe.accentInk};--accent-soft:${recipe.accentSoft};--accent-line:${recipe.accentLine};--secondary:${recipe.secondary};--secondary-ink:${recipe.secondaryInk};--secondary-soft:${recipe.secondarySoft};--secondary-line:${recipe.secondaryLine};--panel-bg:${recipe.panelBg};--panel-ink:${recipe.panelInk};--panel-line:${recipe.panelLine};--ok:${recipe.ok};--warn:${recipe.warn};--bad:${recipe.bad};--radius:${recipe.radius};--control-h:${recipe.controlH};--space1:${recipe.space1};--space2:${recipe.space2};--space3:${recipe.space3};--space4:${recipe.space4};--space5:${recipe.space5};--measure:${recipe.measure}}`;
+// The site's own visual recipe, written by the design stage and owned by the
+// site's engineer from then on. PageRenderer links it in every page's <head>.
+// The page's geometry is the platform's layout kit (app/frame.css); the site's
+// look is this recipe and the styles its engineer writes. Rules that fetch,
+// execute or cover the page are not allowed in it.
+export const recipeStyles: string = ":root{--background:#F2C230;--surface:#F6F7F5;--text:#151B20;--accent:#0B5D66;--on-accent:#FFFFFF;--secondary:#2E3B45;--bench:#1B252C;--bench-raised:#25313A;--bench-edge:#5A6A74;--bench-ink:#F3F6F5;--bench-muted:#B9C5CB;--rail:#F2C230;--heading-font:'Big Shoulders Display','Arial Narrow',sans-serif;--body-font:'Hanken Grotesk','Segoe UI',sans-serif;--radius:10px;--control-radius:6px}\nhtml{font-size:16px;-webkit-text-size-adjust:100%}\nbody{background:var(--background);color:var(--text);font-family:var(--body-font);font-size:18px;line-height:1.6}\nh1,h2,h3{font-family:var(--heading-font);font-weight:700;line-height:1.05;text-wrap:balance}\np,li,figcaption,td,th{text-wrap:pretty}\na{color:inherit}\nimg{display:block;max-width:100%;height:auto}\n.ss-header{background:var(--background);color:var(--text)}\n.ss-header a{text-decoration:none}\n.ss-header a:hover{text-decoration:underline;text-underline-offset:4px}\n.ss-hero{background:var(--background);color:var(--text)}\n.ss-hero-lead{color:var(--secondary)}\n.ss-tool{background:var(--bench);color:var(--bench-ink);border-radius:var(--radius)}\n.ss-tool :focus-visible{outline:3px solid var(--rail);outline-offset:3px}\n.ss-drop{background:var(--bench-raised);border:2px dashed var(--bench-edge);border-radius:var(--control-radius);color:var(--bench-muted)}\n.ss-drop.is-dragover,.ss-drop[data-dragover=true]{border-color:var(--rail);background:#2D3B45;color:var(--bench-ink)}\n.ss-field-label{color:var(--bench-muted)}\n.ss-field-control,.ss-field input,.ss-field select{background:var(--bench-raised);color:var(--bench-ink);border:2px solid var(--bench-edge);border-radius:var(--control-radius)}\n.ss-primary{background:var(--accent);color:var(--on-accent);border:2px solid var(--accent);border-radius:var(--control-radius);font-family:var(--heading-font);font-weight:700;transition:background-color .15s ease,border-color .15s ease}\n.ss-primary:hover{background:#084B52;border-color:#084B52}\n.ss-primary:active{background:#063D44;border-color:#063D44}\n.ss-primary[aria-disabled=true],.ss-primary:disabled{background:#3A4A52;border-color:#3A4A52;color:#A9B7BE;cursor:not-allowed}\n.ss-primary:focus-visible{outline:3px solid var(--rail);outline-offset:3px}\n.ss-section{background:var(--surface);color:var(--text)}\n.ss-section[data-band=ground]{background:var(--background)}\n.ss-rail{background:var(--bench-raised);color:var(--bench-muted)}\n.ss-rail-cap{background:var(--rail)}\n.ss-rail-mark{background:var(--accent)}\n.ss-chip{background:transparent;color:var(--bench-ink);border:2px solid var(--bench-edge);border-radius:var(--control-radius);transition:background-color .15s ease,border-color .15s ease}\n.ss-chip:hover{border-color:var(--bench-ink)}\n.ss-chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}\n.ss-progress{background:var(--bench-raised);border-radius:var(--control-radius)}\n.ss-progress span{background:var(--rail)}\n.ss-alert{background:var(--bench-raised);color:var(--bench-ink);border-left:4px solid var(--rail);border-radius:var(--control-radius)}\n.ss-table th{color:var(--text);font-family:var(--heading-font)}\n.ss-table td{font-variant-numeric:tabular-nums}\n.ss-footer{background:var(--bench);color:var(--bench-ink)}\n.ss-footer a{color:var(--bench-ink)}\n.ss-footer a:hover{text-decoration:underline;text-underline-offset:4px}\n[data-tool-output][data-state=done] .ss-result{animation:ss-rise .4s cubic-bezier(.2,0,0,1) both}\n@keyframes ss-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}\n@media (prefers-reduced-motion:reduce){.ss-primary,.ss-chip{transition:none}[data-tool-output][data-state=done] .ss-result{animation:none}}";

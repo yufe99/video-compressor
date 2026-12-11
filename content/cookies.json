@@ -1,0 +1,80 @@
+{
+  "title": "Video Compressor Cookie Notice",
+  "description": "Which cookies Video Compressor sets, why, and how to refuse them. A few essential cookies keep the tool working; analytics are optional.",
+  "h1": "Cookie Notice",
+  "heroText": "Video Compressor sets a small number of cookies. A few are essential to run the tool; the rest are optional analytics you can refuse. This notice lists each one and how to turn it off.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "essential-cookies",
+      "title": "Essential cookies",
+      "body": "These keep the tool and your settings working. Refusing them degrades the experience, it does not block compression itself.",
+      "items": [
+        {
+          "title": "Tool session",
+          "body": "Remembers that the browser is using the tool and keeps the session safe."
+        },
+        {
+          "title": "Your preset",
+          "body": "Remembers the quality or target size you chose, so the tool opens the way you left it."
+        }
+      ]
+    },
+    {
+      "id": "analytics-cookies",
+      "title": "Analytics cookies",
+      "body": "We use aggregate analytics to see which parts of the tool people use. They can be refused; the tool still works.",
+      "items": [
+        {
+          "title": "Aggregate counts only",
+          "body": "Counts of tool runs and section views, never tied to a person."
+        },
+        {
+          "title": "No content is analysed",
+          "body": "No video or audio is ever read for analytics; nothing leaves your device."
+        }
+      ]
+    },
+    {
+      "id": "your-choices",
+      "title": "Your choices",
+      "body": "Most browsers let you block or delete cookies in their privacy settings. The [privacy page](/privacy/) explains what the site stores beyond cookies.",
+      "items": [
+        {
+          "title": "Block analytics",
+          "body": "Refuse analytics cookies and the tool compresses exactly the same."
+        },
+        {
+          "title": "Clear cookies",
+          "body": "Deleting cookies forgets your preset; your videos are untouched either way."
+        }
+      ]
+    },
+    {
+      "id": "third-party-cookies",
+      "title": "Third-party cookies",
+      "body": "Payment cookies come from the payment provider when a plan is bought. They are described there, not by us. Billing questions go through the [contact page](/contact/); the [terms of use](/terms/) cover the service itself.",
+      "items": [
+        {
+          "title": "Checkout only",
+          "body": "Payment cookies appear only when you buy a plan, and only with the provider."
+        },
+        {
+          "title": "No advertising cookies",
+          "body": "We don't set advertising cookies; there is no ad network on the tool."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Cookie Notice",
+    "description": "Which cookies Video Compressor sets, why, and how to refuse them. A few essential cookies keep the tool working; analytics are optional.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Video Compressor",
+      "url": "https://videocompressor.cc/"
+    }
+  }
+}
