@@ -30,21 +30,21 @@ export function SiteHeader({
   const pathname = usePathname() ?? currentPath ?? route.path;
   const here = normalizeRoutePath(pathname);
   const isHome = here === "/";
+  const navItems = config.nav.filter((item) => normalizeRoutePath(item.href) !== "/");
 
   return (
     <header className="site-header">
       <nav className="site-header__bar" aria-label={s.mainNav}>
         <a className="site-header__brand" href="/" aria-label="Video Compressor home">
-          {config.brandLogo ? (
-            <img className="brand-logo" src={config.brandLogo} alt={config.brandName} />
-          ) : (
-            <span className="site-header__mark" aria-hidden="true" />
-          )}
+          <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+            <path d="M9 9 H55 V37 L37 55 H9 Z" fill="#14181D" />
+            <path d="M55 37 L37 55 H55 Z" fill="#9A6700" />
+          </svg>
           <span className="site-header__word">Video Compressor</span>
         </a>
 
         <ul className="site-header__links">
-          {config.nav.map((item) => (
+          {navItems.map((item) => (
             <li key={item.href}>
               <a
                 href={item.href}
@@ -58,11 +58,11 @@ export function SiteHeader({
 
         <div className="site-header__actions">
           {isHome ? (
-            <a className="btn btn--primary site-header__cta" href="#the-bench">
+            <a className="btn btn--primary site-header__cta" href="#tool">
               {s.startReady}
             </a>
           ) : (
-            <a className="btn btn--primary site-header__cta" href="/">
+            <a className="btn btn--primary site-header__cta" href="/#tool">
               {s.startReady}
             </a>
           )}
@@ -85,7 +85,7 @@ export function SiteHeader({
         <div id="site-header-menu" className="site-header__drawer" role="dialog" aria-modal="true">
           <nav aria-label={s.mainNav}>
             <ul>
-              {config.nav.map((item) => (
+              {navItems.map((item) => (
                 <li key={item.href}>
                   <a
                     href={item.href}
@@ -103,7 +103,7 @@ export function SiteHeader({
               </li>
             </ul>
           </nav>
-          <a className="btn btn--primary site-header__drawer-cta" href={isHome ? "#the-bench" : "/"}>
+          <a className="btn btn--primary site-header__drawer-cta" href={isHome ? "#tool" : "/#tool"}>
             {s.startReady}
           </a>
         </div>
