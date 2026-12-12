@@ -109,6 +109,7 @@ export default function CompressTool({
   const [localPlan, setLocalPlan] = useState<ToolPlan>(plan);
   const [runsUsed, setRunsUsed] = useState<number | null>(null);
   const [presetToast, setPresetToast] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const objectUrl = useRef<string | null>(null);
   const queueRef = useRef<File[]>([]);
@@ -138,10 +139,10 @@ export default function CompressTool({
     }
   }, []);
 
-  const changePlan = (p: ToolPlan) => {
-    setLocalPlan(p);
-    onPlanChange?.(p);
-  };
+  // Plan is fixed by the caller until checkout/login exist; no self-serve
+  // Free/Pro switch is rendered.
+  void onPlanChange;
+  void setLocalPlan;
 
   const outDims = useMemo(
     () => (meta ? scaleDims(meta.width, meta.height, resolution) : { width: 0, height: 0 }),
@@ -469,7 +470,20 @@ export default function CompressTool({
           else void onStart();
         }}
       >
-        <div className="bench-drop" data-tool-drop>
+        <div
+          className={dragOver ? "bench-drop bench-drop--drag" : "bench-drop"}
+          data-tool-drop
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragOver(false);
+            void onPickFile(e.dataTransfer.files?.[0] ?? null);
+          }}
+        >
           <input
             id="source"
             name="source"
@@ -477,6 +491,7 @@ export default function CompressTool({
             type="file"
             accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
             className="bench-file-input"
+            aria-label={strings.chooseFile}
             onChange={(e) => void onPickFile(e.target.files?.[0] ?? null)}
           />
           <div className="bench-drop-inner">
@@ -628,18 +643,6 @@ export default function CompressTool({
         <p className="bench-error-inline" data-error role="alert" aria-live="polite">{error ?? (targetError ? strings.errorTargetSmall : null)}</p>
 
         <div className="bench-actions">
-          <label className="bench-plan-label" htmlFor="plan">
-            Plan
-            <select
-              id="plan"
-              name="plan"
-              value={localPlan}
-              onChange={(e) => changePlan(e.target.value === "pro" ? "pro" : "free")}
-            >
-              <option value="free">Free</option>
-              <option value="pro">Pro</option>
-            </select>
-          </label>
           <button
             type="submit"
             className="bench-primary"
