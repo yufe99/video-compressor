@@ -117,6 +117,7 @@ export default function HomePage({ content, config, route }: NativeRouteProps) {
             if (section.id === "faq") {
               return (
                 <section className="band" key={section.id} data-copy="faq">
+                  <h2>{section.title}</h2>
                   <dl className="faq">
                     {(faq ?? []).map((item) => (
                       <div key={item.question}>
