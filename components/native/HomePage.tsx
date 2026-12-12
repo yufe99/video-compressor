@@ -52,7 +52,7 @@ function PresetTable({ section }: { section: PageSection }) {
 
 export default function HomePage({ content, config, route }: NativeRouteProps) {
   const s = uiStringsFor(config.language);
-  const { h1, heroText, ctas, sections, faq } = content;
+  const { h1, heroText, sections, faq } = content;
 
   return (
     <>
@@ -61,30 +61,12 @@ export default function HomePage({ content, config, route }: NativeRouteProps) {
       </a>
       <SiteHeader config={config} route={route} />
       <main id="main">
+        {/* First screen is the tool: title, one-line promise, then the bench.
+            No hero photo and no duplicate CTA pushing the tool below the fold. */}
         <section className="opening" id="opening">
-          <div className="wrap opening-row">
-            <div>
-              <h1>{h1}</h1>
-              <p className="lede">{renderCopy(heroText)}</p>
-              <p className="opening-links">
-                {ctas.map((cta, i) => (
-                  <span key={i}>
-                    {i > 0 ? " " : null}
-                    <a
-                      href={cta.href}
-                      className={cta.primary ? "opening-link-primary" : undefined}
-                    >
-                      {cta.label}
-                    </a>
-                  </span>
-                ))}
-              </p>
-            </div>
-            <img
-              className="hero-photo"
-              src="/images/home-bench-hero.png"
-              alt="A person holding a smartphone upright, filming a short clip in a bright room."
-            />
+          <div className="wrap">
+            <h1>{h1}</h1>
+            <p className="lede">{renderCopy(heroText)}</p>
           </div>
         </section>
 
