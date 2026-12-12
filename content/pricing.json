@@ -10,7 +10,8 @@
         "@type": "WebPage",
         "name": "Video Compressor Pricing",
         "description": "Video Compressor pricing: Free $0 with 20 compressions a month, and Pro $9 a month or $90 a year. Every plan runs in your browser — nothing is uploaded.",
-        "url": "https://videocompressor.biz/pricing/"
+        "url": "https://videocompressor.cc/pricing/",
+        "image": "https://videocompressor.cc/images/derived/share/home-bench-hero.b30a48fe.1200x630.jpg"
       },
       {
         "@type": "FAQPage",
@@ -69,6 +70,7 @@
         "@type": "Product",
         "name": "Video Compressor Free",
         "description": "Free video compression in your browser, 20 compressions a month.",
+        "image": "https://videocompressor.cc/images/derived/share/home-bench-hero.b30a48fe.1200x630.jpg",
         "brand": { "@type": "Brand", "name": "Video Compressor" },
         "offers": [
           {
@@ -84,7 +86,6 @@
             "description": "$9 a month.",
             "price": "9",
             "priceCurrency": "USD",
-            "priceSpecification": { "@type": "PriceSpecification", "billingPeriod": "P1M" },
             "availability": "https://schema.org/InStock"
           },
           {
@@ -93,7 +94,6 @@
             "description": "$90 a year, billed yearly.",
             "price": "90",
             "priceCurrency": "USD",
-            "priceSpecification": { "@type": "PriceSpecification", "billingPeriod": "P1Y" },
             "availability": "https://schema.org/InStock"
           }
         ]
