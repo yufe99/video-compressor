@@ -175,8 +175,17 @@
           "title": "Voice Recorder",
           "url": "/voice-recorder/",
           "body": "Record voice notes, meetings and demos in your browser: play it back, see the duration and waveform, download it — nothing uploaded, no account."
+        },
+        {
+          "title": "Video Size Limits",
+          "url": "/video-size-limits/",
+          "body": "Where each platform's video upload limit comes from — Discord 20 MB, WhatsApp Status 16 MB, email 25 MB, WeChat 25 MB — and how a target size gets a clip under each one."
         }
       ]
+    },
+    {
+      "id": "faq",
+      "title": "Frequently Asked Questions"
     },
     {
       "id": "start-now",
