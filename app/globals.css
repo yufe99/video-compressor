@@ -1043,3 +1043,9 @@ a { color: var(--accent); }
 .closing a:hover { background: #7d5300; }
 .blocks.four { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .bench-field-wide { min-width: 0; }
+
+.site-header__group{position:relative}
+.site-header__group summary{cursor:pointer;list-style:none}
+.site-header__dropdown{position:absolute;top:100%;left:0;min-width:260px;background:var(--surface,#fff);border:1px solid var(--border,#ddd);border-radius:10px;padding:8px;box-shadow:0 12px 32px rgba(0,0,0,.14);z-index:50}
+.site-header__dropdown li{list-style:none}
+.site-header__dropdown a{display:block;padding:8px 10px;border-radius:6px;white-space:nowrap}
