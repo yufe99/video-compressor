@@ -28,7 +28,7 @@ export type AccountUser = { email: string; name: string | null; picture: string 
 export type Account =
   | { status: "loading" }
   | { status: "signed-out"; signInReady: boolean }
-  | { status: "signed-in"; user: AccountUser; plan: string; subscription: boolean; proUntil: number | null; usage: { used: number; limit: number | null } | null };
+  | { status: "signed-in"; user: AccountUser; plan: string; tier: string; subscription: boolean; proUntil: number | null; usage: { used: number; limit: number | null } | null };
 
 const HINT_COOKIE = "shipsite_session_hint";
 
@@ -46,7 +46,7 @@ function clearSessionHint(): void {
 }
 
 /** The signed-in user in an account answer, whatever its envelope ({data: …}, signedIn or authenticated). */
-export function accountOf(body: unknown): { user: AccountUser; plan: string; subscription: boolean; proUntil: number | null; usage: { used: number; limit: number | null } | null } | null {
+export function accountOf(body: unknown): { user: AccountUser; plan: string; tier: string; subscription: boolean; proUntil: number | null; usage: { used: number; limit: number | null } | null } | null {
   const outer = body && typeof body === "object" ? body as Record<string, unknown> : null;
   const data = outer && outer.data && typeof outer.data === "object" ? outer.data as Record<string, unknown> : outer;
   if (!data || data.signedIn === false || data.authenticated === false) return null;
@@ -54,9 +54,12 @@ export function accountOf(body: unknown): { user: AccountUser; plan: string; sub
   const email = String(raw?.email ?? data.email ?? "").trim();
   if (!email && !raw?.name) return null;
   const plan = String(data.plan ?? raw?.plan ?? "free").trim() || "free";
+  const rawTier = String(data.tier ?? data.billing_period ?? data.waffo_plan ?? "").trim();
+  const tier = plan !== "pro" ? "free" : rawTier === "yearly" ? "yearly" : "monthly";
   return {
     user: { email, name: raw?.name ? String(raw.name) : null, picture: typeof raw?.picture === "string" && /^https:\/\//.test(raw.picture) ? raw.picture : null },
     plan,
+    tier,
     subscription: data.subscription === true || (data.subscription === undefined && plan !== "free"),
     proUntil: typeof data.pro_until === "number" ? data.pro_until : null,
     usage: data.usage && typeof data.usage === "object" ? { used: Number((data.usage as Record<string, unknown>).used ?? 0), limit: (data.usage as Record<string, unknown>).limit == null ? null : Number((data.usage as Record<string, unknown>).limit) } : null,
@@ -205,10 +208,14 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
     );
   }
 
-  const { user, plan, subscription, proUntil, usage } = account;
+  const { user, plan, tier, subscription, proUntil, usage } = account;
   const until = proUntil ? new Date(proUntil).toLocaleDateString() : null;
-  const usageLine = plan === "pro" ? "Unlimited compressions" : usage ? `${usage.used} / ${usage.limit ?? 20} compressions used this month` : null;
-  const shownPlan = planName?.(plan) ?? (plan === "free" ? "Free" : plan.charAt(0).toUpperCase() + plan.slice(1));
+  const usageLine = usage
+    ? usage.limit == null
+      ? `${usage.used} compressions used this month (unlimited plan)`
+      : `${usage.used} / ${usage.limit} compressions used this month`
+    : null;
+  const shownPlan = planName?.(plan) ?? (tier === "yearly" ? "Pro Yearly" : tier === "monthly" ? "Pro Monthly" : "Free");
   const items = (
     <>
       <p style={look.meta}>{user.email}<br /><strong>{words.plan(shownPlan)}</strong>{until ? <><br />Pro until {until}</> : null}{usageLine ? <><br />{usageLine}</> : null}</p>
