@@ -181,8 +181,15 @@ async function r2Json(env, key) {
 async function r2Put(env, key, value) {
   await env.CONTACT_BUCKET.put(key, JSON.stringify(value), { httpMetadata: { contentType: "application/json" } });
 }
-function planOf(user) {
-  if (user?.plan === "pro" && (!user.pro_until || user.pro_until > Date.now())) return "pro";
+function planOf(user, env) {
+  if (user?.plan !== "pro") return "free";
+  // A Pro granted by a Waffo TEST payment (pro_source/pro_environment=test)
+  // must not carry into production: once WAFFO_ENVIRONMENT=prod it reads as
+  // free again until a real payment credits it. The record itself is left
+  // untouched so test history stays auditable.
+  const testGranted = user.pro_source === "test" || user.pro_environment === "test";
+  if (testGranted && env && String(env.WAFFO_ENVIRONMENT || "test").trim().toLowerCase() === "prod") return "free";
+  if (!user.pro_until || user.pro_until > Date.now()) return "pro";
   return "free";
 }
 async function usageOf(env, email) {
@@ -194,12 +201,12 @@ async function authMe(request, env) {
   const session = await readSession(request, env);
   if (!session) return json({ signedIn: false, error: "no_session" }, 401);
   const user = (await r2Json(env, userKey(session.email))) ?? { email: session.email, plan: "free" };
-  const plan = planOf(user);
+  const plan = planOf(user, env);
   return json({
     signedIn: true,
     user: { email: user.email, name: user.name ?? null, picture: user.picture ?? null },
     plan,
-    pro_until: user.pro_until ?? null,
+    pro_until: plan === "pro" ? (user.pro_until ?? null) : null,
     waffo_plan: user.waffo_plan ?? null,
     subscription: plan === "pro",
     usage: plan === "pro" ? { used: (await usageOf(env, user.email)).used, limit: null } : await usageOf(env, user.email),
@@ -225,7 +232,7 @@ async function usageConsume(request, env) {
   try { body = await request.json(); } catch { /* default 1 */ }
   const count = Math.max(1, Math.min(5, Number(body.count) || 1));
   const user = (await r2Json(env, userKey(session.email))) ?? { email: session.email, plan: "free" };
-  const plan = planOf(user);
+  const plan = planOf(user, env);
   const usage = await usageOf(env, session.email);
   if (plan === "free" && usage.used + count > FREE_MONTHLY) {
     return json({ error: "free_limit_reached", plan, usage }, 402);
@@ -314,6 +321,20 @@ const WAFFO_PRODUCTS = {
   monthly: { name: "Video Compressor Pro — monthly", amount: "4.99", billingPeriod: "monthly", days: 31 },
   yearly: { name: "Video Compressor Pro — yearly", amount: "39.00", billingPeriod: "yearly", days: 366 },
 };
+// Waffo's currentPeriodEnd is not trustworthy as an entitlement expiry (a
+// monthly TEST subscription reported +13 months, 2026-12-13), so cap it:
+// monthly at most base+31d, yearly at most base+366d. Renewals extend from
+// max(now, old expiry) under the same cap. A test-granted expiry never seeds
+// a production credit (and vice versa the caller guards prod records).
+function cappedProUntil(planKey, periodEnd, user, creditEnv, extend) {
+  const now = Date.now();
+  const testGranted = user?.pro_source === "test" || user?.pro_environment === "test";
+  const existing = testGranted && creditEnv === "prod" ? 0 : (user?.pro_until || 0);
+  const base = extend ? Math.max(now, existing) : now;
+  const cap = base + WAFFO_PRODUCTS[planKey].days * 24 * 3600 * 1000;
+  const candidate = Number.isFinite(periodEnd) && periodEnd > now ? periodEnd : cap;
+  return Math.min(Math.max(candidate, Math.min(existing, cap)), cap);
+}
 const WAFFO_WEBHOOK_EVENTS = ["order.completed","subscription.activated","subscription.payment_succeeded","subscription.renewed","subscription.recovered","subscription.plan_changed","subscription.canceling","subscription.canceled","subscription.past_due","refund.succeeded"];
 const waffoConfigured = (env) => Boolean(env.WAFFO_MERCHANT_ID && String(waffoMode(env).privateKey || "").trim());
 async function readWaffoSetup(env) { try { return await r2Json(env, waffoMode(env).setupKey); } catch { return null; } }
@@ -466,10 +487,10 @@ async function waffoWebhook(request, env) {
   // hand a real visitor a free Pro. Marked source=test for easy cleanup.
   if (hookEnv === "test" && email !== WAFFO_OWNER) return done("ignored_test_non_owner", { environment: "test" });
   const user = (await r2Json(env, userKey(email))) ?? { email, plan: "free", created_at: new Date().toISOString() };
+  if (hookEnv === "test" && user.pro_environment === "prod" && user.plan === "pro") return done("ignored_test_over_prod", { environment: "test" });
   const periodEnd = Date.parse(d.currentPeriodEnd || d.current_period_end || (d.subscription && d.subscription.currentPeriodEnd) || "");
-  const base = Math.max(Date.now(), user.pro_until || 0);
   user.plan = "pro";
-  user.pro_until = Number.isFinite(periodEnd) && periodEnd > Date.now() ? Math.max(periodEnd, user.pro_until || 0) : base + WAFFO_PRODUCTS[planKey].days * 24 * 3600 * 1000;
+  user.pro_until = cappedProUntil(planKey, periodEnd, user, hookEnv, ["subscription.renewed","subscription.recovered"].includes(type));
   user.waffo_plan = planKey;
   user.pro_source = hookEnv === "test" ? "test" : "waffo";
   user.pro_environment = hookEnv;
@@ -501,9 +522,10 @@ async function waffoReconcile(request, env) {
   const best = paid[0];
   const planKey = best.subscriptionProduct?.id === setup.products.yearly || String(best.billingPeriod).toLowerCase().includes("year") ? "yearly" : "monthly";
   const user = (await r2Json(env, userKey(email))) ?? { email, plan: "free", created_at: new Date().toISOString() };
+  if (mode.test && user.pro_environment === "prod" && user.plan === "pro") return json({ ok: true, upgraded: false, reason: "prod_record_kept", environment: mode.environment });
   const periodEnd = Date.parse(best.currentPeriodEnd || "");
   user.plan = "pro";
-  user.pro_until = Number.isFinite(periodEnd) && periodEnd > Date.now() ? Math.max(periodEnd, user.pro_until || 0) : Math.max(Date.now(), user.pro_until || 0) + WAFFO_PRODUCTS[planKey].days * 24 * 3600 * 1000;
+  user.pro_until = cappedProUntil(planKey, periodEnd, user, mode.environment, false);
   user.waffo_plan = planKey; user.waffo_subscription_id = best.id;
   user.pro_source = mode.test ? "test" : "waffo"; user.pro_environment = mode.environment;
   user.updated_at = new Date().toISOString();
