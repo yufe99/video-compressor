@@ -1,0 +1,119 @@
+{
+ "title": "Compress Video for Email — Fit the 25MB Attachment Limit",
+ "description": "Compress a video for email attachment in your browser: preset target 22MB, safely under the common 25MB limit after encoding overhead. No upload.",
+ "h1": "Compress Video for Email",
+ "heroText": "Most mail providers cap attachments at 25MB, and email encoding inflates files by roughly a third on the wire. This page presets the compressor to 22MB so the attachment actually goes through.",
+ "ctas": [
+  {
+   "label": "Compress a video free",
+   "href": "#tool",
+   "primary": true
+  }
+ ],
+ "sections": [
+  {
+   "id": "how-it-works",
+   "title": "How it works",
+   "body": "Three steps, all in your browser — the file never leaves your device.",
+   "steps": [
+    {
+     "title": "Drop your video",
+     "body": "Pick an MP4, MOV or WebM file. Nothing is uploaded; compression runs locally."
+    },
+    {
+     "title": "Target is preset to 22MB",
+     "body": "Adjust the target size or resolution if you want a different trade-off."
+    },
+    {
+     "title": "Download and send",
+     "body": "Download the compressed MP4 and attach it where you need it."
+    }
+   ]
+  },
+  {
+   "id": "email-limits",
+   "title": "Email attachment limits",
+   "body": "Limits vary by provider and by the receiving side too — the smaller of the two wins.",
+   "table": {
+    "caption": "Common email attachment limits",
+    "columns": [
+     "Provider",
+     "Attachment limit",
+     "Suggested video target"
+    ],
+    "rows": [
+     {
+      "cells": [
+       "Gmail",
+       "25 MB",
+       "22 MB (preset on this page)"
+      ]
+     },
+     {
+      "cells": [
+       "Outlook.com",
+       "20 MB",
+       "18 MB"
+      ]
+     },
+     {
+      "cells": [
+       "Yahoo Mail",
+       "25 MB",
+       "22 MB"
+      ]
+     },
+     {
+      "cells": [
+       "iCloud Mail",
+       "20 MB",
+       "18 MB"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "quality-tips",
+   "title": "Sending video by email, well",
+   "body": "Attachments are the lowest-common-denominator way to share video.",
+   "items": [
+    {
+     "title": "Mind the encoding overhead",
+     "body": "Base64 encoding adds about 33% in transit, which is why the preset sits below the headline limit."
+    },
+    {
+     "title": "720p reads well in inboxes",
+     "body": "Recipients usually watch in a preview pane; 720p at 22MB stays crisp."
+    },
+    {
+     "title": "Name the file clearly",
+     "body": "A descriptive filename helps the recipient trust and find the attachment."
+    }
+   ]
+  },
+  {
+   "id": "free-and-pro",
+   "title": "Free and Pro limits",
+   "body": "Free plan: 20 compressions a month, up to 1080p and 5 minutes per video. Pro ($4.99/month or $39/year) removes the monthly cap and adds 4K, 15-minute videos and batch compression. See /pricing/ for details."
+  }
+ ],
+ "faq": [
+  {
+   "question": "Why not target the full 25MB?",
+   "answer": "Email encoding inflates attachments in transit and providers measure differently, so 22MB leaves margin for the message to be accepted."
+  },
+  {
+   "question": "What if the recipient's limit is smaller?",
+   "answer": "Lower the target — 18MB covers 20MB-limit providers, and the 10MB page covers stricter corporate mail."
+  },
+  {
+   "question": "Is my video uploaded?",
+   "answer": "No. Compression runs in your browser; nothing is sent to a server."
+  },
+  {
+   "question": "MP4, MOV or WebM for email?",
+   "answer": "MP4 with H.264 plays on virtually every device, so that is what the tool outputs."
+  }
+ ]
+}
