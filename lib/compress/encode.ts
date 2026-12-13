@@ -42,13 +42,33 @@ type EngineOpts = {
   fps: number;
   videoBitsPerSecond: number;
   wantAudio: boolean;
+  watermark?: boolean;
   onProgress: (p: EncodeProgress) => void;
 };
 
 const STALL_MS = 25000;
 
+// Free-plan watermark: small semi-transparent site name, bottom-right,
+// drawn on the encode canvas so it is baked into every output frame.
+// Pro plans never pass watermark:true.
+export const WATERMARK_TEXT = "videocompressor.cc";
+function drawWatermark(ctx: CanvasRenderingContext2D, width: number, height: number) {
+  const fontPx = Math.max(12, Math.round(height * 0.032));
+  const pad = Math.round(fontPx * 0.7);
+  ctx.save();
+  ctx.font = `600 ${fontPx}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "bottom";
+  ctx.shadowColor = "rgba(0,0,0,0.55)";
+  ctx.shadowBlur = Math.max(2, fontPx * 0.18);
+  ctx.shadowOffsetY = 1;
+  ctx.fillStyle = "rgba(255,255,255,0.62)";
+  ctx.fillText(WATERMARK_TEXT, width - pad, height - pad);
+  ctx.restore();
+}
+
 export async function encodeClip(opts: EngineOpts): Promise<EncodeResult> {
-  const { file, width, height, fps, videoBitsPerSecond, wantAudio, onProgress } = opts;
+  const { file, width, height, fps, videoBitsPerSecond, wantAudio, watermark, onProgress } = opts;
   if (width < 2 || height < 2) throw new EncodeError("file-corrupt", "Could not read a video size from that file.");
 
   // --- read the file (metadata first, so the readout is honest) ----------
@@ -177,6 +197,7 @@ export async function encodeClip(opts: EngineOpts): Promise<EncodeResult> {
     const drawFrame = () => {
       if (video.readyState >= 2) {
         ctx.drawImage(video, 0, 0, width, height);
+        if (watermark) drawWatermark(ctx, width, height);
       }
       const t = video.currentTime;
       if (Math.abs(t - lastTime) > 0.01) {
