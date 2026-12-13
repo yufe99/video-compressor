@@ -43,8 +43,20 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
   const [payReady, setPayReady] = useState(false);
   const [payTest, setPayTest] = useState(false);
   const [busy, setBusy] = useState("");
+  const [currentPlan, setCurrentPlan] = useState("");
+  const [proUntil, setProUntil] = useState<number | null>(null);
+  const [notice, setNotice] = useState("");
   useEffect(() => {
     fetch("/api/pay/status").then((r) => r.json()).then((d) => { setPayReady(Boolean(d.ready)); setPayTest(Boolean(d.test_mode)); }).catch(() => {});
+    (async () => {
+      if (new URLSearchParams(window.location.search).has("waffo_success")) {
+        setNotice("Payment received — activating your Pro plan…");
+        await fetch("/api/pay/reconcile", { credentials: "same-origin", cache: "no-store" }).catch(() => null);
+      }
+      const me = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null);
+      if (me?.plan) { setCurrentPlan(me.plan); setProUntil(me.pro_until ?? null); if (me.plan === "pro") setNotice(""); }
+      else if (new URLSearchParams(window.location.search).has("waffo_success")) setNotice("Payment received. If Pro does not appear in a minute, refresh this page.");
+    })();
   }, []);
   async function upgrade(plan: string) {
     setBusy(plan);
@@ -93,6 +105,8 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
           <section className="section" ref={plansSectionRef} aria-labelledby="plans-heading">
             <div className="wrap">
               <h2 id="plans-heading">{s.pricingComparable}</h2>
+              {currentPlan === "pro" ? <p role="status"><strong>Current plan: Pro</strong>{proUntil ? ` — active until ${new Date(proUntil).toLocaleDateString()}` : ""}. Unlimited compressions.</p> : null}
+              {notice ? <p role="status">{notice}</p> : null}
               {plans?.body ? <p>{renderCopy(plans.body)}</p> : null}
 
               <div className="pricing-grid">
@@ -129,8 +143,8 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>Priority email support</li>
                     <li>Exact custom target size</li>
                   </ul>
-                  <button type="button" className="btn btn-primary" disabled={!payReady || busy !== ""} onClick={() => upgrade("monthly")}>
-                    {payReady ? (payTest ? "Test checkout — $4.99/mo" : "Upgrade to Pro — $4.99/mo") : s.pricingComingSoon}
+                  <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentPlan === "pro"} onClick={() => upgrade("monthly")}>
+                    {currentPlan === "pro" ? "Current plan: Pro" : payReady ? (payTest ? "Test checkout — $4.99/mo" : "Upgrade to Pro — $4.99/mo") : s.pricingComingSoon}
                   </button>
                 </PlanCard>
 
@@ -152,8 +166,8 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>Priority email support</li>
                     <li>Exact custom target size</li>
                   </ul>
-                  <button type="button" className="btn btn-primary" disabled={!payReady || busy !== ""} onClick={() => upgrade("yearly")}>
-                    {payReady ? (payTest ? "Test checkout — $39/yr" : "Upgrade to Pro — $39/yr") : s.pricingComingSoon}
+                  <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentPlan === "pro"} onClick={() => upgrade("yearly")}>
+                    {currentPlan === "pro" ? "Current plan: Pro" : payReady ? (payTest ? "Test checkout — $39/yr" : "Upgrade to Pro — $39/yr") : s.pricingComingSoon}
                   </button>
                 </PlanCard>
 
