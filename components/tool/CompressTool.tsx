@@ -14,7 +14,6 @@ import {
   mimeExt,
   pickRecorderMime,
   runsKey,
-  scaleDims,
   validateTarget,
   type ResolutionChoice,
 } from "@/lib/compress/plan";
@@ -144,21 +143,16 @@ export default function CompressTool({
   void onPlanChange;
   void setLocalPlan;
 
-  const outDims = useMemo(
-    () => (meta ? scaleDims(meta.width, meta.height, resolution) : { width: 0, height: 0 }),
-    [meta, resolution],
-  );
-
   const estimate = useMemo(() => {
     if (!meta) return targetMb;
     return estimateMb({
       targetMb,
       bitrateKbps: bitrate,
       seconds: meta.seconds,
-      width: outDims.width,
-      height: outDims.height,
+      sourceBytes: meta.bytes,
+      hasAudio: meta.hasAudio,
     });
-  }, [meta, targetMb, bitrate, outDims.width, outDims.height]);
+  }, [meta, targetMb, bitrate]);
 
   const targetError = useMemo(() => validateTarget(targetMb), [targetMb]);
 
@@ -326,14 +320,11 @@ export default function CompressTool({
         setError(strings.freeLimitHit);
         return;
       }
-      if (meta && (meta.width * meta.height > limits.maxPixels || meta.seconds > limits.maxSeconds)) {
-        // stated, not blocking: the visitor chooses to continue
-        setError(
-          meta.seconds > limits.maxSeconds
-            ? strings.freeLimitHit
-            : strings.freeLimitHit,
-        );
-      }
+      // Over the stated free size/duration the job still runs while Pro
+      // cannot be bought yet; the limits line and (when payments exist)
+      // the limit card state the allowance. No error is shown for a job
+      // that is about to succeed.
+      void meta;
     }
     if (!pickRecorderMime()) {
       setError(strings.errorEncoder);
@@ -727,7 +718,7 @@ export default function CompressTool({
           </p>
           <div className="bench-result-actions">
             <a className="bench-primary bench-download" data-tool-download href={objectUrl.current ?? undefined} download={`compressed.${result.ext}`}>
-              {strings.download}
+              {strings.download.replace("MP4", result.ext.toUpperCase())}
             </a>
             <button type="button" className="bench-link" onClick={() => void share()}>{strings.shareLabel}</button>
             <button type="button" className="bench-link" onClick={resetResult}>{strings.again}</button>
