@@ -1,0 +1,126 @@
+{
+ "title": "Compress Video for Discord — Under the 20MB Limit, Free Online",
+ "description": "Compress a video for Discord in your browser: preset target 19MB, safely under Discord's 20MB free upload limit. No upload, no watermark.",
+ "h1": "Compress Video for Discord",
+ "heroText": "Discord free accounts can upload files up to 20MB each (raised from 10MB in August 2026). This page presets the compressor to 19MB at 720p so your clip fits with room to spare — no Nitro needed, and the file never leaves your browser.",
+ "ctas": [
+  {
+   "label": "Compress a video free",
+   "href": "#tool",
+   "primary": true
+  }
+ ],
+ "sections": [
+  {
+   "id": "how-it-works",
+   "title": "How it works",
+   "body": "Three steps, all in your browser — the file never leaves your device.",
+   "steps": [
+    {
+     "title": "Drop your video",
+     "body": "Pick an MP4, MOV or WebM file. Nothing is uploaded; compression runs locally."
+    },
+    {
+     "title": "Target is preset to 19MB",
+     "body": "Adjust the target size or resolution if you want a different trade-off."
+    },
+    {
+     "title": "Download and send",
+     "body": "Download the compressed MP4 and attach it where you need it."
+    }
+   ]
+  },
+  {
+   "id": "discord-limits",
+   "title": "Discord upload limits",
+   "body": "Per-file limits by account and server boost level. Always check Discord's current help pages, as limits can change.",
+   "table": {
+    "caption": "Discord file size limits",
+    "columns": [
+     "Account / server",
+     "Max file size",
+     "Suggested target here"
+    ],
+    "rows": [
+     {
+      "cells": [
+       "Free account",
+       "20 MB",
+       "19 MB (preset on this page)"
+      ]
+     },
+     {
+      "cells": [
+       "Nitro Basic",
+       "50 MB",
+       "48 MB"
+      ]
+     },
+     {
+      "cells": [
+       "Nitro",
+       "1 GB",
+       "No compression usually needed"
+      ]
+     },
+     {
+      "cells": [
+       "Boosted server Level 2",
+       "50 MB for everyone",
+       "48 MB"
+      ]
+     },
+     {
+      "cells": [
+       "Boosted server Level 3",
+       "100 MB for everyone",
+       "96 MB"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "quality-tips",
+   "title": "Keeping a Discord clip looking good",
+   "body": "Game clips and screen recordings compress best with a few choices.",
+   "items": [
+    {
+     "title": "720p is the sweet spot",
+     "body": "At 19MB, a 1–2 minute clip at 720p stays sharp in Discord's player; 1080p at the same size often looks softer."
+    },
+    {
+     "title": "Shorter beats smaller",
+     "body": "Trim dead air before compressing — every second you cut is bitrate the rest can keep."
+    },
+    {
+     "title": "H.264 MP4 output",
+     "body": "The result is an MP4 with H.264 video and AAC audio, which Discord previews inline."
+    }
+   ]
+  },
+  {
+   "id": "free-and-pro",
+   "title": "Free and Pro limits",
+   "body": "Free plan: 20 compressions a month, up to 1080p and 5 minutes per video. Pro ($4.99/month or $39/year) removes the monthly cap and adds 4K, 15-minute videos and batch compression. See /pricing/ for details."
+  }
+ ],
+ "faq": [
+  {
+   "question": "What is Discord's file size limit without Nitro?",
+   "answer": "20MB per file for free accounts, raised from 10MB in August 2026. This page targets 19MB so the upload clears the limit with margin."
+  },
+  {
+   "question": "Why preset 19MB instead of exactly 20MB?",
+   "answer": "A small safety margin avoids borderline rejections from rounding and container overhead. The finished file is at or below the target you set."
+  },
+  {
+   "question": "Is my video uploaded to a server?",
+   "answer": "No. Compression runs entirely in your browser; the file stays on your device."
+  },
+  {
+   "question": "What if my clip is longer than a few minutes?",
+   "answer": "Longer clips need a lower resolution to stay watchable at 19MB. Free covers videos up to 5 minutes; Pro extends that to 15 minutes."
+  }
+ ]
+}
