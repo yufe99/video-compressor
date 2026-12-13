@@ -69,7 +69,7 @@
         },
         {
           "title": "Software encoding, honestly",
-          "body": "Free compression uses the browser's software encoder. It runs more slowly than hardware encoding. We make no promise about the time a clip will take."
+          "body": "Compression runs in your browser on every plan. We make no promise about the time a clip will take."
         },
         {
           "title": "Size against detail",
@@ -216,7 +216,7 @@
     },
     {
       "question": "Is compressing here free?",
-      "answer": "Yes. Compression is free for everyone, and the free plan is not a trial. Paid plans add hardware encoding, a larger allowance, and batch runs. The [pricing page](/pricing/) explains each option. The [refunds and cancellation terms](/refunds/) explain changing your mind later."
+      "answer": "Yes. Compression is free for everyone, and the free plan is not a trial. Pro removes the monthly count and adds 4K sources, 15-minute clips and batch runs. The [pricing page](/pricing/) explains each option. The [refunds and cancellation terms](/refunds/) explain changing your mind later."
     }
   ],
   "schema": {
@@ -292,7 +292,7 @@
             "name": "Is compressing here free?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Compression itself is free for everyone, and the free plan is not a trial. The paid plans sell speed through the browser's hardware encoder, a larger monthly allowance and batch runs."
+              "text": "Compression itself is free for everyone, and the free plan is not a trial. Pro sells headroom: no monthly count, 4K sources, longer clips and batch runs."
             }
           }
         ]
