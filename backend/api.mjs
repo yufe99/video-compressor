@@ -49,24 +49,26 @@ export const PLANS = [
     name: "Free",
     priceMonthly: 0,
     priceYearly: 0,
-    limits: { compressionsPerMonth: 20, maxResolution: "1080p", maxMinutes: 5, filesPerRun: 1 },
-    features: ["20 compressions a month", "One file at a time", "Sources up to 1080p and 5 minutes", "Software encoder, in your browser", "No watermark, no ads, nothing uploaded"],
+    limits: { compressionsPerMonth: 5, maxResolution: "720p", maxMinutes: 5, filesPerRun: 1, watermark: true, exactTarget: false },
+    features: ["5 compressions a month", "One file at a time", "Output up to 720p, clips up to 5 minutes", "Preset target sizes (Discord, WhatsApp, Email)", "Small watermark on free output", "Nothing uploaded, no ads"],
   },
   {
     id: "pro",
-    name: "Pro",
+    name: "Pro Monthly",
     priceMonthly: 4.99,
-    priceYearly: 39,
-    limits: { compressionsPerMonth: null, maxResolution: "4K", maxMinutes: 15, filesPerRun: 5 },
-    features: ["Unlimited compressions", "Up to 5 videos in one run", "Sources up to 4K and 15 minutes", "Exact custom target size"],
+    priceYearly: null,
+    billingPeriod: "monthly",
+    limits: { compressionsPerMonth: 200, maxResolution: "4K", maxMinutes: 15, filesPerRun: 5, watermark: false, exactTarget: true },
+    features: ["200 compressions a month", "Up to 5 videos in one run", "Sources up to 4K and 15 minutes", "Exact custom target size", "No watermark"],
   },
   {
     id: "pro-annual",
-    name: "Pro (annual)",
+    name: "Pro Yearly",
     priceMonthly: 3.25,
     priceYearly: 39,
-    limits: { compressionsPerMonth: null, maxResolution: "4K", maxMinutes: 15, filesPerRun: 5 },
-    features: ["Unlimited compressions", "Up to 5 videos in one run", "Sources up to 4K and 15 minutes", "Exact custom target size"],
+    billingPeriod: "yearly",
+    limits: { compressionsPerMonth: null, maxResolution: "4K", maxMinutes: 30, filesPerRun: 10, watermark: false, exactTarget: true },
+    features: ["Unlimited compressions", "Up to 10 videos in one run", "Sources up to 4K and 30 minutes", "Exact custom target size", "No watermark"],
   },
 ];
 
@@ -121,7 +123,13 @@ async function contact(request, env) {
 // plan/pro_until are the entitlement fields a payment webhook will set.
 const SESSION_COOKIE = "vc_session";
 const HINT_COOKIE = "shipsite_session_hint";
-const FREE_MONTHLY = 20;
+// Tier limits (2026-12-13): free 5/mo, Pro monthly 200/mo, Pro yearly
+// unlimited. null = unlimited.
+const TIER_LIMITS = {
+  free: { compressionsPerMonth: 5, maxOutputHeight: 720, maxMinutes: 5, filesPerRun: 1, watermark: true, exactTarget: false },
+  monthly: { compressionsPerMonth: 200, maxOutputHeight: 2160, maxMinutes: 15, filesPerRun: 5, watermark: false, exactTarget: true },
+  yearly: { compressionsPerMonth: null, maxOutputHeight: 2160, maxMinutes: 30, filesPerRun: 10, watermark: false, exactTarget: true },
+};
 
 export function googleConnected(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.SESSION_SECRET);
@@ -192,9 +200,16 @@ function planOf(user, env) {
   if (!user.pro_until || user.pro_until > Date.now()) return "pro";
   return "free";
 }
-async function usageOf(env, email) {
+// Billing-period tier: free | monthly | yearly. A Pro record with no
+// period on file reads as monthly (the smaller allowance), never yearly.
+function tierOf(user, env) {
+  if (planOf(user, env) !== "pro") return "free";
+  const period = user.billing_period || user.waffo_plan;
+  return period === "yearly" ? "yearly" : "monthly";
+}
+async function usageOf(env, email, tier = "free") {
   const rec = await r2Json(env, monthKey(email));
-  return { used: rec?.used ?? 0, limit: FREE_MONTHLY, month: new Date().toISOString().slice(0, 7) };
+  return { used: rec?.used ?? 0, limit: TIER_LIMITS[tier].compressionsPerMonth, month: new Date().toISOString().slice(0, 7) };
 }
 
 async function authMe(request, env) {
@@ -202,14 +217,18 @@ async function authMe(request, env) {
   if (!session) return json({ signedIn: false, error: "no_session" }, 401);
   const user = (await r2Json(env, userKey(session.email))) ?? { email: session.email, plan: "free" };
   const plan = planOf(user, env);
+  const tier = tierOf(user, env);
   return json({
     signedIn: true,
     user: { email: user.email, name: user.name ?? null, picture: user.picture ?? null },
     plan,
+    tier,
+    billing_period: tier === "free" ? null : tier,
+    limits: TIER_LIMITS[tier],
     pro_until: plan === "pro" ? (user.pro_until ?? null) : null,
     waffo_plan: user.waffo_plan ?? null,
     subscription: plan === "pro",
-    usage: plan === "pro" ? { used: (await usageOf(env, user.email)).used, limit: null } : await usageOf(env, user.email),
+    usage: await usageOf(env, user.email, tier),
   });
 }
 
@@ -230,16 +249,35 @@ async function usageConsume(request, env) {
   if (!session) return json({ error: "auth_required" }, 401);
   let body = {};
   try { body = await request.json(); } catch { /* default 1 */ }
-  const count = Math.max(1, Math.min(5, Number(body.count) || 1));
+  const count = Math.max(1, Math.min(10, Number(body.count) || 1));
   const user = (await r2Json(env, userKey(session.email))) ?? { email: session.email, plan: "free" };
   const plan = planOf(user, env);
-  const usage = await usageOf(env, session.email);
-  if (plan === "free" && usage.used + count > FREE_MONTHLY) {
-    return json({ error: "free_limit_reached", plan, usage }, 402);
+  const tier = tierOf(user, env);
+  const limits = TIER_LIMITS[tier];
+  // Server-side check of the declared job shape against the tier. The
+  // encode itself runs in the browser, so these fields are what the
+  // server can verify; the tool enforces the same limits before encoding.
+  if (count > limits.filesPerRun) {
+    return json({ error: "batch_limit_exceeded", plan, tier, limits }, 403);
+  }
+  const durationSec = Number(body.durationSec);
+  if (Number.isFinite(durationSec) && durationSec > limits.maxMinutes * 60) {
+    return json({ error: "duration_limit_exceeded", plan, tier, limits }, 403);
+  }
+  const outputHeight = Number(body.outputHeight);
+  if (Number.isFinite(outputHeight) && outputHeight > limits.maxOutputHeight) {
+    return json({ error: "resolution_limit_exceeded", plan, tier, limits }, 403);
+  }
+  if (body.exactTarget === true && !limits.exactTarget) {
+    return json({ error: "exact_target_pro_only", plan, tier, limits }, 403);
+  }
+  const usage = await usageOf(env, session.email, tier);
+  if (limits.compressionsPerMonth != null && usage.used + count > limits.compressionsPerMonth) {
+    return json({ error: tier === "free" ? "free_limit_reached" : "monthly_limit_reached", plan, tier, usage }, 402);
   }
   const next = { used: usage.used + count, updated_at: new Date().toISOString() };
   await r2Put(env, monthKey(session.email), next);
-  return json({ ok: true, plan, usage: { used: next.used, limit: plan === "pro" ? null : FREE_MONTHLY } });
+  return json({ ok: true, plan, tier, limits, usage: { used: next.used, limit: limits.compressionsPerMonth } });
 }
 
 async function googleCallback(request, env, url) {
@@ -276,6 +314,7 @@ async function googleCallback(request, env, url) {
   if (!info.email || info.email_verified === false) return json({ error: "google_email_unverified" }, 403);
   const existing = await r2Json(env, userKey(info.email));
   const user = {
+    ...(existing ?? {}),
     email: info.email.toLowerCase(),
     name: info.name ?? null,
     picture: info.picture ?? null,
@@ -492,6 +531,7 @@ async function waffoWebhook(request, env) {
   user.plan = "pro";
   user.pro_until = cappedProUntil(planKey, periodEnd, user, hookEnv, ["subscription.renewed","subscription.recovered"].includes(type));
   user.waffo_plan = planKey;
+  user.billing_period = planKey;
   user.pro_source = hookEnv === "test" ? "test" : "waffo";
   user.pro_environment = hookEnv;
   user.updated_at = new Date().toISOString();
@@ -526,11 +566,11 @@ async function waffoReconcile(request, env) {
   const periodEnd = Date.parse(best.currentPeriodEnd || "");
   user.plan = "pro";
   user.pro_until = cappedProUntil(planKey, periodEnd, user, mode.environment, false);
-  user.waffo_plan = planKey; user.waffo_subscription_id = best.id;
+  user.waffo_plan = planKey; user.billing_period = planKey; user.waffo_subscription_id = best.id;
   user.pro_source = mode.test ? "test" : "waffo"; user.pro_environment = mode.environment;
   user.updated_at = new Date().toISOString();
   await r2Put(env, userKey(email), user);
-  return json({ ok: true, upgraded: true, plan: "pro", waffo_plan: planKey, pro_until: user.pro_until, environment: mode.environment, status: best.status });
+  return json({ ok: true, upgraded: true, plan: "pro", tier: planKey, billing_period: planKey, waffo_plan: planKey, pro_until: user.pro_until, environment: mode.environment, status: best.status });
 }
 
 // --- Payments -------------------------------------------------------------
@@ -546,6 +586,7 @@ async function payStatus(env) {
     provider: "waffo",
     project: env.SHIPSITE_PROJECT_ID ?? null,
     products: setup ? Object.keys(WAFFO_PRODUCTS) : [],
+    limits: TIER_LIMITS,
   });
 }
 
@@ -628,7 +669,7 @@ export async function handleApi(request, env) {
   if (path === "/api/_site/events") return siteEvents(request, env);
   if (path === "/api/_site/contact") return contact(request, env);
   if (path === "/api/auth/config") {
-    return json({ sign_in_ready: googleConnected(env), google: googleConnected(env) ? { clientId: env.GOOGLE_CLIENT_ID } : null });
+    return json({ sign_in_ready: googleConnected(env), google: googleConnected(env) ? { clientId: env.GOOGLE_CLIENT_ID } : null, limits: TIER_LIMITS });
   }
   if (path === "/api/auth/google/start" || path === "/api/auth/google") {
     if (!env.GOOGLE_CLIENT_ID) {
