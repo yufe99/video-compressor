@@ -101,6 +101,25 @@
       ]
     },
     {
+      "id": "breach-and-termination",
+      "title": "Breach of these terms and termination",
+      "body": "If you break these terms, we may act to protect the service and other users.",
+      "items": [
+        {
+          "title": "Suspension or termination for misuse",
+          "body": "We may suspend or terminate your account, with or without notice, if you misuse the service — for example by compressing material you have no right to use, using the site for anything unlawful, circumventing plan limits, or interfering with the service or other users."
+        },
+        {
+          "title": "Fees already paid",
+          "body": "If your account is suspended or terminated for breach of these terms, fees already paid are not refunded, except where the law requires otherwise. This does not affect the refunds described on the [refunds and cancellation page](/refunds/) for ordinary cancellations."
+        },
+        {
+          "title": "Your data after termination",
+          "body": "Compression happens in your browser and your videos are never uploaded to us, so there are no video files for us to return or delete. When an account ends, we delete the account record and usage counters linked to it within a reasonable period, keeping only records we must retain for legal, tax or payment purposes."
+        }
+      ]
+    },
+    {
       "id": "changes-and-ending",
       "title": "Changes, ending your use and who these terms are with",
       "body": "The version of these terms on this page is the one that applies to your use.",
