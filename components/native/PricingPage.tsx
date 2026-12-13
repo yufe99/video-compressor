@@ -44,6 +44,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
   const [payTest, setPayTest] = useState(false);
   const [busy, setBusy] = useState("");
   const [currentPlan, setCurrentPlan] = useState("");
+  const [currentTier, setCurrentTier] = useState("");
   const [proUntil, setProUntil] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
   useEffect(() => {
@@ -54,7 +55,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
         await fetch("/api/pay/reconcile", { credentials: "same-origin", cache: "no-store" }).catch(() => null);
       }
       const me = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null);
-      if (me?.plan) { setCurrentPlan(me.plan); setProUntil(me.pro_until ?? null); if (me.plan === "pro") setNotice(""); }
+      if (me?.plan) { setCurrentPlan(me.plan); setCurrentTier(me.tier ?? ""); setProUntil(me.pro_until ?? null); if (me.plan === "pro") setNotice(""); }
       else if (new URLSearchParams(window.location.search).has("waffo_success")) setNotice("Payment received. If Pro does not appear in a minute, refresh this page.");
     })();
   }, []);
@@ -105,7 +106,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
           <section className="section" ref={plansSectionRef} aria-labelledby="plans-heading">
             <div className="wrap">
               <h2 id="plans-heading">{s.pricingComparable}</h2>
-              {currentPlan === "pro" ? <p role="status"><strong>Current plan: Pro</strong>{proUntil ? ` — active until ${new Date(proUntil).toLocaleDateString()}` : ""}. Unlimited compressions.</p> : null}
+              {currentPlan === "pro" ? <p role="status"><strong>Current plan: {currentTier === "yearly" ? "Pro Yearly — unlimited compressions" : "Pro Monthly — 200 compressions a month"}</strong>{proUntil ? ` — active until ${new Date(proUntil).toLocaleDateString()}` : ""}.</p> : null}
               {notice ? <p role="status">{notice}</p> : null}
               {plans?.body ? <p>{renderCopy(plans.body)}</p> : null}
 
@@ -118,11 +119,12 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   </p>
                   <p className="tier-note">For the occasional clip</p>
                   <ul>
-                    <li>20 compressions a month</li>
+                    <li>5 compressions a month</li>
                     <li>One file at a time</li>
-                    <li>Sources up to 1080p and 5 minutes</li>
-                    <li>Preset target sizes</li>
-                    <li>No watermark, no ads, nothing uploaded</li>
+                    <li>Output up to 720p, clips up to 5 minutes</li>
+                    <li>Preset target sizes (Discord, WhatsApp, Email)</li>
+                    <li>Small watermark on free output</li>
+                    <li>No ads, nothing uploaded</li>
                   </ul>
                   <a className="btn btn-primary" href="/">
                     {s.pricingFreeCta}
@@ -137,14 +139,15 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   </p>
                   <p className="tier-note">For people sending clips every week</p>
                   <ul>
-                    <li>No monthly count</li>
+                    <li>200 compressions a month</li>
                     <li>Up to 5 videos in one run</li>
                     <li>Sources up to 4K and 15 minutes</li>
-                    <li>Priority email support</li>
                     <li>Exact custom target size</li>
+                    <li>No watermark</li>
+                    <li>Priority email support</li>
                   </ul>
                   <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentPlan === "pro"} onClick={() => upgrade("monthly")}>
-                    {currentPlan === "pro" ? "Current plan: Pro" : payReady ? (payTest ? "Test checkout — $4.99/mo" : "Upgrade to Pro — $4.99/mo") : s.pricingComingSoon}
+                    {currentTier === "monthly" ? "Current plan: Pro Monthly" : currentTier === "yearly" ? "Current plan: Pro Yearly" : payReady ? (payTest ? "Test checkout — $4.99/mo" : "Upgrade to Pro — $4.99/mo") : s.pricingComingSoon}
                   </button>
                 </PlanCard>
 
@@ -160,14 +163,15 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   </p>
                   <p className="tier-note">For people who will use it all year</p>
                   <ul>
-                    <li>No monthly count</li>
-                    <li>Up to 5 videos in one run</li>
-                    <li>Sources up to 4K and 15 minutes</li>
-                    <li>Priority email support</li>
+                    <li>Unlimited compressions</li>
+                    <li>Up to 10 videos in one run</li>
+                    <li>Sources up to 4K and 30 minutes</li>
                     <li>Exact custom target size</li>
+                    <li>No watermark</li>
+                    <li>Priority email support</li>
                   </ul>
-                  <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentPlan === "pro"} onClick={() => upgrade("yearly")}>
-                    {currentPlan === "pro" ? "Current plan: Pro" : payReady ? (payTest ? "Test checkout — $39/yr" : "Upgrade to Pro — $39/yr") : s.pricingComingSoon}
+                  <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentTier === "yearly"} onClick={() => upgrade("yearly")}>
+                    {currentTier === "yearly" ? "Current plan: Pro Yearly" : payReady ? (payTest ? "Test checkout — $39/yr" : "Upgrade to Pro — $39/yr") : s.pricingComingSoon}
                   </button>
                 </PlanCard>
 
