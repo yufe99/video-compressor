@@ -84,6 +84,8 @@ type CompressToolProps = {
   plan: ToolPlan;
   onPlanChange?: (plan: ToolPlan) => void;
   offer: PaywallOffer | null;
+  initialTargetMb?: number;
+  initialResolution?: ResolutionChoice;
 };
 
 export default function CompressTool({
@@ -93,13 +95,15 @@ export default function CompressTool({
   plan,
   onPlanChange,
   offer,
+  initialTargetMb,
+  initialResolution,
 }: CompressToolProps) {
   const [file, setFile] = useState<File | null>(null);
   const [file2, setFile2] = useState<File | null>(null);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
-  const [targetMb, setTargetMb] = useState(10);
-  const [resolution, setResolution] = useState<ResolutionChoice>("original");
+  const [targetMb, setTargetMb] = useState(initialTargetMb ?? 10);
+  const [resolution, setResolution] = useState<ResolutionChoice>(initialResolution ?? "original");
   const [bitrate, setBitrate] = useState(800);
   const [preset, setPreset] = useState<PresetKey | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
