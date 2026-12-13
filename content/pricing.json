@@ -1,6 +1,6 @@
 {
   "title": "Video Compressor Pricing — Free and Pro",
-  "description": "Video Compressor pricing: Free $0 with 20 compressions a month, and Pro $9 a month or $90 a year. Every plan runs in your browser — nothing is uploaded.",
+  "description": "Video Compressor pricing: Free $0 with 20 compressions a month, and Pro $4.99 a month or $39 a year. Every plan runs in your browser — nothing is uploaded.",
   "route": "/pricing/",
   "frozen": true,
   "schema": {
@@ -9,7 +9,7 @@
       {
         "@type": "WebPage",
         "name": "Video Compressor Pricing",
-        "description": "Video Compressor pricing: Free $0 with 20 compressions a month, and Pro $9 a month or $90 a year. Every plan runs in your browser — nothing is uploaded.",
+        "description": "Video Compressor pricing: Free $0 with 20 compressions a month, and Pro $4.99 a month or $39 a year. Every plan runs in your browser — nothing is uploaded.",
         "url": "https://videocompressor.cc/pricing/",
         "image": "https://videocompressor.cc/images/derived/share/home-bench-hero.b30a48fe.1200x630.jpg"
       },
@@ -37,15 +37,15 @@
             "name": "What does Pro add over the free plan?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Pro raises the monthly allowance to 100 compressions, allows up to 5 videos in one run, raises the source ceiling to 4K and 60 minutes, switches the encoder to the hardware-accelerated path and unlocks an exact custom target size."
+              "text": "Pro removes the monthly count, allows up to 5 videos in one run, raises the source ceiling to 4K and 15 minutes, and unlocks an exact custom target size."
             }
           },
           {
             "@type": "Question",
-            "name": "How does Free compare to other compressors?",
+            "name": "Which plan should I choose?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "FreeConvert starts at $9.99 a month, Clideo $9 a month and VEED $12 a month; Free is $0, with nothing uploaded and no account."
+              "text": "Occasional clips: stay on Free. More than 20 clips a month, 4K sources, clips over 5 minutes or batch runs: Pro monthly. Compressing all year: Pro yearly at $39 works out cheapest."
             }
           },
           {
@@ -83,7 +83,7 @@
           {
             "@type": "Offer",
             "itemOffered": "Video Compressor Pro",
-            "description": "$9 a month.",
+            "description": "$4.99 a month.",
             "price": "9",
             "priceCurrency": "USD",
             "availability": "https://schema.org/InStock"
@@ -91,7 +91,7 @@
           {
             "@type": "Offer",
             "itemOffered": "Video Compressor Pro",
-            "description": "$90 a year, billed yearly.",
+            "description": "$39 a year, billed yearly.",
             "price": "90",
             "priceCurrency": "USD",
             "availability": "https://schema.org/InStock"
@@ -121,11 +121,11 @@
         },
         {
           "title": "Pro — for people sending clips every week",
-          "body": "$9 a month. One hundred compressions a month, up to 5 videos in one run, sources up to 4K and 60 minutes, the hardware-accelerated encoder, and an exact custom target size. This is the tier a visitor should land on."
+          "body": "$4.99 a month. No monthly count, up to 5 videos in one run, sources up to 4K and 15 minutes, and an exact custom target size. If you compress more than 20 clips a month, Pro pays for itself."
         },
         {
           "title": "Pro — for people who will use it all year",
-          "body": "$90 a year, billed yearly, which works out at about $7.50 a month. The same allowance as Pro monthly, billed once a year instead of twelve times."
+          "body": "$39 a year, billed yearly, which works out at about $3.25 a month — two months free against monthly. The same Pro allowance, billed once a year instead of twelve times."
         }
       ]
     },
@@ -139,7 +139,7 @@
         "rows": [
           {
             "recordKey": "monthly-allowance",
-            "cells": ["Compressions a month", "20", "100"]
+            "cells": ["Compressions a month", "20", "Unlimited"]
           },
           {
             "recordKey": "files-per-run",
@@ -151,11 +151,11 @@
           },
           {
             "recordKey": "clip-length",
-            "cells": ["Clip length", "Up to 5 minutes", "Up to 60 minutes"]
+            "cells": ["Clip length", "Up to 5 minutes", "Up to 15 minutes"]
           },
           {
             "recordKey": "encoding-path",
-            "cells": ["Encoding path", "Software, in your browser", "Hardware-accelerated, in your browser"]
+            "cells": ["Encoding path", "In your browser", "In your browser"]
           },
           {
             "recordKey": "target-size",
@@ -208,11 +208,11 @@
     },
     {
       "question": "What does Pro add over the free plan?",
-      "answer": "Pro raises the monthly allowance to 100 compressions, allows up to 5 videos in one run, raises the source ceiling to 4K and 60 minutes, switches the encoder to the hardware-accelerated path and unlocks an exact custom target size."
+      "answer": "Pro removes the monthly count, allows up to 5 videos in one run, raises the source ceiling to 4K and 15 minutes, and unlocks an exact custom target size."
     },
     {
-      "question": "How does Free compare to other compressors?",
-      "answer": "FreeConvert starts at $9.99 a month, Clideo $9 a month and VEED $12 a month; Free is $0, with nothing uploaded and no account."
+      "question": "Which plan should I choose?",
+      "answer": "Occasional clips: stay on Free. More than 20 clips a month, 4K sources, clips over 5 minutes or batch runs: Pro monthly. Compressing all year: Pro yearly at $39 works out cheapest."
     },
     {
       "question": "What does yearly billing change?",
