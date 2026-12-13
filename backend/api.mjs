@@ -286,16 +286,34 @@ async function googleCallback(request, env, url) {
 // --- Waffo subscription checkout -------------------------------------------
 // Sealed until owner runs /api/waffo/admin-setup (creates Pro monthly/yearly
 // subscription products + webhook in the Waffo store, setup record in R2).
-// Env: WAFFO_MERCHANT_ID (var), WAFFO_PRIVATE_KEY (secret, owner copies in),
-// WAFFO_STORE_ID (var, or ?storeId=STO_... on first admin-setup run).
+// Dual mode via WAFFO_ENVIRONMENT=test|prod (default test — Alexander:
+// test-mode verification before production, 2026-12-13):
+//   test: WAFFO_TEST_PRIVATE_KEY (secret) + WAFFO_TEST_STORE_ID (var),
+//         setup record R2 waffo/setup-test.json, test webhook (testMode:true).
+//         Test checkout/webhook credit ONLY the owner email, marked source=test.
+//   prod: WAFFO_PRIVATE_KEY (secret) + WAFFO_STORE_ID (var),
+//         setup record R2 waffo/setup-live.json, live webhook.
+// WAFFO_MERCHANT_ID is account-wide. Store ID may also come from
+// ?storeId=STO_... on the first admin-setup run of that mode.
 const WAFFO_OWNER = "yufe99@gmail.com";
-const WAFFO_SETUP_KEY = "waffo/setup-live.json";
+function waffoMode(env) {
+  const test = String(env.WAFFO_ENVIRONMENT || "test").trim().toLowerCase() !== "prod";
+  return {
+    test,
+    environment: test ? "test" : "prod",
+    privateKey: test ? env.WAFFO_TEST_PRIVATE_KEY : env.WAFFO_PRIVATE_KEY,
+    privateKeyName: test ? "WAFFO_TEST_PRIVATE_KEY" : "WAFFO_PRIVATE_KEY",
+    storeId: test ? env.WAFFO_TEST_STORE_ID : env.WAFFO_STORE_ID,
+    storeIdName: test ? "WAFFO_TEST_STORE_ID" : "WAFFO_STORE_ID",
+    setupKey: test ? "waffo/setup-test.json" : "waffo/setup-live.json",
+  };
+}
 const WAFFO_PRODUCTS = {
   monthly: { name: "Video Compressor Pro — monthly", amount: "4.99", billingPeriod: "monthly", days: 31 },
   yearly: { name: "Video Compressor Pro — yearly", amount: "39.00", billingPeriod: "yearly", days: 366 },
 };
-const waffoConfigured = (env) => Boolean(env.WAFFO_MERCHANT_ID && String(env.WAFFO_PRIVATE_KEY || "").trim());
-async function readWaffoSetup(env) { try { return await r2Json(env, WAFFO_SETUP_KEY); } catch { return null; } }
+const waffoConfigured = (env) => Boolean(env.WAFFO_MERCHANT_ID && String(waffoMode(env).privateKey || "").trim());
+async function readWaffoSetup(env) { try { return await r2Json(env, waffoMode(env).setupKey); } catch { return null; } }
 async function waffoReady(env) {
   if (!waffoConfigured(env)) return null;
   const setup = await readWaffoSetup(env);
@@ -310,7 +328,7 @@ async function waffoPost(env, path, bodyObj) {
   const ts = Math.floor(Date.now() / 1000).toString();
   const hash = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(bodyStr))).replace(/-/g, "+").replace(/_/g, "/");
   const hashB64 = hash + "=".repeat((4 - (hash.length % 4)) % 4);
-  const key = await crypto.subtle.importKey("pkcs8", waffoKeyBytes(env.WAFFO_PRIVATE_KEY), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const key = await crypto.subtle.importKey("pkcs8", waffoKeyBytes(waffoMode(env).privateKey), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
   const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(`POST\n${path}\n${ts}\n${hashB64}`));
   const sigB64 = btoa(String.fromCharCode(...new Uint8Array(sig)));
   const res = await fetch(`https://api.waffo.ai${path}`, {
@@ -326,16 +344,17 @@ async function waffoAdminSetup(request, env, url) {
   const session = await readSession(request, env);
   if (!session) return json({ error: "not_signed_in" }, 401);
   if (session.email.toLowerCase() !== WAFFO_OWNER) return json({ error: "forbidden" }, 403);
-  if (!waffoConfigured(env)) return json({ ok: false, error: "waffo_not_configured", hint: "Set WAFFO_PRIVATE_KEY secret (production key) on the Worker first." }, 503);
+  const mode = waffoMode(env);
+  if (!waffoConfigured(env)) return json({ ok: false, error: "waffo_not_configured", environment: mode.environment, hint: `Set ${mode.privateKeyName} secret (${mode.environment} key) on the Worker first.` }, 503);
   const existing = (await readWaffoSetup(env)) || {};
-  const storeId = url.searchParams.get("storeId") || env.WAFFO_STORE_ID || existing.store_id || null;
-  if (!storeId) return json({ ok: false, error: "store_id_required", hint: "Create a Waffo store for Video Compressor, then visit /api/waffo/admin-setup?storeId=STO_xxx signed in as owner." }, 503);
+  const storeId = url.searchParams.get("storeId") || mode.storeId || existing.store_id || null;
+  if (!storeId) return json({ ok: false, error: "store_id_required", environment: mode.environment, hint: `Set ${mode.storeIdName} var, or visit /api/waffo/admin-setup?storeId=STO_xxx signed in as owner.` }, 503);
   const products = { ...(existing.products || {}) };
   const createdNow = [];
   for (const [planKey, plan] of Object.entries(WAFFO_PRODUCTS)) {
     if (products[planKey]) continue;
     const created = await waffoPost(env, "/v1/actions/subscription-product/create-product", {
-      storeId, name: plan.name, billingPeriod: plan.billingPeriod,
+      storeId, name: mode.test ? `${plan.name} (test)` : plan.name, billingPeriod: plan.billingPeriod,
       prices: { USD: { amount: plan.amount, taxCategory: "saas" } },
       successUrl: "https://videocompressor.cc/pricing/?waffo_success=1",
     });
@@ -349,16 +368,16 @@ async function waffoAdminSetup(request, env, url) {
   if (!webhookRegistered) {
     const hook = await waffoPost(env, "/v1/actions/store/add-webhook", {
       storeId, channel: "http", url: "https://videocompressor.cc/api/waffo/webhook",
-      events: ["order.completed"], testMode: false,
+      events: ["order.completed"], testMode: mode.test,
     });
     if (hook.status >= 300) return json({ ok: false, step: "add_webhook", http_status: hook.status, response: hook.data }, 502);
     webhookRegistered = true;
   }
   const setup = { store_id: storeId, products, ready: Boolean(products.monthly && products.yearly),
     webhook_url: "https://videocompressor.cc/api/waffo/webhook", webhook_registered: webhookRegistered,
-    test_mode: false, at: new Date().toISOString() };
-  await r2Put(env, WAFFO_SETUP_KEY, setup);
-  return json({ ok: true, created_now: createdNow, setup });
+    environment: mode.environment, test_mode: mode.test, at: new Date().toISOString() };
+  await r2Put(env, mode.setupKey, setup);
+  return json({ ok: true, environment: mode.environment, test_mode: mode.test, created_now: createdNow, setup });
 }
 
 async function waffoCheckout(request, env) {
@@ -369,22 +388,27 @@ async function waffoCheckout(request, env) {
   const alias = { pro: "monthly", "pro-annual": "yearly", annual: "yearly" };
   const planKey = alias[body.plan] || body.plan || "monthly";
   if (!WAFFO_PRODUCTS[planKey]) return json({ error: "unknown_plan" }, 400);
+  const mode = waffoMode(env);
+  if (mode.test && session.email.toLowerCase() !== WAFFO_OWNER) {
+    return json({ error: "test_mode_owner_only", environment: "test" }, 403);
+  }
   const setup = await waffoReady(env);
-  if (!setup) return json({ error: "store_not_ready" }, 503);
+  if (!setup) return json({ error: "store_not_ready", environment: mode.environment }, 503);
   const orderId = `ord_${Date.now().toString(36)}_${crypto.randomUUID().slice(0, 8)}`;
   const order = { id: orderId, email: session.email.toLowerCase(), plan: planKey,
-    amount: WAFFO_PRODUCTS[planKey].amount, status: "pending", created_at: new Date().toISOString() };
+    amount: WAFFO_PRODUCTS[planKey].amount, status: "pending", created_at: new Date().toISOString(),
+    environment: mode.environment, test_mode: mode.test, source: mode.test ? "test" : "waffo" };
   await r2Put(env, `waffo/orders/${orderId}.json`, order);
   const sess = await waffoPost(env, "/v1/actions/checkout/create-session", {
     productId: setup.products[planKey], currency: "USD", buyerEmail: order.email,
-    orderMerchantExternalId: orderId, metadata: { plan: planKey, email: order.email },
+    orderMerchantExternalId: orderId, metadata: { plan: planKey, email: order.email, environment: mode.environment },
   });
   const d = unwrap(sess.data);
   const checkoutUrl = d && (d.checkoutUrl || (d.session && d.session.checkoutUrl));
   if (sess.status >= 300 || !checkoutUrl) return json({ error: "checkout_failed", http_status: sess.status, response: sess.data }, 502);
   order.waffo_session_id = d.sessionId || null;
   await r2Put(env, `waffo/orders/${orderId}.json`, order);
-  return json({ checkout_url: checkoutUrl, order_id: orderId, plan: planKey });
+  return json({ checkout_url: checkoutUrl, order_id: orderId, plan: planKey, environment: mode.environment, test_mode: mode.test });
 }
 
 // Waffo platform public keys (from official SDK; test then production).
@@ -393,30 +417,30 @@ const WAFFO_WEBHOOK_KEYS = [
   "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAz+xApdTIb4ua+DgZKQ54iBsD82ybyhGCLRETONW4Jgbb3A8DUM1LqBk6r/CmTOCHqLalTQHNigvP3R5zkDNXiRJz6gA4MJ/+8K0+mnEE2RISQzN+Qu65TNd6svb+INm/kMaftY4uIXr6y6kchtTJdwnQhcKdAL2v7h7IFnkVelQsKxDdb2PqX8xX/qwd01iXvMcpCCaXovUwZsxH2QN5ZKBTseJivbhUeyJCco4fdUyxOMHe2ybCVhyvim2uxAl1nkvL5L8RCWMCAV55LLo09OhmLahz/DYNu13YLVP6dvIT09ZFBYU6Owj1NxdinTynlJCFS9VYwBgmftosSE1UdwIDAQAB",
 ];
 async function verifyWaffoWebhook(raw, header) {
-  if (!header) return false;
+  // Returns "test"/"prod" by which platform key verifies, or null.
+  if (!header) return null;
   let t = "", v1 = "";
   for (const pair of header.split(",")) { const i = pair.indexOf("="); if (i < 0) continue;
     const k = pair.slice(0, i).trim(), v = pair.slice(i + 1).trim();
     if (k === "t") t = v; else if (k === "v1") v1 = v; }
-  if (!t || !v1) return false;
+  if (!t || !v1) return null;
   const ts = Number(t);
-  if (!Number.isNaN(ts) && Math.abs(Date.now() - ts) > 5 * 60 * 1000) return false;
-  let sig; try { sig = waffoKeyBytes(v1); } catch { return false; }
-  for (const pem of WAFFO_WEBHOOK_KEYS) {
+  if (!Number.isNaN(ts) && Math.abs(Date.now() - ts) > 5 * 60 * 1000) return null;
+  let sig; try { sig = waffoKeyBytes(v1); } catch { return null; }
+  for (let i = 0; i < WAFFO_WEBHOOK_KEYS.length; i++) {
     try {
-      const key = await crypto.subtle.importKey("spki", waffoKeyBytes(pem), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-      if (await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, sig, new TextEncoder().encode(`${t}.${raw}`))) return true;
+      const key = await crypto.subtle.importKey("spki", waffoKeyBytes(WAFFO_WEBHOOK_KEYS[i]), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+      if (await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, sig, new TextEncoder().encode(`${t}.${raw}`))) return i === 0 ? "test" : "prod";
     } catch { /* next key */ }
   }
-  return false;
+  return null;
 }
 
 async function waffoWebhook(request, env) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const raw = await request.text();
-  if (!(await verifyWaffoWebhook(raw, request.headers.get("X-Waffo-Signature")))) {
-    return new Response("invalid signature", { status: 401 });
-  }
+  const hookEnv = await verifyWaffoWebhook(raw, request.headers.get("X-Waffo-Signature"));
+  if (!hookEnv) return new Response("invalid signature", { status: 401 });
   let evt; try { evt = JSON.parse(raw); } catch { return new Response("bad json", { status: 400 }); }
   const type = evt.eventType || request.headers.get("X-Waffo-Event") || evt.type || "";
   const done = (result, extra = {}) => json({ received: true, result, ...extra });
@@ -425,7 +449,7 @@ async function waffoWebhook(request, env) {
   const externalId = d.orderMerchantExternalId || d.merchantExternalId || (d.order && d.order.merchantExternalId) || evt.orderMerchantExternalId || null;
   const eventId = evt.id || d.orderId || externalId;
   if (eventId) {
-    const dedupKey = `waffo/dedup/${encodeURIComponent(eventId)}.json`;
+    const dedupKey = `waffo/dedup/${hookEnv}-${encodeURIComponent(eventId)}.json`;
     if (await r2Json(env, dedupKey).catch(() => null)) return done("duplicate");
     await r2Put(env, dedupKey, { at: new Date().toISOString(), type });
   }
@@ -435,25 +459,33 @@ async function waffoWebhook(request, env) {
   const email = (order?.email || d.buyerEmail || meta.email || "").toLowerCase();
   const planKey = order?.plan || meta.plan || (String(d.amount || d.chargedAmount || "").startsWith("39") ? "yearly" : "monthly");
   if (!email || !WAFFO_PRODUCTS[planKey]) return done("no_buyer_or_plan", { warning: "no_buyer_or_plan" });
+  // Test-mode payments credit only the owner, so a test checkout can never
+  // hand a real visitor a free Pro. Marked source=test for easy cleanup.
+  if (hookEnv === "test" && email !== WAFFO_OWNER) return done("ignored_test_non_owner", { environment: "test" });
   const user = (await r2Json(env, userKey(email))) ?? { email, plan: "free", created_at: new Date().toISOString() };
   const base = Math.max(Date.now(), user.pro_until || 0);
   user.plan = "pro";
   user.pro_until = base + WAFFO_PRODUCTS[planKey].days * 24 * 3600 * 1000;
   user.waffo_plan = planKey;
+  user.pro_source = hookEnv === "test" ? "test" : "waffo";
+  user.pro_environment = hookEnv;
   user.updated_at = new Date().toISOString();
   await r2Put(env, userKey(email), user);
   if (order) { order.status = "credited"; order.credited_at = new Date().toISOString();
     await r2Put(env, `waffo/orders/${order.id}.json`, order); }
-  return done("credited", { plan: planKey, pro_until: user.pro_until });
+  return done("credited", { plan: planKey, pro_until: user.pro_until, environment: hookEnv, source: user.pro_source });
 }
 
 // --- Payments -------------------------------------------------------------
 async function payStatus(env) {
+  const mode = waffoMode(env);
   const setup = await waffoReady(env);
   return json({
     keysBound: waffoConfigured(env),
     ready: Boolean(setup),
-    mode: setup ? "live" : "setup",
+    environment: mode.environment,
+    test_mode: mode.test,
+    mode: setup ? (mode.test ? "test" : "live") : "setup",
     provider: "waffo",
     project: env.SHIPSITE_PROJECT_ID ?? null,
     products: setup ? Object.keys(WAFFO_PRODUCTS) : [],
