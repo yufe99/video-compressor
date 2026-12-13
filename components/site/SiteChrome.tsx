@@ -13,6 +13,7 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { normalizeRoutePath, type Route, type SiteConfig } from "../../lib/site-config";
 import { uiStringsFor } from "../../lib/ui-strings";
+import { AccountArea } from "../AccountArea";
 
 export function SiteHeader({
   config,
@@ -57,6 +58,7 @@ export function SiteHeader({
         </ul>
 
         <div className="site-header__actions">
+          <AccountArea />
           {isHome ? (
             <a className="btn btn--primary site-header__cta" href="#tool">
               {s.startReady}
@@ -103,6 +105,7 @@ export function SiteHeader({
               </li>
             </ul>
           </nav>
+          <AccountArea layout="list" />
           <a className="btn btn--primary site-header__drawer-cta" href={isHome ? "#tool" : "/#tool"}>
             {s.startReady}
           </a>
