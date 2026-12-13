@@ -95,8 +95,8 @@ function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Tra
   let width = 0;
   let height = 0;
   if (tkhd && tkhd.end - tkhd.start >= 84) {
-    width = readU32(buf, tkhd.start + 76) / 65536;
-    height = readU32(buf, tkhd.start + 80) / 65536;
+    width = readU32(buf, tkhd.end - 8) / 65536;
+    height = readU32(buf, tkhd.end - 4) / 65536;
   }
   track.width = Math.round(width) || 1920;
   track.height = Math.round(height) || 1080;
@@ -118,7 +118,10 @@ function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Tra
           : `This video track uses ${entryType}, which this browser cannot decode.`,
       );
     }
-    const avcC = findChild(buf, entryBox, entryType === "hvc1" ? "hvcC" : "avcC");
+    // VisualSampleEntry has a fixed 78-byte header before child boxes
+    // (avcC/hvcC); walking from the payload start misreads width/height
+    // as a box size and never finds the decoder configuration.
+    const avcC = findBox(buf, entryBox.start + 78, entryBox.end, entryType === "hvc1" ? "hvcC" : "avcC");
     if (!avcC) throw new DemuxError("file-corrupt", "This video track has no decoder configuration.");
     track.description = buf.slice(avcC.boxStart, avcC.end);
     track.codec = entryType === "hvc1" ? "hvc1.1.6.L93.B0" : avcCodecString(buf.slice(avcC.start, avcC.end));
@@ -134,31 +137,34 @@ function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Tra
     if (entryType !== "mp4a" && entryType !== "enca") {
       return track; // unsupported audio track: video-only output is still honest
     }
-    const esds = findChild(buf, entryBox, "esds");
+    // AudioSampleEntry (version 0) has a fixed 28-byte header before esds.
+    const esds = findBox(buf, entryBox.start + 28, entryBox.end, "esds");
     if (!esds) return track;
     track.description = buf.slice(esds.boxStart, esds.end);
     track.codec = "mp4a.40.2";
     if (entryBox.end - entryBox.start >= 28) {
-      track.channels = readU16(buf, entryBox.end - 16) || 2;
-      track.sampleRate = readU32(buf, entryBox.end - 8) >>> 16 || 48000;
+      track.channels = readU16(buf, entryBox.start + 16) || 2;
+      track.sampleRate = readU32(buf, entryBox.start + 24) >>> 16 || 48000;
     }
   }
 
   // stts: sample decode times
   const stts = findChild(buf, stbl, "stts");
-  const sampleCount = readU32(buf, stts!.start + 4);
-  const dts: number[] = new Array(sampleCount);
+  if (!stts) throw new DemuxError("file-corrupt", "This video file has no sample timing table.");
+  const sttsEntries = readU32(buf, stts.start + 4);
+  const dts: number[] = [];
   let t = 0;
-  let p = stts!.start + 8;
-  for (let i = 0; i < sampleCount; i++) {
+  let p = stts.start + 8;
+  for (let i = 0; i < sttsEntries; i++) {
     const count = readU32(buf, p);
     const delta = readU32(buf, p + 4);
     for (let c = 0; c < count; c++) {
-      dts[i + c] = t;
+      dts.push(t);
       t += delta;
     }
     p += 8;
   }
+  const sampleCount = dts.length;
 
   // stsz: sample sizes
   const stsz = findChild(buf, stbl, "stsz");
@@ -170,20 +176,19 @@ function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Tra
   if (baseSize > 0) {
     for (let i = 0; i < sampleCount; i++) sizes[i] = baseSize;
   } else {
-    p = sizeBox.start + 8;
+    p = sizeBox.start + 12; // version/flags, sample_size, sample_count, then entries
     for (let i = 0; i < sampleCount; i++) sizes[i] = readU32(buf, p + i * 4);
   }
 
   // stss: sync samples (1-based)
-  const key: boolean[] = new Array(sampleCount).fill(true);
   const stss = findChild(buf, stbl, "stss");
+  const key: boolean[] = new Array(sampleCount).fill(!stss);
   if (stss) {
     const n = readU32(buf, stss.start + 4);
     p = stss.start + 8;
     for (let i = 0; i < n; i++) {
       const s = readU32(buf, p + i * 4) - 1;
       if (s >= 0 && s < sampleCount) key[s] = true;
-      else key.fill(true, 0, sampleCount);
     }
   }
 
@@ -200,18 +205,16 @@ function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Tra
     chunkOffsets[i] = co64 ? readU32(buf, p + i * 8) * 0x100000000 + readU32(buf, p + i * 8 + 4) : readU32(buf, p + i * 4);
   }
   const entries = readU32(buf, stsc.start + 4);
-  const perChunk: number[] = new Array(numChunks);
-  let prevFirst = 0;
+  const perChunk: number[] = new Array(numChunks).fill(0);
+  let prevFirst = 0; // 0-based chunk index the previous entry starts at
   let prevPer = 0;
-  let idx = 0;
   p = stsc.start + 8;
   for (let e = 0; e < entries; e++) {
-    const first = readU32(buf, p);
+    const first = Math.max(0, readU32(buf, p) - 1); // first_chunk is 1-based
     const per = readU32(buf, p + 4);
     for (let c = prevFirst; c < Math.min(first, numChunks); c++) perChunk[c] = prevPer;
     prevFirst = first;
     prevPer = per;
-    idx = e;
     p += 12;
   }
   for (let c = prevFirst; c < numChunks; c++) perChunk[c] = prevPer;
@@ -323,9 +326,11 @@ function readVintId(buf: Uint8Array, p: number): { id: number; len: number } {
     mask >>= 1;
     len++;
   }
-  let id = first & (mask - 1);
+  // Element IDs keep their marker bits (0x1A45DFA3, 0x18538067, ...);
+  // stripping them makes every ID miss the constants below.
+  let id = first;
   for (let i = 1; i < len; i++) id = (id << 8) | buf[p + i];
-  return { id, len };
+  return { id: id >>> 0, len };
 }
 
 function readVintSize(buf: Uint8Array, p: number): { value: number; len: number } {
@@ -350,9 +355,13 @@ function* ebmlChildren(buf: Uint8Array, from: number, to: number): Generator<Ebm
     const size = readVintSize(buf, p + id.len);
     if (size.len === 0) break;
     const dataStart = p + id.len + size.len;
-    if (dataStart + size.value > to) break;
-    yield { id: id.id, data: buf.slice(dataStart, dataStart + size.value) };
-    p = dataStart + size.value;
+    // An all-ones size is EBML "unknown size" (common for Segment/Cluster):
+    // the element runs to the end of its parent.
+    const unknown = size.value === 2 ** (7 * size.len) - 1;
+    const dataLen = unknown ? to - dataStart : size.value;
+    if (dataLen < 0 || dataStart + dataLen > to) break;
+    yield { id: id.id, data: buf.slice(dataStart, dataStart + dataLen) };
+    p = dataStart + dataLen;
   }
 }
 
@@ -364,10 +373,10 @@ function ebmlUint(node: EbmlNode): number {
 
 function ebmlFloat(node: EbmlNode): number {
   if (node.data.length === 4) {
-    return new DataView(node.data.buffer, node.data.byteOffset, 4).getFloat32(0, true);
+    return new DataView(node.data.buffer, node.data.byteOffset, 4).getFloat32(0, false);
   }
   if (node.data.length === 8) {
-    return new DataView(node.data.buffer, node.data.byteOffset, 8).getFloat64(0, true);
+    return new DataView(node.data.buffer, node.data.byteOffset, 8).getFloat64(0, false);
   }
   return 0;
 }
@@ -381,6 +390,7 @@ function ebmlString(node: EbmlNode): string {
 }
 
 type WebMTrack = {
+  trackNumber: number;
   kind: "video" | "audio";
   codec: string;
   description: Uint8Array | null;
@@ -407,7 +417,7 @@ function demuxWebm(buf: Uint8Array): Demuxed {
     throw new DemuxError("format-unsupported", "This file is not a WebM video.");
   }
   let timecodeScale = 1000000;
-  let durationUs = 0;
+  let durationRaw = 0;
   const webmTracks = new Map<number, WebMTrack>();
   const samplesByTrack = new Map<number, Sample[]>();
   let durationFromClusters = 0;
@@ -418,7 +428,7 @@ function demuxWebm(buf: Uint8Array): Demuxed {
         if (seg.id === EBML_INFO) {
           for (const c of ebmlChildren(seg.data, 0, seg.data.length)) {
             if (c.id === EBML_TIMECODESCALE) timecodeScale = ebmlUint(c) || 1000000;
-            if (c.id === EBML_DURATION) durationUs = Math.round(ebmlFloat(c) * 1000);
+            if (c.id === EBML_DURATION) durationRaw = ebmlFloat(c);
           }
         } else if (seg.id === EBML_TRACKS) {
           for (const entry of ebmlChildren(seg.data, 0, seg.data.length)) {
@@ -473,14 +483,17 @@ function demuxWebm(buf: Uint8Array): Demuxed {
           for (const c of ebmlChildren(seg.data, 0, seg.data.length)) {
             if (c.id === EBML_TIMECODE) clusterTc = ebmlUint(c);
             else if (c.id === EBML_SIMPLEBLOCK || c.id === EBML_BLOCKGROUP) {
-              const blocks = c.id === EBML_SIMPLEBLOCK ? [c.data] : c.data;
-              const blockList = c.id === EBML_SIMPLEBLOCK ? [c] : ebmlChildren(c.data, 0, c.data.length).filter((b) => b.id === EBML_BLOCK).map((b) => ({ id: b.id, data: b.data }));
-              for (const b of blockList as EbmlNode[]) {
+              const blockList: EbmlNode[] = [];
+              if (c.id === EBML_SIMPLEBLOCK) blockList.push(c);
+              else for (const b of ebmlChildren(c.data, 0, c.data.length)) if (b.id === EBML_BLOCK) blockList.push(b);
+              for (const b of blockList) {
                 if (b.data.length < 4) continue;
-                const track = b.data[0];
-                const tcDelta = readI16(b.data, 1);
-                const flags = b.data[3];
-                let payload = b.data.subarray(4);
+                const trackVint = readVintSize(b.data, 0);
+                if (trackVint.len === 0 || b.data.length < trackVint.len + 3) continue;
+                const track = trackVint.value;
+                const tcDelta = readI16(b.data, trackVint.len);
+                const flags = b.data[trackVint.len + 2];
+                let payload = b.data.subarray(trackVint.len + 3);
                 // lacing
                 const lacing = (flags & 0x06) >> 1;
                 let frames: Uint8Array[] = [];
@@ -534,9 +547,8 @@ function demuxWebm(buf: Uint8Array): Demuxed {
   if (webmTracks.size === 0) throw new DemuxError("file-corrupt", "This WebM file has no tracks.");
   let video: Track | null = null;
   let audio: Track | null = null;
-  let trackIdx = 0;
   for (const tr of webmTracks.values()) {
-    const samples = samplesByTrack.get(trackIdx) || [];
+    const samples = samplesByTrack.get(tr.trackNumber) || [];
     const fc = webmCodec(tr);
     if (!fc) continue;
     const t: Track = {
@@ -562,14 +574,13 @@ function demuxWebm(buf: Uint8Array): Demuxed {
     } else {
       audio = t;
     }
-    trackIdx++;
   }
   if (!video) throw new DemuxError("file-corrupt", "This WebM file has no video track.");
   if (!audio) {
     const t = emptyTrack("audio");
     audio = t;
   }
-  const duration = durationUs || durationFromClusters || video.durationUs;
+  const duration = Math.round((durationRaw * timecodeScale) / 1000) || durationFromClusters || video.durationUs;
   return { container: "webm", video, audio, durationUs: duration };
 }
 
