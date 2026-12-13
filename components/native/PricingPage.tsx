@@ -41,9 +41,10 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
   const comparison = sections.find((sec) => sec.id === "comparison");
   const faq = content.faq ?? [];
   const [payReady, setPayReady] = useState(false);
+  const [payTest, setPayTest] = useState(false);
   const [busy, setBusy] = useState("");
   useEffect(() => {
-    fetch("/api/pay/status").then((r) => r.json()).then((d) => setPayReady(Boolean(d.ready))).catch(() => {});
+    fetch("/api/pay/status").then((r) => r.json()).then((d) => { setPayReady(Boolean(d.ready)); setPayTest(Boolean(d.test_mode)); }).catch(() => {});
   }, []);
   async function upgrade(plan: string) {
     setBusy(plan);
@@ -129,7 +130,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>Exact custom target size</li>
                   </ul>
                   <button type="button" className="btn btn-primary" disabled={!payReady || busy !== ""} onClick={() => upgrade("monthly")}>
-                    {payReady ? "Upgrade to Pro — $4.99/mo" : s.pricingComingSoon}
+                    {payReady ? (payTest ? "Test checkout — $4.99/mo" : "Upgrade to Pro — $4.99/mo") : s.pricingComingSoon}
                   </button>
                 </PlanCard>
 
@@ -152,7 +153,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>Exact custom target size</li>
                   </ul>
                   <button type="button" className="btn btn-primary" disabled={!payReady || busy !== ""} onClick={() => upgrade("yearly")}>
-                    {payReady ? "Upgrade to Pro — $39/yr" : s.pricingComingSoon}
+                    {payReady ? (payTest ? "Test checkout — $39/yr" : "Upgrade to Pro — $39/yr") : s.pricingComingSoon}
                   </button>
                 </PlanCard>
 
