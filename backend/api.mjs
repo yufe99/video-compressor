@@ -55,35 +55,31 @@ export const PLANS = [
   {
     id: "pro",
     name: "Pro",
-    priceMonthly: 9,
-    priceYearly: 90,
-    limits: { compressionsPerMonth: 100, maxResolution: "4K", maxMinutes: 60, filesPerRun: 5 },
-    features: ["100 compressions a month", "Up to 5 videos in one run", "Sources up to 4K and 60 minutes", "Hardware-accelerated encoder", "Exact custom target size"],
+    priceMonthly: 4.99,
+    priceYearly: 39,
+    limits: { compressionsPerMonth: null, maxResolution: "4K", maxMinutes: 15, filesPerRun: 5 },
+    features: ["Unlimited compressions", "Up to 5 videos in one run", "Sources up to 4K and 15 minutes", "Exact custom target size"],
   },
   {
     id: "pro-annual",
     name: "Pro (annual)",
-    priceMonthly: 7.5,
-    priceYearly: 90,
-    limits: { compressionsPerMonth: 100, maxResolution: "4K", maxMinutes: 60, filesPerRun: 5 },
-    features: ["100 compressions a month", "Up to 5 videos in one run", "Sources up to 4K and 60 minutes", "Hardware-accelerated encoder", "Exact custom target size"],
+    priceMonthly: 3.25,
+    priceYearly: 39,
+    limits: { compressionsPerMonth: null, maxResolution: "4K", maxMinutes: 15, filesPerRun: 5 },
+    features: ["Unlimited compressions", "Up to 5 videos in one run", "Sources up to 4K and 15 minutes", "Exact custom target size"],
   },
 ];
 
 export const ENTRY_OFFER = {
   id: "pro",
   tierId: "pro",
-  button: "Start Pro — $9/mo",
-  terms: "$9/month, billed monthly. Cancel anytime.",
+  button: "Start Pro — $4.99/mo",
+  terms: "$4.99/month or $39/year. Cancel anytime.",
   href: "/api/pay/checkout?plan=pro",
 };
 
 export function paymentsConnected(env) {
   return Boolean(env.PAYMENT_PROVIDER && (env.STRIPE_SECRET_KEY || env.PAYMENT_SECRET_KEY));
-}
-
-export function googleConnected(env) {
-  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 }
 
 // --- Contact ---------------------------------------------------------------
@@ -120,36 +116,170 @@ async function contact(request, env) {
 }
 
 // --- Auth ------------------------------------------------------------------
-function sessionCookie(sid) {
-  return new Headers({ "set-cookie": `sid=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800` });
+// Google OAuth + HMAC session cookie. Users and monthly usage live as JSON
+// objects in the R2 contact bucket (no D1/KV bound on this account).
+// plan/pro_until are the entitlement fields a payment webhook will set.
+const SESSION_COOKIE = "vc_session";
+const HINT_COOKIE = "shipsite_session_hint";
+const FREE_MONTHLY = 20;
+
+export function googleConnected(env) {
+  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.SESSION_SECRET);
+}
+
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64urlJson = (obj) => b64url(new TextEncoder().encode(JSON.stringify(obj)));
+function unb64url(str) {
+  const pad = str.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (str.length % 4)) % 4);
+  return Uint8Array.from(atob(pad), (c) => c.charCodeAt(0));
+}
+async function hmac(env, data) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.SESSION_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return b64url(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data)));
+}
+async function makeSession(env, email) {
+  const payload = b64urlJson({ email, exp: Date.now() + 30 * 24 * 3600 * 1000 });
+  return `${payload}.${await hmac(env, payload)}`;
+}
+async function readSession(request, env) {
+  if (!env.SESSION_SECRET) return null;
+  const cookie = request.headers.get("cookie") ?? "";
+  let token = null;
+  for (const part of cookie.split(";")) {
+    const [k, ...v] = part.trim().split("=");
+    if (k === SESSION_COOKIE) token = decodeURIComponent(v.join("="));
+  }
+  if (!token || !token.includes(".")) return null;
+  const [payload, sig] = token.split(".");
+  if ((await hmac(env, payload)) !== sig) return null;
+  try {
+    const data = JSON.parse(new TextDecoder().decode(unb64url(payload)));
+    if (!data.email || data.exp < Date.now()) return null;
+    return data;
+  } catch { return null; }
+}
+function sessionCookies(token) {
+  return [
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${30 * 24 * 3600}`,
+    `${HINT_COOKIE}=1; Path=/; Secure; SameSite=Lax; Max-Age=${30 * 24 * 3600}`,
+  ];
+}
+function clearCookies() {
+  return [
+    `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
+    `${HINT_COOKIE}=; Path=/; Secure; SameSite=Lax; Max-Age=0`,
+    `sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`,
+  ];
+}
+const userKey = (email) => `users/${encodeURIComponent(email.toLowerCase())}.json`;
+const monthKey = (email) => `usage/${encodeURIComponent(email.toLowerCase())}/${new Date().toISOString().slice(0, 7)}.json`;
+async function r2Json(env, key) {
+  if (!env.CONTACT_BUCKET) return null;
+  const obj = await env.CONTACT_BUCKET.get(key);
+  return obj ? JSON.parse(await obj.text()) : null;
+}
+async function r2Put(env, key, value) {
+  await env.CONTACT_BUCKET.put(key, JSON.stringify(value), { httpMetadata: { contentType: "application/json" } });
+}
+function planOf(user) {
+  if (user?.plan === "pro" && (!user.pro_until || user.pro_until > Date.now())) return "pro";
+  return "free";
+}
+async function usageOf(env, email) {
+  const rec = await r2Json(env, monthKey(email));
+  return { used: rec?.used ?? 0, limit: FREE_MONTHLY, month: new Date().toISOString().slice(0, 7) };
 }
 
 async function authMe(request, env) {
-  if (!env.DB) return json({ error: "auth_not_configured" }, 503);
-  const sid = new URL(request.url).searchParams.get("sid") ?? parseSidCookie(request);
-  if (!sid) return json({ error: "no_session" }, 401);
-  const row = await env.DB.prepare("SELECT email, plan, expires_at FROM shipsite_auth_sessions WHERE sid = ?").bind(sid).first();
-  if (!row || Number(row.expires_at) < Date.now()) {
-    return json({ error: "no_session" }, 401);
-  }
-  return json({ email: row.email, plan: row.plan });
-}
-
-function parseSidCookie(request) {
-  const cookie = request.headers.get("cookie") ?? "";
-  for (const part of cookie.split(";")) {
-    const [k, ...v] = part.trim().split("=");
-    if (k === "sid") return decodeURIComponent(v.join("="));
-  }
-  return null;
+  const session = await readSession(request, env);
+  if (!session) return json({ signedIn: false, error: "no_session" }, 401);
+  const user = (await r2Json(env, userKey(session.email))) ?? { email: session.email, plan: "free" };
+  const plan = planOf(user);
+  return json({
+    signedIn: true,
+    user: { email: user.email, name: user.name ?? null, picture: user.picture ?? null },
+    plan,
+    subscription: plan === "pro",
+    usage: plan === "pro" ? { used: (await usageOf(env, user.email)).used, limit: null } : await usageOf(env, user.email),
+  });
 }
 
 async function logout(request, env) {
-  const sid = parseSidCookie(request);
-  if (sid && env.DB) {
-    await env.DB.prepare("DELETE FROM shipsite_auth_sessions WHERE sid = ?").bind(sid).run();
+  const headers = new Headers();
+  for (const c of clearCookies()) headers.append("set-cookie", c);
+  if (wantsBrowser(request) && request.headers.get("x-requested-with") !== "fetch") {
+    headers.set("location", new URL("/", request.url).toString());
+    return new Response(null, { status: 303, headers });
   }
-  return json({ ok: true }, 200, { "set-cookie": "sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" });
+  headers.set("content-type", "application/json; charset=utf-8");
+  return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+}
+
+async function usageConsume(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const session = await readSession(request, env);
+  if (!session) return json({ error: "auth_required" }, 401);
+  let body = {};
+  try { body = await request.json(); } catch { /* default 1 */ }
+  const count = Math.max(1, Math.min(5, Number(body.count) || 1));
+  const user = (await r2Json(env, userKey(session.email))) ?? { email: session.email, plan: "free" };
+  const plan = planOf(user);
+  const usage = await usageOf(env, session.email);
+  if (plan === "free" && usage.used + count > FREE_MONTHLY) {
+    return json({ error: "free_limit_reached", plan, usage }, 402);
+  }
+  const next = { used: usage.used + count, updated_at: new Date().toISOString() };
+  await r2Put(env, monthKey(session.email), next);
+  return json({ ok: true, plan, usage: { used: next.used, limit: plan === "pro" ? null : FREE_MONTHLY } });
+}
+
+async function googleCallback(request, env, url) {
+  const code = url.searchParams.get("code");
+  const state = url.searchParams.get("state");
+  const cookie = request.headers.get("cookie") ?? "";
+  let expected = null, returnTo = "/";
+  for (const part of cookie.split(";")) {
+    const [k, ...v] = part.trim().split("=");
+    if (k === "vc_oauth_state") {
+      try { const d = JSON.parse(new TextDecoder().decode(unb64url(decodeURIComponent(v.join("="))))); expected = d.state; returnTo = d.returnTo || "/"; } catch { /* invalid */ }
+    }
+  }
+  if (!code || !state || state !== expected) return json({ error: "oauth_state_invalid" }, 400);
+  if (!googleConnected(env)) return json({ error: "google_auth_not_configured" }, 400);
+  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code,
+      client_id: env.GOOGLE_CLIENT_ID,
+      client_secret: env.GOOGLE_CLIENT_SECRET,
+      redirect_uri: `${url.origin}/api/auth/google/callback`,
+      grant_type: "authorization_code",
+    }),
+  });
+  if (!tokenRes.ok) return json({ error: "google_token_exchange_failed" }, 502);
+  const tokens = await tokenRes.json();
+  const infoRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+    headers: { authorization: `Bearer ${tokens.access_token}` },
+  });
+  if (!infoRes.ok) return json({ error: "google_userinfo_failed" }, 502);
+  const info = await infoRes.json();
+  if (!info.email || info.email_verified === false) return json({ error: "google_email_unverified" }, 403);
+  const existing = await r2Json(env, userKey(info.email));
+  const user = {
+    email: info.email.toLowerCase(),
+    name: info.name ?? null,
+    picture: info.picture ?? null,
+    plan: existing?.plan ?? "free",
+    pro_until: existing?.pro_until ?? null,
+    created_at: existing?.created_at ?? new Date().toISOString(),
+    last_login_at: new Date().toISOString(),
+  };
+  await r2Put(env, userKey(user.email), user);
+  const headers = new Headers({ location: new URL(returnTo.startsWith("/") ? returnTo : "/", url.origin).toString() });
+  for (const c of sessionCookies(await makeSession(env, user.email))) headers.append("set-cookie", c);
+  headers.append("set-cookie", "vc_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+  return new Response(null, { status: 302, headers });
 }
 
 // --- Payments -------------------------------------------------------------
@@ -243,32 +373,30 @@ export async function handleApi(request, env) {
   if (path === "/api/auth/config") {
     return json({ sign_in_ready: googleConnected(env), google: googleConnected(env) ? { clientId: env.GOOGLE_CLIENT_ID } : null });
   }
-  if (path === "/api/auth/google/start") {
-    if (!googleConnected(env)) {
+  if (path === "/api/auth/google/start" || path === "/api/auth/google") {
+    if (!env.GOOGLE_CLIENT_ID) {
       if (wantsBrowser(request)) return Response.redirect(new URL("/?sign_in=google_auth_not_configured", request.url).toString(), 302);
       return json({ error: "google_auth_not_configured" }, 409);
     }
-    const redirect = new URL("/api/auth/google/callback", request.url);
-    redirect.searchParams.set("state", crypto.randomUUID());
+    const state = crypto.randomUUID();
+    const returnTo = url.searchParams.get("returnTo") || "/";
     const google = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     google.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
-    google.searchParams.set("redirect_uri", `${request.url.origin}/api/auth/google/callback`);
+    google.searchParams.set("redirect_uri", `${url.origin}/api/auth/google/callback`);
     google.searchParams.set("response_type", "code");
     google.searchParams.set("scope", "openid email profile");
-    google.searchParams.set("state", redirect.searchParams.get("state"));
-    return Response.redirect(google.toString(), 302);
+    google.searchParams.set("state", state);
+    const headers = new Headers({ location: google.toString() });
+    headers.append("set-cookie", `vc_oauth_state=${encodeURIComponent(b64urlJson({ state, returnTo }))}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+    return new Response(null, { status: 302, headers });
   }
-  if (path === "/api/auth/google/callback") {
-    if (!url.searchParams.get("state")) return json({ error: "oauth_state_invalid" }, 400);
-    if (!googleConnected(env)) return json({ error: "google_auth_not_configured" }, 400);
-    // Code exchange + user upsert would run here once credentials exist.
-    return json({ error: "google_auth_not_configured" }, 400);
-  }
+  if (path === "/api/auth/google/callback") return googleCallback(request, env, url);
   if (path === "/api/auth/me") {
     if (method !== "GET" && method !== "HEAD") return json({ error: "method_not_allowed" }, 405);
     return authMe(request, env);
   }
   if (path === "/api/auth/logout") return logout(request, env);
+  if (path === "/api/usage/consume") return usageConsume(request, env);
   if (path === "/api/pay/status") return payStatus(env);
   if (path === "/api/pay/plan") return payPlan();
   if (path === "/api/pay/checkout") return notConnectedResponse(request, "/pricing/");
@@ -279,10 +407,8 @@ export async function handleApi(request, env) {
   }
   if (path === "/api/pay") {
     if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
-    const sid = parseSidCookie(request);
-    if (!sid) return json({ error: "auth_required" }, 401);
-    const row = await env.DB.prepare("SELECT email, plan FROM shipsite_auth_sessions WHERE sid = ?").bind(sid).first();
-    if (!row) return json({ error: "auth_required" }, 401);
+    const session = await readSession(request, env);
+    if (!session) return json({ error: "auth_required" }, 401);
     if (!paymentsConnected(env)) return json({ error: "payments_not_connected" }, 503);
     return json({ error: "payments_not_connected" }, 503);
   }
