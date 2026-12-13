@@ -83,6 +83,10 @@ export default function VoiceRecorderTool() {
   const [recordingUrl, setRecordingUrl] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [durationLabel, setDurationLabel] = useState<string | null>(null);
+  const [takeSeconds, setTakeSeconds] = useState(0);
+  const [takeExt, setTakeExt] = useState("webm");
+  const startingRef = useRef(false);
+  const secondsRef = useRef(0);
 
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -139,6 +143,16 @@ export default function VoiceRecorderTool() {
   }, [drawIdle, state]);
 
   const startRecording = useCallback(async () => {
+    if (startingRef.current || recorderRef.current) return; // one take at a time
+    startingRef.current = true;
+    try {
+      await startRecordingInner();
+    } finally {
+      startingRef.current = false;
+    }
+  }, []);
+
+  const startRecordingInner = useCallback(async () => {
     const mime = pickMime();
     if (!mime && typeof MediaRecorder !== "undefined") {
       setState("unsupported");
@@ -168,7 +182,8 @@ export default function VoiceRecorderTool() {
         setHasRecording(true);
         setState("stopped");
         track("task_complete", { mime: recorder.mimeType });
-        setSeconds(0);
+        setTakeExt((recorder.mimeType || "").includes("mp4") ? "mp4" : (recorder.mimeType || "").includes("ogg") ? "ogg" : "webm");
+        setTakeSeconds(secondsRef.current);
         stopTracks();
         // Draw the finished waveform from the decoded take.
         blob.arrayBuffer().then((arrayBuffer) => {
@@ -195,10 +210,12 @@ export default function VoiceRecorderTool() {
       recorder.start();
       // task_start at the moment the take actually starts, never on page load.
       track("task_start", { mime: recorder.mimeType });
+      secondsRef.current = 0;
       setSeconds(0);
       setState("recording");
       timerRef.current = window.setInterval(() => {
-        setSeconds((prev) => prev + 1);
+        secondsRef.current += 1;
+        setSeconds(secondsRef.current);
       }, 1000);
     } catch {
       setState("denied");
@@ -222,6 +239,7 @@ export default function VoiceRecorderTool() {
     recordingUrlRef.current = null;
     chunksRef.current = [];
     setHasRecording(false);
+    setTakeSeconds(0);
     setDurationLabel(null);
     setState("idle");
     setSeconds(0);
@@ -246,7 +264,7 @@ export default function VoiceRecorderTool() {
     audioRef.current?.pause();
   }, []);
 
-  const fileName = `recording-${new Date().toISOString().replace(/[:.]/g, "-")}.webm`;
+  const fileName = `recording-${new Date().toISOString().replace(/[:.]/g, "-")}.${takeExt}`;
   const recordingName = hasRecording ? fileName : "";
 
   return (
@@ -257,12 +275,12 @@ export default function VoiceRecorderTool() {
             type="button"
             className="btn btn-primary recorder-record"
             onClick={state === "recording" ? stopRecording : startRecording}
-            disabled={state === "denied" || state === "unsupported"}
+            disabled={state === "unsupported"}
           >
             {state === "recording" ? "Stop recording" : "Record"}
           </button>
           <span className="recorder-timer" aria-live="polite">
-            {state === "recording" ? formatTime(seconds) : hasRecording ? formatTime(0) : "0:00"}
+            {state === "recording" ? formatTime(seconds) : hasRecording ? formatTime(takeSeconds) : "0:00"}
           </span>
           {hasRecording ? (
             <button type="button" className="btn" onClick={reset}>
