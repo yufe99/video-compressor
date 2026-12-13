@@ -28,7 +28,7 @@ export type AccountUser = { email: string; name: string | null; picture: string 
 export type Account =
   | { status: "loading" }
   | { status: "signed-out"; signInReady: boolean }
-  | { status: "signed-in"; user: AccountUser; plan: string; subscription: boolean };
+  | { status: "signed-in"; user: AccountUser; plan: string; subscription: boolean; proUntil: number | null; usage: { used: number; limit: number | null } | null };
 
 const HINT_COOKIE = "shipsite_session_hint";
 
@@ -46,7 +46,7 @@ function clearSessionHint(): void {
 }
 
 /** The signed-in user in an account answer, whatever its envelope ({data: …}, signedIn or authenticated). */
-export function accountOf(body: unknown): { user: AccountUser; plan: string; subscription: boolean } | null {
+export function accountOf(body: unknown): { user: AccountUser; plan: string; subscription: boolean; proUntil: number | null; usage: { used: number; limit: number | null } | null } | null {
   const outer = body && typeof body === "object" ? body as Record<string, unknown> : null;
   const data = outer && outer.data && typeof outer.data === "object" ? outer.data as Record<string, unknown> : outer;
   if (!data || data.signedIn === false || data.authenticated === false) return null;
@@ -58,6 +58,8 @@ export function accountOf(body: unknown): { user: AccountUser; plan: string; sub
     user: { email, name: raw?.name ? String(raw.name) : null, picture: typeof raw?.picture === "string" && /^https:\/\//.test(raw.picture) ? raw.picture : null },
     plan,
     subscription: data.subscription === true || (data.subscription === undefined && plan !== "free"),
+    proUntil: typeof data.pro_until === "number" ? data.pro_until : null,
+    usage: data.usage && typeof data.usage === "object" ? { used: Number((data.usage as Record<string, unknown>).used ?? 0), limit: (data.usage as Record<string, unknown>).limit == null ? null : Number((data.usage as Record<string, unknown>).limit) } : null,
   };
 }
 
@@ -66,6 +68,9 @@ async function readAccount(): Promise<void> {
     .then((response) => response.ok ? response.json() : null).then((body) => Boolean(body?.sign_in_ready)).catch(() => false);
   if (hasSessionHint()) {
     try {
+      if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("waffo_success")) {
+        await fetch("/api/pay/reconcile", { credentials: "same-origin", cache: "no-store" }).catch(() => null);
+      }
       const response = await fetch("/api/auth/me", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });
       const signedIn = response.ok ? accountOf(await response.json().catch(() => null)) : null;
       if (signedIn) { publish({ status: "signed-in", ...signedIn }); return; }
@@ -200,11 +205,13 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
     );
   }
 
-  const { user, plan, subscription } = account;
+  const { user, plan, subscription, proUntil, usage } = account;
+  const until = proUntil ? new Date(proUntil).toLocaleDateString() : null;
+  const usageLine = plan === "pro" ? "Unlimited compressions" : usage ? `${usage.used} / ${usage.limit ?? 20} compressions used this month` : null;
   const shownPlan = planName?.(plan) ?? (plan === "free" ? "Free" : plan.charAt(0).toUpperCase() + plan.slice(1));
   const items = (
     <>
-      <p style={look.meta}>{user.email}<br />{words.plan(shownPlan)}</p>
+      <p style={look.meta}>{user.email}<br /><strong>{words.plan(shownPlan)}</strong>{until ? <><br />Pro until {until}</> : null}{usageLine ? <><br />{usageLine}</> : null}</p>
       {subscription
         ? <a href={portalHref} data-shipsite-billing-portal="true" style={look.item}>{words.manage}</a>
         : plan === "free" ? <a href={pricingHref} style={look.item}>{words.upgrade}</a> : null}
@@ -223,7 +230,7 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
     <div ref={root} className={className} data-shipsite-account="signed-in" style={look.area}>
       <button type="button" aria-expanded={open} aria-controls={menuId} aria-label={`${words.account}: ${displayName(user)}`} onClick={() => setOpen((was) => !was)} style={look.trigger}>
         <Avatar user={user} />
-        <span style={look.name}>{displayName(user)}</span>
+        <span style={look.name}>{displayName(user)}</span><span style={{ fontSize: "0.75rem", fontWeight: 700 }}>{shownPlan}</span>
       </button>
       {open ? <div id={menuId} style={look.menu}>{items}</div> : null}
     </div>
