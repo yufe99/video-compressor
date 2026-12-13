@@ -21,6 +21,7 @@ import type { UIStrings } from "@/lib/ui-strings";
 import type { PaywallOffer } from "@/components/Paywall";
 import { LimitCard, OfferCard, PaywallMoments, WaitCompare } from "@/components/Paywall";
 import { track } from "@/lib/shipsite-events";
+import { useAccount } from "@/components/AccountArea";
 
 export type ToolPlan = "free" | "pro";
 
@@ -108,6 +109,34 @@ export default function CompressTool({
   const [localPlan, setLocalPlan] = useState<ToolPlan>(plan);
   const [runsUsed, setRunsUsed] = useState<number | null>(null);
   const [presetToast, setPresetToast] = useState<string | null>(null);
+  const account = useAccount();
+  const signedIn = account.status === "signed-in";
+  // Server entitlement wins once signed in; guests keep the local count.
+  useEffect(() => {
+    if (account.status === "signed-in") setLocalPlan(account.plan === "pro" ? "pro" : "free");
+  }, [account]);
+  useEffect(() => {
+    if (!signedIn) return;
+    fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d?.usage && typeof d.usage.used === "number") setRunsUsed(d.usage.used); })
+      .catch(() => undefined);
+  }, [signedIn]);
+  // Signed-in runs are counted server-side before encoding; guests fall back
+  // to the on-device count. Returns false when the server says limit hit.
+  const consumeServer = async (count: number): Promise<boolean> => {
+    if (!signedIn) return true;
+    try {
+      const r = await fetch("/api/usage/consume", {
+        method: "POST", credentials: "same-origin",
+        headers: { "content-type": "application/json" }, body: JSON.stringify({ count }),
+      });
+      const d = await r.json().catch(() => null);
+      if (r.status === 402) { setError(strings.freeLimitHit); if (d?.usage) setRunsUsed(d.usage.used); return false; }
+      if (r.ok && d?.usage) setRunsUsed(d.usage.used);
+      return true;
+    } catch { return true; }
+  };
   const [dragOver, setDragOver] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const objectUrl = useRef<string | null>(null);
@@ -331,6 +360,7 @@ export default function CompressTool({
       return;
     }
 
+    if (!(await consumeServer(1))) return;
     track("task_start", { batch: false });
     try {
       const res = await runOne(file, file.name, true);
@@ -344,7 +374,7 @@ export default function CompressTool({
       setError(errorText(e.code, strings));
       setProgress(null);
     }
-  }, [bitrate, file, localPlan, meta, runsUsed, resolution, runOne, strings, targetError, targetMb]);
+  }, [bitrate, file, localPlan, meta, runsUsed, resolution, runOne, strings, targetError, targetMb, signedIn]);
 
   // Pro batch: queue every picked file, then compress them one by one.
   const onStartBatch = useCallback(async () => {
@@ -365,6 +395,7 @@ export default function CompressTool({
       return;
     }
     queueRef.current = jobs.map((j) => j.file);
+    if (!(await consumeServer(jobs.length))) return;
     track("task_start", { batch: true, count: jobs.length });
     const results: JobResult[] = [];
     setBatchResults([]);
@@ -387,7 +418,7 @@ export default function CompressTool({
       setResult(last);
       track("task_complete", { batch: true, count: results.length });
     }
-  }, [bitrate, file, file2, resolution, runOne, strings, targetError, targetMb]);
+  }, [bitrate, file, file2, resolution, runOne, strings, targetError, targetMb, signedIn]);
 
   // Document title follows the job (T14).
   useEffect(() => {
