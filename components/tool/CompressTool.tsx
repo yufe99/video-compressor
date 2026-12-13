@@ -320,11 +320,11 @@ export default function CompressTool({
         setError(strings.freeLimitHit);
         return;
       }
-      // Over the stated free size/duration the job still runs while Pro
-      // cannot be bought yet; the limits line and (when payments exist)
-      // the limit card state the allowance. No error is shown for a job
-      // that is about to succeed.
-      void meta;
+      // Free limits are enforced client-side: 1080p / 5 minutes.
+      if (meta && (meta.seconds > limits.maxSeconds || meta.width * meta.height > limits.maxPixels)) {
+        setError("This clip is over the Free limits (1080p, 5 minutes). Pro removes the monthly count and raises limits to 4K and 15 minutes — see Pricing. Pro checkout opens soon.");
+        return;
+      }
     }
     if (!pickRecorderMime()) {
       setError(strings.errorEncoder);
