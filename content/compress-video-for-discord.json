@@ -1,6 +1,6 @@
 {
  "title": "Compress Video for Discord — Under the 20MB Limit, Free Online",
- "description": "Compress a video for Discord in your browser: preset target 19MB, safely under Discord's 20MB free upload limit. No upload, no watermark.",
+ "description": "Compress a video for Discord in your browser: preset target 19MB, safely under Discord's 20MB free upload limit. No upload; free output has a small watermark, Pro removes it.",
  "h1": "Compress Video for Discord",
  "heroText": "Discord free accounts can upload files up to 20MB each (raised from 10MB in August 2026). This page presets the compressor to 19MB at 720p so your clip fits with room to spare — no Nitro needed, and the file never leaves your browser.",
  "ctas": [
@@ -102,7 +102,7 @@
   {
    "id": "free-and-pro",
    "title": "Free and Pro limits",
-   "body": "Free plan: 20 compressions a month, up to 1080p and 5 minutes per video. Pro ($4.99/month or $39/year) removes the monthly cap and adds 4K, 15-minute videos and batch compression. See /pricing/ for details."
+   "body": "Free plan: 5 compressions a month, 720p output with a small watermark, preset sizes, up to 5 minutes per video. Pro Monthly ($4.99/month) adds 200 compressions a month, 4K, 15-minute videos, batch of 5, exact target sizes and no watermark; Pro Yearly ($39/year) is unlimited with 30-minute videos and batch of 10. See /pricing/ for details."
   }
  ],
  "faq": [
@@ -120,7 +120,7 @@
   },
   {
    "question": "What if my clip is longer than a few minutes?",
-   "answer": "Longer clips need a lower resolution to stay watchable at 19MB. Free covers videos up to 5 minutes; Pro extends that to 15 minutes."
+   "answer": "Longer clips need a lower resolution to stay watchable at 19MB. Free covers videos up to 5 minutes at 720p; Pro Monthly extends that to 15 minutes and Pro Yearly to 30 minutes, both up to 4K with no watermark."
   }
  ]
 }
