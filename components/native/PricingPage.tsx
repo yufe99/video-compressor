@@ -65,8 +65,8 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
       const d = await r.json().catch(() => ({}));
       if (r.status === 401) { window.location.href = "/api/auth/google/start?returnTo=/pricing/"; return; }
       if (d.checkout_url) { window.location.href = d.checkout_url; return; }
-      alert("Checkout is not ready yet — please try again later.");
-    } catch { alert("Checkout is not ready yet — please try again later."); }
+      setNotice("Payments are being activated — please try again soon.");
+    } catch { setNotice("Payments are being activated — please try again soon."); }
     setBusy("");
   }
 
