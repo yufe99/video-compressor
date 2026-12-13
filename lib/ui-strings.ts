@@ -175,10 +175,10 @@ const en: UIStrings = {
   errorTimeout: "The job took too long. Try a shorter clip or a lower resolution.",
   errorNoVideoTrack: "No video track could be read from that file.",
   retry: "Try again",
-  freeLimitsLine: "Free: 20 compressions a month, clips up to 1080p and 5 minutes, one at a time.",
+  freeLimitsLine: "Free: 5 compressions a month, 720p output with a small watermark, clips up to 5 minutes, preset sizes, one at a time.",
   freeRunsUsed: "{used} of {limit} free compressions used this month",
-  freeRunsLimit: "20 free compressions a month; one at a time, up to 1080p and 5 minutes",
-  freeLimitHit: "You have used your 20 free compressions this month. The next one starts again with the next month, or trim the clip and keep going.",
+  freeRunsLimit: "5 free compressions a month; one at a time, 720p output with a small watermark, up to 5 minutes, preset sizes",
+  freeLimitHit: "You have used your 5 free compressions this month. Pro Monthly adds 200 a month with no watermark; Pro Yearly is unlimited — see Pricing.",
   freeLimitWorkaround: "Trim the clip to under 5 minutes and it counts as a new compression.",
   presetChanged: "Preset applied",
 
