@@ -218,17 +218,31 @@ async function authMe(request, env) {
   const user = (await r2Json(env, userKey(session.email))) ?? { email: session.email, plan: "free" };
   const plan = planOf(user, env);
   const tier = tierOf(user, env);
+  const limits = TIER_LIMITS[tier];
+  const usage = await usageOf(env, user.email, tier);
+  const proUntil = plan === "pro" ? (user.pro_until ?? null) : null;
   return json({
     signedIn: true,
     user: { email: user.email, name: user.name ?? null, picture: user.picture ?? null },
     plan,
     tier,
+    plan_label: tier === "yearly" ? "Pro Yearly" : tier === "monthly" ? "Pro Monthly" : "Free",
     billing_period: tier === "free" ? null : tier,
-    limits: TIER_LIMITS[tier],
-    pro_until: plan === "pro" ? (user.pro_until ?? null) : null,
+    limits,
+    entitlements: {
+      compressions_per_month: limits.compressionsPerMonth,
+      max_output_height: limits.maxOutputHeight,
+      resolution: limits.maxOutputHeight >= 2160 ? "4K" : `${limits.maxOutputHeight}p`,
+      max_minutes_per_file: limits.maxMinutes,
+      files_per_run: limits.filesPerRun,
+      watermark: limits.watermark,
+      exact_target_size: limits.exactTarget,
+    },
+    pro_until: proUntil,
+    pro_until_iso: proUntil ? new Date(proUntil).toISOString() : null,
     waffo_plan: user.waffo_plan ?? null,
     subscription: plan === "pro",
-    usage: await usageOf(env, user.email, tier),
+    usage: { ...usage, remaining: usage.limit == null ? null : Math.max(0, usage.limit - usage.used) },
   });
 }
 
