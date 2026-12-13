@@ -199,6 +199,8 @@ async function authMe(request, env) {
     signedIn: true,
     user: { email: user.email, name: user.name ?? null, picture: user.picture ?? null },
     plan,
+    pro_until: user.pro_until ?? null,
+    waffo_plan: user.waffo_plan ?? null,
     subscription: plan === "pro",
     usage: plan === "pro" ? { used: (await usageOf(env, user.email)).used, limit: null } : await usageOf(env, user.email),
   });
@@ -312,6 +314,7 @@ const WAFFO_PRODUCTS = {
   monthly: { name: "Video Compressor Pro — monthly", amount: "4.99", billingPeriod: "monthly", days: 31 },
   yearly: { name: "Video Compressor Pro — yearly", amount: "39.00", billingPeriod: "yearly", days: 366 },
 };
+const WAFFO_WEBHOOK_EVENTS = ["order.completed","subscription.activated","subscription.payment_succeeded","subscription.renewed","subscription.recovered","subscription.plan_changed","subscription.canceling","subscription.canceled","subscription.past_due","refund.succeeded"];
 const waffoConfigured = (env) => Boolean(env.WAFFO_MERCHANT_ID && String(waffoMode(env).privateKey || "").trim());
 async function readWaffoSetup(env) { try { return await r2Json(env, waffoMode(env).setupKey); } catch { return null; } }
 async function waffoReady(env) {
@@ -364,17 +367,17 @@ async function waffoAdminSetup(request, env, url) {
     if (pub.status >= 300) products[planKey + "_publish_warning"] = pub.status;
     products[planKey] = product.id; createdNow.push(planKey);
   }
-  let webhookRegistered = Boolean(existing.webhook_registered && existing.store_id === storeId);
+  let webhookRegistered = Boolean(existing.webhook_registered && existing.store_id === storeId && existing.webhook_events_v === 2);
   if (!webhookRegistered) {
     const hook = await waffoPost(env, "/v1/actions/store/add-webhook", {
       storeId, channel: "http", url: "https://videocompressor.cc/api/waffo/webhook",
-      events: ["order.completed"], testMode: mode.test,
+      events: WAFFO_WEBHOOK_EVENTS, testMode: mode.test,
     });
     if (hook.status >= 300) return json({ ok: false, step: "add_webhook", http_status: hook.status, response: hook.data }, 502);
     webhookRegistered = true;
   }
   const setup = { store_id: storeId, products, ready: Boolean(products.monthly && products.yearly),
-    webhook_url: "https://videocompressor.cc/api/waffo/webhook", webhook_registered: webhookRegistered,
+    webhook_url: "https://videocompressor.cc/api/waffo/webhook", webhook_registered: webhookRegistered, webhook_events_v: 2, webhook_events: WAFFO_WEBHOOK_EVENTS,
     environment: mode.environment, test_mode: mode.test, at: new Date().toISOString() };
   await r2Put(env, mode.setupKey, setup);
   return json({ ok: true, environment: mode.environment, test_mode: mode.test, created_now: createdNow, setup });
@@ -444,7 +447,7 @@ async function waffoWebhook(request, env) {
   let evt; try { evt = JSON.parse(raw); } catch { return new Response("bad json", { status: 400 }); }
   const type = evt.eventType || request.headers.get("X-Waffo-Event") || evt.type || "";
   const done = (result, extra = {}) => json({ received: true, result, ...extra });
-  if (!["order.completed", "subscription.renewed", "subscription.created"].includes(type)) return done("ignored_type", { ignored: type });
+  if (!["order.completed","subscription.activated","subscription.payment_succeeded","subscription.renewed","subscription.recovered","subscription.plan_changed"].includes(type)) return done("ignored_type", { ignored: type });
   const d = (evt.data && typeof evt.data === "object") ? evt.data : {};
   const externalId = d.orderMerchantExternalId || d.merchantExternalId || (d.order && d.order.merchantExternalId) || evt.orderMerchantExternalId || null;
   const eventId = evt.id || d.orderId || externalId;
@@ -454,7 +457,7 @@ async function waffoWebhook(request, env) {
     await r2Put(env, dedupKey, { at: new Date().toISOString(), type });
   }
   let order = externalId ? await r2Json(env, `waffo/orders/${externalId}.json`).catch(() => null) : null;
-  if (order?.status === "credited") return done("already_credited");
+  if (order?.status === "credited" && !["subscription.renewed","subscription.recovered"].includes(type)) return done("already_credited");
   const meta = d.orderMetadata || d.metadata || {};
   const email = (order?.email || d.buyerEmail || meta.email || "").toLowerCase();
   const planKey = order?.plan || meta.plan || (String(d.amount || d.chargedAmount || "").startsWith("39") ? "yearly" : "monthly");
@@ -463,9 +466,10 @@ async function waffoWebhook(request, env) {
   // hand a real visitor a free Pro. Marked source=test for easy cleanup.
   if (hookEnv === "test" && email !== WAFFO_OWNER) return done("ignored_test_non_owner", { environment: "test" });
   const user = (await r2Json(env, userKey(email))) ?? { email, plan: "free", created_at: new Date().toISOString() };
+  const periodEnd = Date.parse(d.currentPeriodEnd || d.current_period_end || (d.subscription && d.subscription.currentPeriodEnd) || "");
   const base = Math.max(Date.now(), user.pro_until || 0);
   user.plan = "pro";
-  user.pro_until = base + WAFFO_PRODUCTS[planKey].days * 24 * 3600 * 1000;
+  user.pro_until = Number.isFinite(periodEnd) && periodEnd > Date.now() ? Math.max(periodEnd, user.pro_until || 0) : base + WAFFO_PRODUCTS[planKey].days * 24 * 3600 * 1000;
   user.waffo_plan = planKey;
   user.pro_source = hookEnv === "test" ? "test" : "waffo";
   user.pro_environment = hookEnv;
@@ -474,6 +478,37 @@ async function waffoWebhook(request, env) {
   if (order) { order.status = "credited"; order.credited_at = new Date().toISOString();
     await r2Put(env, `waffo/orders/${order.id}.json`, order); }
   return done("credited", { plan: planKey, pro_until: user.pro_until, environment: hookEnv, source: user.pro_source });
+}
+
+
+async function waffoReconcile(request, env) {
+  const session = await readSession(request, env);
+  if (!session) return json({ error: "auth_required" }, 401);
+  const email = session.email.toLowerCase();
+  const mode = waffoMode(env);
+  if (mode.test && email !== WAFFO_OWNER) return json({ error: "test_mode_owner_only" }, 403);
+  const setup = await waffoReady(env);
+  if (!setup) return json({ ok: false, error: "store_not_ready", environment: mode.environment }, 503);
+  const query = `query ($storeId: String!) { subscriptionOrders(storeId: $storeId) { id buyerEmail status billingPeriod currentPeriodStart currentPeriodEnd testMode createdAt subscriptionProduct { id name } } }`;
+  const res = await waffoPost(env, "/v1/graphql", { query, variables: { storeId: setup.store_id } });
+  const orders = res.data?.data?.subscriptionOrders || res.data?.subscriptionOrders || [];
+  if (res.status >= 300 || !Array.isArray(orders)) return json({ ok: false, error: "waffo_query_failed", http_status: res.status, response: res.data }, 502);
+  const productIds = new Set([setup.products.monthly, setup.products.yearly]);
+  const mine = orders.filter((o) => String(o.buyerEmail || "").toLowerCase() === email && productIds.has(o.subscriptionProduct?.id) && Boolean(o.testMode) === mode.test);
+  const paid = mine.filter((o) => !["canceled","cancelled","pending","incomplete","failed","expired"].includes(String(o.status || "").toLowerCase()));
+  if (!paid.length) return json({ ok: true, upgraded: false, found: mine.length, environment: mode.environment });
+  paid.sort((a, b) => Date.parse(b.currentPeriodEnd || b.createdAt || 0) - Date.parse(a.currentPeriodEnd || a.createdAt || 0));
+  const best = paid[0];
+  const planKey = best.subscriptionProduct?.id === setup.products.yearly || String(best.billingPeriod).toLowerCase().includes("year") ? "yearly" : "monthly";
+  const user = (await r2Json(env, userKey(email))) ?? { email, plan: "free", created_at: new Date().toISOString() };
+  const periodEnd = Date.parse(best.currentPeriodEnd || "");
+  user.plan = "pro";
+  user.pro_until = Number.isFinite(periodEnd) && periodEnd > Date.now() ? Math.max(periodEnd, user.pro_until || 0) : Math.max(Date.now(), user.pro_until || 0) + WAFFO_PRODUCTS[planKey].days * 24 * 3600 * 1000;
+  user.waffo_plan = planKey; user.waffo_subscription_id = best.id;
+  user.pro_source = mode.test ? "test" : "waffo"; user.pro_environment = mode.environment;
+  user.updated_at = new Date().toISOString();
+  await r2Put(env, userKey(email), user);
+  return json({ ok: true, upgraded: true, plan: "pro", waffo_plan: planKey, pro_until: user.pro_until, environment: mode.environment, status: best.status });
 }
 
 // --- Payments -------------------------------------------------------------
@@ -602,6 +637,7 @@ export async function handleApi(request, env) {
   if (path === "/api/waffo/admin-setup") return waffoAdminSetup(request, env, url);
   if (path === "/api/waffo/checkout") return waffoCheckout(request, env);
   if (path === "/api/waffo/webhook") return waffoWebhook(request, env);
+  if (path === "/api/pay/reconcile" || path === "/api/waffo/reconcile") return waffoReconcile(request, env);
   if (path === "/api/pay/checkout") {
     if (method === "POST") return waffoCheckout(request, env);
     return notConnectedResponse(request, "/pricing/");
