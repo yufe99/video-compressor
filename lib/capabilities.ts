@@ -3,6 +3,7 @@ import type { CapabilityContract, CapabilityRunner } from "./capability-runtime"
 import { encodeClip, EncodeError } from "./compress/encode";
 import { demux } from "./compress/demux";
 import {
+  capOutputDims,
   scaleDims,
   videoKbpsForJob,
   validateTarget,
@@ -56,7 +57,7 @@ export const compressToTargetContract: CapabilityContract = {
   validation: [
     { id: "target-min", rule: "targetmb >= 0.1", message: "A target must be at least 0.1 MB." },
   ],
-  limits: { maxInputBytes: 2 * 1024 ** 3, notes: "Free tier: 1080p, 5 minutes, one at a time." },
+  limits: { maxInputBytes: 2 * 1024 ** 3, notes: "Free tier: 5 compressions a month, 720p output with a small watermark, 5 minutes, preset sizes, one at a time." },
   telemetry: [],
 };
 
@@ -105,7 +106,11 @@ export const compressToTargetRunner: CapabilityRunner = async (values, _context,
     }
   }
 
-  const dims = scaleDims(width, height, resolution);
+  const maxOutputHeight = Number(values.maxoutputheight);
+  const dims = capOutputDims(
+    scaleDims(width, height, resolution),
+    Number.isFinite(maxOutputHeight) && maxOutputHeight > 0 ? maxOutputHeight : 2160,
+  );
   const qualityKbps = Number(values.bitratekbps);
   const videoKbps = videoKbpsForJob({
     targetMb,
@@ -122,6 +127,7 @@ export const compressToTargetRunner: CapabilityRunner = async (values, _context,
       fps,
       videoBitsPerSecond: videoKbps * 1000, // plan math is kbit/s; MediaRecorder wants bit/s
       wantAudio: hasAudio,
+      watermark: values.watermark === "true",
       onProgress: (p) => onProgress?.({ stage: p.stage, percent: p.percent, secondsLeft: p.secondsLeft }),
     });
     const ext = out.mimeType.startsWith("video/mp4") ? "mp4" : "webm";
