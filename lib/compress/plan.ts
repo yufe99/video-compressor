@@ -53,43 +53,53 @@ export function scaleDims(
   return { width, height };
 }
 
-// Pixel-area factor against 1080p, clamped: the encoder bitrate scales with
-// the resolution, so the estimate scales with it too.
-export function resolutionFactor(width: number, height: number): number {
-  const f = (width * height) / (1920 * 1080);
-  return Math.min(4, Math.max(0.05, f));
+// Audio is recorded at a fixed rate (see encode.ts); it counts toward the
+// target size, so the video bitrate is what remains after it.
+export const AUDIO_KBPS = 96;
+
+// Total (video+audio) kbit/s that lands on the target: MB = kbps * s / 8000.
+export function totalKbpsForTarget(targetMb: number, seconds: number): number {
+  if (!(seconds > 0) || !(targetMb > 0)) return 0;
+  return (targetMb * 8000) / seconds;
 }
 
-// Estimated output size in MB: min(target, bitrate × seconds / 8 × factor).
-// bitrate is kbit/s, so kbit/s × s / 8 = kB; /1000 → MB.
+// The video bitrate for a job: the lowest of (a) what the target size
+// allows, (b) the visitor's Quality slider, and (c) the source's own
+// bitrate, so a generous target never inflates a small file. All kbit/s.
+export function videoKbpsForJob(opts: {
+  targetMb: number;
+  qualityKbps: number;
+  seconds: number;
+  sourceBytes: number;
+  hasAudio: boolean;
+}): number {
+  const audio = opts.hasAudio ? AUDIO_KBPS : 0;
+  const caps = [totalKbpsForTarget(opts.targetMb, opts.seconds)];
+  if (opts.qualityKbps > 0) caps.push(opts.qualityKbps + audio);
+  if (opts.sourceBytes > 0 && opts.seconds > 0) caps.push((opts.sourceBytes * 8) / opts.seconds / 1000);
+  const total = Math.min(...caps.filter((c) => c > 0));
+  return Math.max(100, Math.min(20000, Math.round(total - audio)));
+}
+
+// Estimated output size in MB, from the same caps the encoder uses.
 export function estimateMb(opts: {
   targetMb: number;
   bitrateKbps: number;
   seconds: number;
-  width: number;
-  height: number;
+  sourceBytes?: number;
+  hasAudio?: boolean;
 }): number {
-  const { targetMb, bitrateKbps, seconds, width, height } = opts;
+  const { targetMb, bitrateKbps, seconds } = opts;
   if (!(seconds > 0) || !(bitrateKbps > 0)) return targetMb;
-  const raw = (bitrateKbps * seconds) / 8000 * resolutionFactor(width, height);
-  return Math.min(targetMb, raw);
-}
-
-// The encoder's bitrate for a target: pick the highest ladder rung whose
-// estimate still fits under the target, so the output aims at the target.
-const LADDER_MAX = 20000;
-export function bitrateForTarget(opts: {
-  targetMb: number;
-  seconds: number;
-  width: number;
-  height: number;
-}): number {
-  const { targetMb, seconds } = opts;
-  if (!(seconds > 0)) return 800;
-  // bitrate (kbps) that lands exactly on target: target MB = b × s / 8000 × f
-  const factor = resolutionFactor(opts.width, opts.height);
-  const exact = (targetMb * 8000) / (seconds * Math.max(0.05, factor));
-  return Math.max(100, Math.min(LADDER_MAX, Math.round(exact / 50) * 50));
+  const videoKbps = videoKbpsForJob({
+    targetMb,
+    qualityKbps: bitrateKbps,
+    seconds,
+    sourceBytes: opts.sourceBytes ?? 0,
+    hasAudio: opts.hasAudio ?? true,
+  });
+  const audio = (opts.hasAudio ?? true) ? AUDIO_KBPS : 0;
+  return Math.min(targetMb, ((videoKbps + audio) * seconds) / 8000);
 }
 
 export const TARGET_MIN_MB = 0.1;
