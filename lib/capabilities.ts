@@ -3,8 +3,8 @@ import type { CapabilityContract, CapabilityRunner } from "./capability-runtime"
 import { encodeClip, EncodeError } from "./compress/encode";
 import { demux } from "./compress/demux";
 import {
-  bitrateForTarget,
   scaleDims,
+  videoKbpsForJob,
   validateTarget,
   TARGET_MIN_MB,
   type ResolutionChoice,
@@ -72,7 +72,11 @@ export const compressToTargetRunner: CapabilityRunner = async (values, _context,
   const resolution = (values.resolution as ResolutionChoice | undefined) ?? "original";
 
   // Read the source's real dimensions first, so the estimate and the encode
-  // both plan from the file the visitor actually picked.
+  // both plan from the file the visitor actually picked. The container
+  // demuxer is tried first (it also reports fps and audio); if it cannot
+  // parse the container, the browser's own decoder is the authority — a
+  // file it can play is a file this tool can compress, so a demux miss
+  // must never be reported as a damaged file.
   let width = 0;
   let height = 0;
   let seconds = 0;
@@ -87,21 +91,36 @@ export const compressToTargetRunner: CapabilityRunner = async (values, _context,
     fps = d.video?.fps ?? 30;
     hasAudio = (d.audio?.samples.length ?? 0) > 0;
   } catch {
-    return { status: "error", message: "file-corrupt" };
+    // fall through to the decoder probe below
   }
   if (!width || !height || !(seconds > 0)) {
-    return { status: "error", message: "file-corrupt" };
+    try {
+      const meta = await probeWithVideoElement(source);
+      width = meta.width;
+      height = meta.height;
+      seconds = meta.seconds;
+      hasAudio = true; // routing is attempted; encode reports what it kept
+    } catch {
+      return { status: "error", message: "file-corrupt" };
+    }
   }
 
   const dims = scaleDims(width, height, resolution);
-  const videoKbps = bitrateForTarget({ targetMb, seconds, width: dims.width, height: dims.height });
+  const qualityKbps = Number(values.bitratekbps);
+  const videoKbps = videoKbpsForJob({
+    targetMb,
+    qualityKbps: Number.isFinite(qualityKbps) ? qualityKbps : 0,
+    seconds,
+    sourceBytes: source.size,
+    hasAudio,
+  });
   try {
     const out = await encodeClip({
       file: source,
       width: dims.width,
       height: dims.height,
       fps,
-      videoBitsPerSecond: videoKbps,
+      videoBitsPerSecond: videoKbps * 1000, // plan math is kbit/s; MediaRecorder wants bit/s
       wantAudio: hasAudio,
       onProgress: (p) => onProgress?.({ stage: p.stage, percent: p.percent, secondsLeft: p.secondsLeft }),
     });
@@ -134,4 +153,35 @@ export const capabilityRunners: Record<string, CapabilityRunner> = {
 
 export function capabilityById(id?: string): CapabilityContract | undefined {
   return id ? capabilityContracts.find((contract) => contract.id === id) : undefined;
+}
+
+// Metadata from the browser's decoder, for containers the demuxer cannot
+// parse (or codecs it does not know) that the browser can still play.
+function probeWithVideoElement(file: File): Promise<{ width: number; height: number; seconds: number }> {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement("video");
+    video.preload = "metadata";
+    video.muted = true;
+    video.playsInline = true;
+    const url = URL.createObjectURL(file);
+    const done = (fn: () => void) => {
+      video.onerror = null;
+      video.onloadedmetadata = null;
+      URL.revokeObjectURL(url);
+      fn();
+    };
+    video.onerror = () => done(() => reject(new Error("video-metadata-failed")));
+    video.onloadedmetadata = () =>
+      done(() => {
+        if (Number.isFinite(video.duration) && video.duration > 0.05 && video.videoWidth >= 2 && video.videoHeight >= 2) {
+          resolve({ width: video.videoWidth, height: video.videoHeight, seconds: video.duration });
+        } else {
+          reject(new Error("video-metadata-failed"));
+        }
+      });
+    setTimeout(() => {
+      if (video.readyState < 1) done(() => reject(new Error("video-metadata-failed")));
+    }, 20000);
+    video.src = url;
+  });
 }
