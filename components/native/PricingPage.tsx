@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SiteHeader, SiteFooter } from "../site/SiteChrome";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { renderCopy } from "../../lib/copy";
@@ -10,7 +10,8 @@ import type { NativeRouteProps } from "./registry";
 // The pricing page's job: a visitor who has hit the free allowance reads what
 // the paid plans add, in the contract's own numbers. The site launches free
 // first — no sign-in and no checkout exist yet — so every paid card carries a
-// "Coming soon" action and nothing on this page is a buy control.
+// "Coming soon" until Waffo setup is ready (/api/pay/status), then the
+// buttons POST /api/waffo/checkout (sign-in required) and go to Waffo.
 
 const TIER_FREE = "free";
 const TIER_PRO = "pro";
@@ -39,6 +40,22 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
   const plans = sections.find((sec) => sec.id === "plans");
   const comparison = sections.find((sec) => sec.id === "comparison");
   const faq = content.faq ?? [];
+  const [payReady, setPayReady] = useState(false);
+  const [busy, setBusy] = useState("");
+  useEffect(() => {
+    fetch("/api/pay/status").then((r) => r.json()).then((d) => setPayReady(Boolean(d.ready))).catch(() => {});
+  }, []);
+  async function upgrade(plan: string) {
+    setBusy(plan);
+    try {
+      const r = await fetch("/api/waffo/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plan }) });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401) { window.location.href = "/api/auth/google/start?returnTo=/pricing/"; return; }
+      if (d.checkout_url) { window.location.href = d.checkout_url; return; }
+      alert("Checkout is not ready yet — please try again later.");
+    } catch { alert("Checkout is not ready yet — please try again later."); }
+    setBusy("");
+  }
 
   // price_view at the moment the visitor actually sees the plans: when the
   // pricing section enters view, never on page load.
@@ -111,8 +128,8 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>Priority email support</li>
                     <li>Exact custom target size</li>
                   </ul>
-                  <button type="button" className="btn btn-primary" disabled>
-                    {s.pricingComingSoon}
+                  <button type="button" className="btn btn-primary" disabled={!payReady || busy !== ""} onClick={() => upgrade("monthly")}>
+                    {payReady ? "Upgrade to Pro — $4.99/mo" : s.pricingComingSoon}
                   </button>
                 </PlanCard>
 
@@ -134,8 +151,8 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>Priority email support</li>
                     <li>Exact custom target size</li>
                   </ul>
-                  <button type="button" className="btn btn-primary" disabled>
-                    {s.pricingComingSoon}
+                  <button type="button" className="btn btn-primary" disabled={!payReady || busy !== ""} onClick={() => upgrade("yearly")}>
+                    {payReady ? "Upgrade to Pro — $39/yr" : s.pricingComingSoon}
                   </button>
                 </PlanCard>
 
