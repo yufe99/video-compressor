@@ -55,6 +55,7 @@ binding = "EVENTS_BUCKET"
 bucket_name = "video-compressor-events"
 
 [env.preview.vars]
+GOOGLE_CLIENT_ID = "1001028322938-93b5ggqu88quavh7da7mo4akqsq36ceb.apps.googleusercontent.com"
 NEXT_PUBLIC_SITE_URL = "https://prj-34a959dd-619-video-compresso.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 
@@ -83,6 +84,7 @@ binding = "EVENTS_BUCKET"
 bucket_name = "video-compressor-events-production"
 
 [env.production.vars]
+GOOGLE_CLIENT_ID = "1001028322938-93b5ggqu88quavh7da7mo4akqsq36ceb.apps.googleusercontent.com"
 NEXT_PUBLIC_SITE_URL = "https://videocompressor.cc"
 SHIPSITE_ENVIRONMENT = "production"
 # The production CSP enforces script-src from the build's manifest, whose
