@@ -1,30 +1,26 @@
 {
   "title": "Video Compressor Refunds and Cancellation Policy",
-  "description": "Video Compressor refunds and cancellation: cancel a plan any time, keep access to the end of the paid period, and see how the one-time pack is handled.",
+  "description": "Video Compressor refunds and cancellation: Free is $0, Pro Monthly is $4.99 a month and Pro Yearly is $39 a year. Cancel Pro any time and keep access to the end of the paid period.",
   "h1": "Video Compressor refunds and cancellation",
-  "heroText": "Video Compressor plans can be cancelled at any time from your account, and you keep what you have paid for until the end of the period you paid for. This page explains how cancellation works for each plan, how a one-time pack is treated, and how to ask for a refund.",
+  "heroText": "Video Compressor has three plans: Free at $0, Pro Monthly at $4.99 a month, and Pro Yearly at $39 a year. Pro can be cancelled at any time from your account, and you keep what you have paid for until the end of the period you paid for. This page explains how Pro renewal and cancellation work, and how to ask for a refund.",
   "ctas": [],
   "sections": [
     {
       "id": "cancelling-a-plan",
       "title": "Cancelling a plan",
-      "body": "Cancellation stops the next renewal and leaves the period you already paid for in place.",
+      "body": "Cancellation stops the next Pro renewal and leaves the period you already paid for in place. Free costs $0, never renews, and needs no cancellation.",
       "items": [
         {
-          "title": "Monthly plans",
-          "body": "Pro and Studio renew every month. Cancel and the paid features run to the last day of the month you paid for; nothing renews afterwards."
+          "title": "Pro Monthly — $4.99 a month",
+          "body": "Pro Monthly renews every month at $4.99. Cancel and the paid features run to the last day of the month you paid for; nothing renews afterwards."
         },
         {
-          "title": "Yearly plans",
-          "body": "The yearly version of each plan renews once a year. Cancel and the paid features run to the end of the paid year."
+          "title": "Pro Yearly — $39 a year",
+          "body": "Pro Yearly renews once a year at $39. Cancel and the paid features run to the end of the paid year; nothing renews afterwards."
         },
         {
-          "title": "The one-time pack",
-          "body": "The one-time pack is a single purchase rather than a subscription. It never expires, nothing renews, and there is nothing to cancel."
-        },
-        {
-          "title": "The first-month price",
-          "body": "The introductory price is offered to new customers and covers the first billing period only. The plan then renews at its regular price unless you cancel before that renewal."
+          "title": "Free — $0",
+          "body": "The Free plan is not a subscription. There is no charge, no renewal, and nothing to cancel."
         }
       ]
     },
@@ -50,15 +46,15 @@
     {
       "id": "what-is-not-refunded",
       "title": "What is not refunded",
-      "body": "Three things stay with us. The part of a period you have already used is not refunded, so a yearly plan that you cancel in month three does not repay the twelve months you bought. An introductory price that has already been used is not refunded either. And a one-time pack is spent as it is used: the compressions it includes do not come back as money once they are gone.",
+      "body": "The part of a Pro period you have already used is not refunded. For example, a Pro Yearly plan cancelled in month three does not repay the months already used; the unused months are handled as described above.",
       "items": [
         {
           "title": "A period you have used",
-          "body": "When you cancel part-way through a paid period, that period is the one you paid for and it is not refunded."
+          "body": "When you cancel part-way through a paid Pro period, the time already used is not refunded."
         },
         {
           "title": "Compressions you have used",
-          "body": "A pack counts its compressions as they are spent, and the ones already used are not returned."
+          "body": "Compressions already completed under Pro are not returned as money."
         },
         {
           "title": "Files you already downloaded",
