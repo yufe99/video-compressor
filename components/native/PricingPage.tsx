@@ -28,7 +28,7 @@ function PlanCard({
 }) {
   return (
     <article className={`tier${recommended ? " recommended" : ""}`} data-shipsite-plan={tierId}>
-      {recommended ? <p className="tier-flag">Recommended</p> : null}
+      {recommended ? <p className="tier-flag">Best value — save 35%</p> : null}
       {children}
     </article>
   );
@@ -129,8 +129,8 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   </a>
                 </PlanCard>
 
-                <PlanCard tierId={TIER_PRO} recommended>
-                  <h3>Pro</h3>
+                <PlanCard tierId={TIER_PRO} recommended={false}>
+                  <h3>Pro Monthly</h3>
                   <p className="price">
                     $4.99
                     <span className="per"> / month</span>
@@ -148,8 +148,8 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   </button>
                 </PlanCard>
 
-                <PlanCard tierId={TIER_PRO_ANNUAL} recommended={false}>
-                  <h3>Pro</h3>
+                <PlanCard tierId={TIER_PRO_ANNUAL} recommended>
+                  <h3>Pro Yearly</h3>
                   <p className="price">
                     $39
                     <span className="per"> / year</span>
