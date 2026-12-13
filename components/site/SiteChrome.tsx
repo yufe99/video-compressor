@@ -45,6 +45,22 @@ export function SiteHeader({
         </a>
 
         <ul className="site-header__links">
+          {(config.navGroups ?? []).map((group) => (
+            <li key={group.label} className="site-header__group">
+              <details>
+                <summary>{group.label}</summary>
+                <ul className="site-header__dropdown">
+                  {group.items.map((item) => (
+                    <li key={item.href}>
+                      <a href={item.href} aria-current={here === normalizeRoutePath(item.href) ? "page" : undefined}>
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ))}
           {navItems.map((item) => (
             <li key={item.href}>
               <a
@@ -98,6 +114,15 @@ export function SiteHeader({
                   </a>
                 </li>
               ))}
+              {(config.navGroups ?? []).flatMap((group) =>
+                group.items.map((item) => (
+                  <li key={item.href}>
+                    <a href={item.href} onClick={() => setMenuOpen(false)}>
+                      {item.label}
+                    </a>
+                  </li>
+                )),
+              )}
               <li>
                 <a href="/contact/" onClick={() => setMenuOpen(false)}>
                   Contact
