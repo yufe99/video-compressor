@@ -89,7 +89,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>20 compressions a month</li>
                     <li>One file at a time</li>
                     <li>Sources up to 1080p and 5 minutes</li>
-                    <li>Software encoder, in your browser</li>
+                    <li>Preset target sizes</li>
                     <li>No watermark, no ads, nothing uploaded</li>
                   </ul>
                   <a className="btn btn-primary" href="/">
@@ -100,15 +100,15 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                 <PlanCard tierId={TIER_PRO} recommended>
                   <h3>Pro</h3>
                   <p className="price">
-                    $9
+                    $4.99
                     <span className="per"> / month</span>
                   </p>
                   <p className="tier-note">For people sending clips every week</p>
                   <ul>
-                    <li>100 compressions a month</li>
+                    <li>No monthly count</li>
                     <li>Up to 5 videos in one run</li>
-                    <li>Sources up to 4K and 60 minutes</li>
-                    <li>Hardware-accelerated encoder</li>
+                    <li>Sources up to 4K and 15 minutes</li>
+                    <li>Priority email support</li>
                     <li>Exact custom target size</li>
                   </ul>
                   <button type="button" className="btn btn-primary" disabled>
@@ -119,19 +119,19 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                 <PlanCard tierId={TIER_PRO_ANNUAL} recommended={false}>
                   <h3>Pro</h3>
                   <p className="price">
-                    $90
+                    $39
                     <span className="per"> / year</span>
                   </p>
                   <p className="tier-note">
-                    {s.pricingBilledYearly} — works out at $7.50 a month (
+                    {s.pricingBilledYearly} — works out at $3.25 a month (
                     {s.pricingSave})
                   </p>
                   <p className="tier-note">For people who will use it all year</p>
                   <ul>
-                    <li>100 compressions a month</li>
+                    <li>No monthly count</li>
                     <li>Up to 5 videos in one run</li>
-                    <li>Sources up to 4K and 60 minutes</li>
-                    <li>Hardware-accelerated encoder</li>
+                    <li>Sources up to 4K and 15 minutes</li>
+                    <li>Priority email support</li>
                     <li>Exact custom target size</li>
                   </ul>
                   <button type="button" className="btn btn-primary" disabled>
