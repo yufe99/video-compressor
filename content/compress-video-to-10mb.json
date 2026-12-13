@@ -1,0 +1,119 @@
+{
+ "title": "Compress Video to 10MB — Free Online, No Upload",
+ "description": "Compress any video to 10MB or smaller in your browser. Target preset to 9.5MB for a safety margin; MP4 output, nothing uploaded.",
+ "h1": "Compress Video to 10MB",
+ "heroText": "Set the ceiling once and the compressor re-encodes until the file fits. This page presets the target to 9.5MB — just under 10MB — and runs entirely in your browser.",
+ "ctas": [
+  {
+   "label": "Compress a video free",
+   "href": "#tool",
+   "primary": true
+  }
+ ],
+ "sections": [
+  {
+   "id": "how-it-works",
+   "title": "How it works",
+   "body": "Three steps, all in your browser — the file never leaves your device.",
+   "steps": [
+    {
+     "title": "Drop your video",
+     "body": "Pick an MP4, MOV or WebM file. Nothing is uploaded; compression runs locally."
+    },
+    {
+     "title": "Target is preset to 9.5MB",
+     "body": "Adjust the target size or resolution if you want a different trade-off."
+    },
+    {
+     "title": "Download and send",
+     "body": "Download the compressed MP4 and attach it where you need it."
+    }
+   ]
+  },
+  {
+   "id": "bitrate-table",
+   "title": "What fits in 10MB",
+   "body": "File size is bitrate times duration. Rough total bitrates (video + audio) that land at this size:",
+   "table": {
+    "caption": "Bitrate by duration for 10MB",
+    "columns": [
+     "Video length",
+     "Total bitrate",
+     "Typical look"
+    ],
+    "rows": [
+     {
+      "cells": [
+       "30 seconds",
+       "~2.5 Mbps",
+       "Crisp 720p / soft 1080p"
+      ]
+     },
+     {
+      "cells": [
+       "1 minute",
+       "~1.3 Mbps",
+       "Good 720p"
+      ]
+     },
+     {
+      "cells": [
+       "2 minutes",
+       "~650 kbps",
+       "Watchable 480–720p"
+      ]
+     },
+     {
+      "cells": [
+       "5 minutes",
+       "~260 kbps",
+       "Low; trim or split"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "quality-tips",
+   "title": "Getting the best quality at this size",
+   "body": "Resolution and duration trade against each other at a fixed size.",
+   "items": [
+    {
+     "title": "Match resolution to length",
+     "body": "Short clips can stay 1080p; longer ones look better at 720p than starved 1080p."
+    },
+    {
+     "title": "Trim first",
+     "body": "Cutting intros and dead air gives the remaining seconds more bitrate."
+    },
+    {
+     "title": "Audio is cheap",
+     "body": "AAC audio is a small share of the file, so it stays clear even at tight targets."
+    }
+   ]
+  },
+  {
+   "id": "free-and-pro",
+   "title": "Free and Pro limits",
+   "body": "Free plan: 20 compressions a month, up to 1080p and 5 minutes per video. Pro ($4.99/month or $39/year) removes the monthly cap and adds 4K, 15-minute videos and batch compression. See /pricing/ for details."
+  }
+ ],
+ "faq": [
+  {
+   "question": "Will the result be exactly 10MB?",
+   "answer": "It will be at or below the 9.5MB preset target, so safely under 10MB. Raise the target if you want to use the full allowance."
+  },
+  {
+   "question": "Does compressing hurt quality?",
+   "answer": "Some, by design — the tool spends the bitrate budget where it shows least. Shorter clips and 720p usually look near-original."
+  },
+  {
+   "question": "Is my video uploaded to a server?",
+   "answer": "No, compression runs locally in your browser."
+  },
+  {
+   "question": "Where is a 10MB limit common?",
+   "answer": "Older chat limits, some forums and strict corporate email. For Discord's current 20MB free limit, the Discord page presets 19MB."
+  }
+ ]
+}
