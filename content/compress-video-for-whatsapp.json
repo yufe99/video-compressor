@@ -1,0 +1,112 @@
+{
+ "title": "Compress Video for WhatsApp — Under 16MB, Free Online",
+ "description": "Compress a video for WhatsApp in your browser: preset target 15MB under WhatsApp's 16MB media limit, vertical video kept uncropped. No upload.",
+ "h1": "Compress Video for WhatsApp",
+ "heroText": "WhatsApp caps videos sent as media at 16MB. This page presets the compressor to 15MB at 720p, keeps vertical phone video uncropped, and runs entirely in your browser.",
+ "ctas": [
+  {
+   "label": "Compress a video free",
+   "href": "#tool",
+   "primary": true
+  }
+ ],
+ "sections": [
+  {
+   "id": "how-it-works",
+   "title": "How it works",
+   "body": "Three steps, all in your browser — the file never leaves your device.",
+   "steps": [
+    {
+     "title": "Drop your video",
+     "body": "Pick an MP4, MOV or WebM file. Nothing is uploaded; compression runs locally."
+    },
+    {
+     "title": "Target is preset to 15MB",
+     "body": "Adjust the target size or resolution if you want a different trade-off."
+    },
+    {
+     "title": "Download and send",
+     "body": "Download the compressed MP4 and attach it where you need it."
+    }
+   ]
+  },
+  {
+   "id": "whatsapp-limits",
+   "title": "WhatsApp video limits",
+   "body": "Sending as media keeps the preview and playback inline; sending as a document allows larger files but loses the inline player.",
+   "table": {
+    "caption": "WhatsApp sending options",
+    "columns": [
+     "How you send",
+     "Limit",
+     "Suggested target"
+    ],
+    "rows": [
+     {
+      "cells": [
+       "Video / media message",
+       "16 MB",
+       "15 MB (preset on this page)"
+      ]
+     },
+     {
+      "cells": [
+       "Status video",
+       "16 MB",
+       "15 MB"
+      ]
+     },
+     {
+      "cells": [
+       "Document attachment",
+       "Up to 2 GB",
+       "No compression usually needed"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "quality-tips",
+   "title": "Phone video tips",
+   "body": "A few choices keep a WhatsApp clip looking like the original.",
+   "items": [
+    {
+     "title": "Vertical stays vertical",
+     "body": "9:16 recordings keep their shape; only resolution and bitrate change."
+    },
+    {
+     "title": "720p matches phone screens",
+     "body": "At 15MB, 720p looks clean on the phones most people watch on."
+    },
+    {
+     "title": "HEVC in, MP4 out",
+     "body": "iPhone HEVC/MOV files come out as widely playable H.264 MP4."
+    }
+   ]
+  },
+  {
+   "id": "free-and-pro",
+   "title": "Free and Pro limits",
+   "body": "Free plan: 20 compressions a month, up to 1080p and 5 minutes per video. Pro ($4.99/month or $39/year) removes the monthly cap and adds 4K, 15-minute videos and batch compression. See /pricing/ for details."
+  }
+ ],
+ "faq": [
+  {
+   "question": "What is WhatsApp's video size limit?",
+   "answer": "16MB for videos sent as media or posted to Status. This page targets 15MB for a safety margin."
+  },
+  {
+   "question": "Will my vertical video be cropped?",
+   "answer": "No. Aspect ratio is preserved; compression changes bitrate and, if you choose, resolution."
+  },
+  {
+   "question": "Is the video uploaded anywhere?",
+   "answer": "No — compression happens in your browser and the file stays on your device."
+  },
+  {
+   "question": "Can I send a larger video as a document instead?",
+   "answer": "Yes, documents allow much larger files, but recipients get a file download instead of an inline playable video."
+  }
+ ]
+}
