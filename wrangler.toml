@@ -41,9 +41,9 @@ binding = "CF_VERSION_METADATA"
 # Contact messages are stored as one JSON object per message in this R2
 # bucket: the account's D1 limit was already reached when this site was
 # built, so the stores the Worker writes are R2. The events route
-# (/api/_site/events) writes shipsite_events rows once a D1 is bound; until
-# then it records one JSON object per event in the events bucket below
-# (migrations/0002_shipsite_events.sql applies to that D1 when one is bound).
+# (/api/_site/events) writes shipsite_events rows in the D1 bound as DB
+# below (migrations/0002_shipsite_events.sql); the events bucket is the
+# fallback that keeps every event until that D1 is bound.
 [[env.preview.r2_buckets]]
 binding = "CONTACT_BUCKET"
 bucket_name = "video-compressor-contact"
@@ -53,6 +53,15 @@ bucket_name = "video-compressor-contact"
 [[env.preview.r2_buckets]]
 binding = "EVENTS_BUCKET"
 bucket_name = "video-compressor-events"
+
+# The site's measurement table (migrations/0002_shipsite_events.sql): one row
+# per visit and key action, read by Shipsite's copy of the record. The account's
+# D1 limit was reached when this site was built, so the deploy agent creates
+# the database of this name and replaces the placeholder id below with it.
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "video-compressor-events"
+database_id = "00000000-0000-0000-0000-000000000000"
 
 [env.preview.vars]
 WAFFO_ENVIRONMENT = "test"
@@ -86,11 +95,18 @@ bucket_name = "video-compressor-contact"
 binding = "EVENTS_BUCKET"
 bucket_name = "video-compressor-events-production"
 
+# The site's measurement table (migrations/0002_shipsite_events.sql), same
+# database as preview: the deploy agent creates it under this name and replaces
+# the placeholder id below with the real one.
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "video-compressor-events"
+database_id = "00000000-0000-0000-0000-000000000000"
+
 [env.production.vars]
 WAFFO_ENVIRONMENT = "prod"
 WAFFO_TEST_STORE_ID = "STO_6wcV66qB4GrgiFlQTQkrER"
 WAFFO_STORE_ID = "STO_6wcV66qB4GrgiFlQTQkrER"
-WAFFO_MERCHANT_ID = "MER_1FmIzFuGH5GGo16tUZn9sS"
 GOOGLE_CLIENT_ID = "1001028322938-93b5ggqu88quavh7da7mo4akqsq36ceb.apps.googleusercontent.com"
 NEXT_PUBLIC_SITE_URL = "https://videocompressor.cc"
 SHIPSITE_ENVIRONMENT = "production"

@@ -13,7 +13,6 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { normalizeRoutePath, type Route, type SiteConfig } from "../../lib/site-config";
 import { uiStringsFor } from "../../lib/ui-strings";
-import { AccountArea } from "../AccountArea";
 
 export function SiteHeader({
   config,
@@ -37,10 +36,14 @@ export function SiteHeader({
     <header className="site-header">
       <nav className="site-header__bar" aria-label={s.mainNav}>
         <a className="site-header__brand" href="/" aria-label="Video Compressor home">
-          <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-            <path d="M9 9 H55 V37 L37 55 H9 Z" fill="#14181D" />
-            <path d="M55 37 L37 55 H55 Z" fill="#9A6700" />
-          </svg>
+          {config.brandLogo ? (
+            <img className="brand-logo" src={config.brandLogo} alt="Video Compressor" width={40} height={40} />
+          ) : (
+            <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+              <path d="M9 9 H55 V37 L37 55 H9 Z" fill="#14181D" />
+              <path d="M55 37 L37 55 H55 Z" fill="#9A6700" />
+            </svg>
+          )}
           <span className="site-header__word">Video Compressor</span>
         </a>
 
@@ -74,7 +77,6 @@ export function SiteHeader({
         </ul>
 
         <div className="site-header__actions">
-          <AccountArea />
           {isHome ? (
             <a className="btn btn--primary site-header__cta" href="#tool">
               {s.startReady}
@@ -130,7 +132,6 @@ export function SiteHeader({
               </li>
             </ul>
           </nav>
-          <AccountArea layout="list" />
           <a className="btn btn--primary site-header__drawer-cta" href={isHome ? "#tool" : "/#tool"}>
             {s.startReady}
           </a>

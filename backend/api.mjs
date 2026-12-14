@@ -433,7 +433,7 @@ async function waffoAdminSetup(request, env, url) {
     const created = await waffoPost(env, "/v1/actions/subscription-product/create-product", {
       storeId, name: mode.test ? `${plan.name} (test)` : plan.name, billingPeriod: plan.billingPeriod,
       prices: { USD: { amount: plan.amount, taxCategory: "saas" } },
-      successUrl: "https://videocompressor.cc/pricing/?waffo_success=1",
+      successUrl: `${url.origin}/pricing/?waffo_success=1`,
     });
     const d = unwrap(created.data); const product = (d && (d.product || d)) || {};
     if (created.status >= 300 || !product.id) return json({ ok: false, step: `create_${planKey}`, http_status: created.status, response: created.data }, 502);
@@ -444,14 +444,14 @@ async function waffoAdminSetup(request, env, url) {
   let webhookRegistered = Boolean(existing.webhook_registered && existing.store_id === storeId && existing.webhook_events_v === 2);
   if (!webhookRegistered) {
     const hook = await waffoPost(env, "/v1/actions/store/add-webhook", {
-      storeId, channel: "http", url: "https://videocompressor.cc/api/waffo/webhook",
+      storeId, channel: "http", url: `${url.origin}/api/waffo/webhook`,
       events: WAFFO_WEBHOOK_EVENTS, testMode: mode.test,
     });
     if (hook.status >= 300) return json({ ok: false, step: "add_webhook", http_status: hook.status, response: hook.data }, 502);
     webhookRegistered = true;
   }
   const setup = { store_id: storeId, products, ready: Boolean(products.monthly && products.yearly),
-    webhook_url: "https://videocompressor.cc/api/waffo/webhook", webhook_registered: webhookRegistered, webhook_events_v: 2, webhook_events: WAFFO_WEBHOOK_EVENTS,
+    webhook_url: `${url.origin}/api/waffo/webhook`, webhook_registered: webhookRegistered, webhook_events_v: 2, webhook_events: WAFFO_WEBHOOK_EVENTS,
     environment: mode.environment, test_mode: mode.test, at: new Date().toISOString() };
   await r2Put(env, mode.setupKey, setup);
   return json({ ok: true, environment: mode.environment, test_mode: mode.test, created_now: createdNow, setup });
@@ -611,20 +611,27 @@ async function payPlan() {
 // --- Events (owner-accounts.md "Events") ------------------------------------
 // The site's own measurement: the page's track() helper posts each visit and
 // key action here as it happens, and this route stores one row per event.
-const EVENT_NAMES = new Set([
-  "task_start",
-  "task_complete",
-  "export",
-  "checkout",
+// Only the Worker's own code writes purchase, refund, checkout_started and
+// checkout_completed straight into shipsite_events (owner-accounts.md
+// "Events"): a browser must not report a payment, so the route refuses these
+// four names with a 400 and stores nothing. Every other well-formed name the
+// page's track() helper reports — the kit's page_view, task_start,
+// task_complete, task_error, export, paywall_shown and cta_click, and the
+// plan's own events — is one row.
+const WORKER_ONLY_EVENTS = new Set([
   "purchase",
-  "price_view",
-  "page_view",
+  "refund",
+  "checkout_started",
+  "checkout_completed",
 ]);
+const EVENT_NAME = /^[a-z][a-z0-9_]{1,39}$/;
 
 function eventId() {
   const bytes = crypto.getRandomValues(new Uint8Array(8));
   return "evt_" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+let eventsTablesReady = false;
 
 async function siteEvents(request, env) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -638,7 +645,8 @@ async function siteEvents(request, env) {
     return json({ error: "invalid_json" }, 400);
   }
   const name = typeof body.name === "string" ? body.name : "";
-  if (!EVENT_NAMES.has(name)) return json({ error: "unknown_event" }, 422);
+  if (WORKER_ONLY_EVENTS.has(name)) return json({ error: "worker_only_event" }, 400);
+  if (!EVENT_NAME.test(name)) return json({ error: "invalid_event_name" }, 422);
   const path = typeof body.path === "string" ? body.path : "/";
   const props =
     body.props && typeof body.props === "object" && !Array.isArray(body.props) ? body.props : {};
@@ -652,8 +660,18 @@ async function siteEvents(request, env) {
     sid,
   };
   if (env.DB) {
-    // The shipsite_events table (migrations/0002_shipsite_events.sql) once a
-    // D1 is bound; the account's D1 limit was reached when this site was built.
+    // The shipsite_events table (migrations/0002_shipsite_events.sql) is
+    // ensured once per Worker instance before the first insert: the deploy
+    // agent creates the database of this name and its migration may not have
+    // run yet. CREATE TABLE IF NOT EXISTS keeps the rows already there.
+    if (!eventsTablesReady) {
+      await env.DB.exec(
+        "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT NOT NULL, props TEXT NOT NULL DEFAULT '{}', occurred_at TEXT NOT NULL, sid TEXT);" +
+          "CREATE INDEX IF NOT EXISTS shipsite_events_occurred_at ON shipsite_events (occurred_at);" +
+          "CREATE INDEX IF NOT EXISTS shipsite_events_name ON shipsite_events (name);"
+      );
+      eventsTablesReady = true;
+    }
     await env.DB
       .prepare(
         "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)"
