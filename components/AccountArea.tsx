@@ -25,10 +25,11 @@
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 
 export type AccountUser = { email: string; name: string | null; picture: string | null };
+export type AccountLimits = { compressionsPerMonth: number | null; maxOutputHeight: number; maxMinutes: number; filesPerRun: number; watermark: boolean; exactTarget: boolean };
 export type Account =
   | { status: "loading" }
   | { status: "signed-out"; signInReady: boolean }
-  | { status: "signed-in"; user: AccountUser; plan: string; subscription: boolean };
+  | { status: "signed-in"; user: AccountUser; plan: string; tier: string; subscription: boolean; proUntil: number | null; usage: { used: number; limit: number | null } | null; limits: AccountLimits | null };
 
 const HINT_COOKIE = "shipsite_session_hint";
 
@@ -46,7 +47,7 @@ function clearSessionHint(): void {
 }
 
 /** The signed-in user in an account answer, whatever its envelope ({data: …}, signedIn or authenticated). */
-export function accountOf(body: unknown): { user: AccountUser; plan: string; subscription: boolean } | null {
+export function accountOf(body: unknown): { user: AccountUser; plan: string; tier: string; subscription: boolean; proUntil: number | null; usage: { used: number; limit: number | null } | null; limits: AccountLimits | null } | null {
   const outer = body && typeof body === "object" ? body as Record<string, unknown> : null;
   const data = outer && outer.data && typeof outer.data === "object" ? outer.data as Record<string, unknown> : outer;
   if (!data || data.signedIn === false || data.authenticated === false) return null;
@@ -54,10 +55,16 @@ export function accountOf(body: unknown): { user: AccountUser; plan: string; sub
   const email = String(raw?.email ?? data.email ?? "").trim();
   if (!email && !raw?.name) return null;
   const plan = String(data.plan ?? raw?.plan ?? "free").trim() || "free";
+  const rawTier = String(data.tier ?? data.billing_period ?? data.waffo_plan ?? "").trim();
+  const tier = plan !== "pro" ? "free" : rawTier === "yearly" ? "yearly" : "monthly";
   return {
     user: { email, name: raw?.name ? String(raw.name) : null, picture: typeof raw?.picture === "string" && /^https:\/\//.test(raw.picture) ? raw.picture : null },
     plan,
+    tier,
     subscription: data.subscription === true || (data.subscription === undefined && plan !== "free"),
+    proUntil: typeof data.pro_until === "number" ? data.pro_until : null,
+    usage: data.usage && typeof data.usage === "object" ? { used: Number((data.usage as Record<string, unknown>).used ?? 0), limit: (data.usage as Record<string, unknown>).limit == null ? null : Number((data.usage as Record<string, unknown>).limit) } : null,
+    limits: data.limits && typeof data.limits === "object" ? (() => { const l = data.limits as Record<string, unknown>; return { compressionsPerMonth: l.compressionsPerMonth == null ? null : Number(l.compressionsPerMonth), maxOutputHeight: Number(l.maxOutputHeight ?? 720), maxMinutes: Number(l.maxMinutes ?? 5), filesPerRun: Number(l.filesPerRun ?? 1), watermark: l.watermark === true, exactTarget: l.exactTarget === true }; })() : null,
   };
 }
 
@@ -66,6 +73,9 @@ async function readAccount(): Promise<void> {
     .then((response) => response.ok ? response.json() : null).then((body) => Boolean(body?.sign_in_ready)).catch(() => false);
   if (hasSessionHint()) {
     try {
+      if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("waffo_success")) {
+        await fetch("/api/pay/reconcile", { credentials: "same-origin", cache: "no-store" }).catch(() => null);
+      }
       const response = await fetch("/api/auth/me", { credentials: "same-origin", headers: { accept: "application/json" }, cache: "no-store" });
       const signedIn = response.ok ? accountOf(await response.json().catch(() => null)) : null;
       if (signedIn) { publish({ status: "signed-in", ...signedIn }); return; }
@@ -145,7 +155,7 @@ const look: Record<string, CSSProperties> = {
   trigger: { display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "40px", padding: "4px 10px 4px 4px", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "999px", background: "transparent", color: "var(--text, inherit)", font: "inherit", cursor: "pointer", maxWidth: "220px" },
   avatar: { flex: "0 0 auto", display: "inline-grid", placeItems: "center", width: "32px", height: "32px", borderRadius: "999px", overflow: "hidden", background: "var(--accent, CanvasText)", color: "var(--on-accent, Canvas)", fontWeight: 700, fontSize: "0.875rem" },
   name: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-  menu: { position: "absolute", insetInlineEnd: 0, top: "calc(100% + 8px)", zIndex: 50, display: "grid", gap: "2px", minWidth: "220px", padding: "8px", background: "var(--surface, Canvas)", color: "var(--text, CanvasText)", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "var(--radius, 12px)", boxShadow: "0 12px 32px rgba(0, 0, 0, 0.16)" },
+  menu: { position: "absolute", insetInlineEnd: 0, top: "calc(100% + 8px)", zIndex: 50, display: "grid", gap: "2px", minWidth: "300px", maxWidth: "calc(100vw - 24px)", padding: "8px", background: "var(--surface, Canvas)", color: "var(--text, CanvasText)", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "var(--radius, 12px)", boxShadow: "0 12px 32px rgba(0, 0, 0, 0.16)" },
   meta: { margin: 0, padding: "6px 10px", fontSize: "0.875rem", color: "var(--text-muted, inherit)", overflowWrap: "anywhere" },
   item: { display: "block", width: "100%", padding: "10px", border: "none", borderRadius: "var(--radius-control, 8px)", background: "transparent", color: "var(--text, inherit)", font: "inherit", textAlign: "start", textDecoration: "none", cursor: "pointer" },
 };
@@ -200,14 +210,37 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
     );
   }
 
-  const { user, plan, subscription } = account;
-  const shownPlan = planName?.(plan) ?? (plan === "free" ? "Free" : plan.charAt(0).toUpperCase() + plan.slice(1));
+  const { user, plan, tier, subscription, proUntil, usage, limits } = account;
+  const until = proUntil ? new Date(proUntil).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : null;
+  const usageLine = usage
+    ? usage.limit == null
+      ? `${usage.used} compressions used this month · unlimited`
+      : `${usage.used} / ${usage.limit} compressions used this month`
+    : null;
+  const shownPlan = planName?.(plan) ?? (tier === "yearly" ? "Pro Yearly" : tier === "monthly" ? "Pro Monthly" : "Free");
+  const benefitLines = limits ? [
+    limits.maxOutputHeight >= 2160 ? "Up to 4K output" : `Up to ${limits.maxOutputHeight}p output`,
+    limits.watermark ? "Watermark on exports" : "No watermark",
+    limits.filesPerRun > 1 ? `Batch up to ${limits.filesPerRun} files` : "One file at a time",
+    `Files up to ${limits.maxMinutes} minutes`,
+    limits.exactTarget ? "Exact target-size mode" : "Preset sizes only",
+  ] : [];
   const items = (
     <>
-      <p style={look.meta}>{user.email}<br />{words.plan(shownPlan)}</p>
-      {subscription
-        ? <a href={portalHref} data-shipsite-billing-portal="true" style={look.item}>{words.manage}</a>
-        : plan === "free" ? <a href={pricingHref} style={look.item}>{words.upgrade}</a> : null}
+      <div style={look.meta}>
+        <strong style={{ color: "var(--text, inherit)", fontSize: "1rem" }}>{displayName(user)}</strong><br />
+        {user.email}<br />
+        <strong>{words.plan(shownPlan)}</strong>
+        {until ? <><br />Pro until {until}</> : plan === "free" ? <><br />No expiry — free plan</> : null}
+        {usageLine ? <><br />{usageLine}</> : null}
+        {benefitLines.length ? <><br /><span style={{ display: "inline-block", marginTop: "6px" }}>{benefitLines.map((line) => <span key={line} style={{ display: "block" }}>✓ {line}</span>)}</span></> : null}
+      </div>
+      {plan === "free"
+        ? <a href={pricingHref} style={{ ...look.item, fontWeight: 700 }}>{words.upgrade} to Pro</a>
+        : <>
+            {subscription ? <a href={portalHref} data-shipsite-billing-portal="true" style={look.item}>{words.manage}</a> : null}
+            <a href={pricingHref} style={{ ...look.item, fontWeight: 700 }}>{tier === "monthly" ? "Upgrade to Pro Yearly" : "Renew Pro"}</a>
+          </>}
       <button type="button" data-shipsite-sign-out="true" onClick={leave} style={look.item}>{words.signOut}</button>
     </>
   );
@@ -223,7 +256,7 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
     <div ref={root} className={className} data-shipsite-account="signed-in" style={look.area}>
       <button type="button" aria-expanded={open} aria-controls={menuId} aria-label={`${words.account}: ${displayName(user)}`} onClick={() => setOpen((was) => !was)} style={look.trigger}>
         <Avatar user={user} />
-        <span style={look.name}>{displayName(user)}</span>
+        <span style={look.name}>{displayName(user)}</span><span style={{ fontSize: "0.75rem", fontWeight: 700 }}>{shownPlan}</span>
       </button>
       {open ? <div id={menuId} style={look.menu}>{items}</div> : null}
     </div>

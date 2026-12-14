@@ -31,9 +31,13 @@ function buildOffer(plan: PlanResponse): PaywallOffer | null {
 export default function ToolBench({
   language,
   siteUrl,
+  initialTargetMb,
+  initialResolution,
 }: {
   language: string;
   siteUrl: string;
+  initialTargetMb?: number;
+  initialResolution?: "720" | "original";
 }) {
   const strings = uiStringsFor(language);
   const [offer, setOffer] = useState<PaywallOffer | null>(null);
@@ -66,6 +70,8 @@ export default function ToolBench({
       siteUrl={siteUrl}
       plan="free"
       offer={offer}
+      initialTargetMb={initialTargetMb}
+      initialResolution={initialResolution}
     />
   );
 }

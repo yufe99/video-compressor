@@ -1,0 +1,119 @@
+{
+ "title": "Compress Video to 16MB — Free Online, No Upload",
+ "description": "Compress any video to 16MB or smaller in your browser. Target preset to 15.5MB for a safety margin; MP4 output, nothing uploaded.",
+ "h1": "Compress Video to 16MB",
+ "heroText": "Set the ceiling once and the compressor re-encodes until the file fits. This page presets the target to 15.5MB — just under 16MB — and runs entirely in your browser.",
+ "ctas": [
+  {
+   "label": "Compress a video free",
+   "href": "#tool",
+   "primary": true
+  }
+ ],
+ "sections": [
+  {
+   "id": "how-it-works",
+   "title": "How it works",
+   "body": "Three steps, all in your browser — the file never leaves your device.",
+   "steps": [
+    {
+     "title": "Drop your video",
+     "body": "Pick an MP4, MOV or WebM file. Nothing is uploaded; compression runs locally."
+    },
+    {
+     "title": "Target is preset to 15.5MB",
+     "body": "Adjust the target size or resolution if you want a different trade-off."
+    },
+    {
+     "title": "Download and send",
+     "body": "Download the compressed MP4 and attach it where you need it."
+    }
+   ]
+  },
+  {
+   "id": "bitrate-table",
+   "title": "What fits in 16MB",
+   "body": "File size is bitrate times duration. Rough total bitrates (video + audio) that land at this size:",
+   "table": {
+    "caption": "Bitrate by duration for 16MB",
+    "columns": [
+     "Video length",
+     "Total bitrate",
+     "Typical look"
+    ],
+    "rows": [
+     {
+      "cells": [
+       "30 seconds",
+       "~4.1 Mbps",
+       "Sharp 1080p"
+      ]
+     },
+     {
+      "cells": [
+       "1 minute",
+       "~2.1 Mbps",
+       "Good 1080p / crisp 720p"
+      ]
+     },
+     {
+      "cells": [
+       "2 minutes",
+       "~1.0 Mbps",
+       "Good 720p"
+      ]
+     },
+     {
+      "cells": [
+       "5 minutes",
+       "~420 kbps",
+       "Soft; consider 480p"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "quality-tips",
+   "title": "Getting the best quality at this size",
+   "body": "Resolution and duration trade against each other at a fixed size.",
+   "items": [
+    {
+     "title": "Match resolution to length",
+     "body": "Short clips can stay 1080p; longer ones look better at 720p than starved 1080p."
+    },
+    {
+     "title": "Trim first",
+     "body": "Cutting intros and dead air gives the remaining seconds more bitrate."
+    },
+    {
+     "title": "Audio is cheap",
+     "body": "AAC audio is a small share of the file, so it stays clear even at tight targets."
+    }
+   ]
+  },
+  {
+   "id": "free-and-pro",
+   "title": "Free and Pro limits",
+   "body": "Free plan: 5 compressions a month, 720p output with a small watermark, preset sizes, up to 5 minutes per video. Pro Monthly ($4.99/month) adds 200 compressions a month, 4K, 15-minute videos, batch of 5, exact target sizes and no watermark; Pro Yearly ($39/year) is unlimited with 30-minute videos and batch of 10. See /pricing/ for details."
+  }
+ ],
+ "faq": [
+  {
+   "question": "Will the result be exactly 16MB?",
+   "answer": "It will be at or below the 15.5MB preset target, so safely under 16MB. Raise the target if you want to use the full allowance."
+  },
+  {
+   "question": "Does compressing hurt quality?",
+   "answer": "Some, by design — the tool spends the bitrate budget where it shows least. Shorter clips and 720p usually look near-original."
+  },
+  {
+   "question": "Is my video uploaded to a server?",
+   "answer": "No, compression runs locally in your browser."
+  },
+  {
+   "question": "Is 16MB the WhatsApp limit?",
+   "answer": "Yes — WhatsApp media and Status cap at 16MB. The WhatsApp page presets 15MB with phone-video tips."
+  }
+ ]
+}

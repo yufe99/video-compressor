@@ -1,6 +1,6 @@
 {
   "title": "Video Compressor — Compress Video Online, Free, No Upload",
-  "description": "Compress video in your browser to any target size — no upload, no sign-up, no watermark. Free to use; upgrade for the hardware fast lane, 4K and batch runs.",
+  "description": "Compress video in your browser to a preset target size — no upload, no sign-up. Free plan with a small watermark; upgrade for exact target sizes, 4K, batch runs and no watermark.",
   "brandName": "Video Compressor",
   "domain": "video-compressor.shipsite-preview.dev",
   "language": "en",
@@ -10,7 +10,7 @@
       "path": "/",
       "contentKey": "home",
       "title": "Video Compressor: Compress Video Online Free, No Upload",
-      "description": "Compress video in your browser: pick a file, set a target size, and download an MP4 at or below it. Nothing is uploaded, no signup, no watermark.",
+      "description": "Compress video in your browser: pick a file, pick a preset size, and download an MP4 at or below it. Nothing is uploaded and no signup is needed; free output carries a small watermark, Pro removes it.",
       "index": true,
       "canonical": "/",
       "navLabel": "Video Compressor",
@@ -48,7 +48,7 @@
       "path": "/pricing/",
       "contentKey": "pricing",
       "title": "Video Compressor Pricing — Free and Pro",
-      "description": "Video Compressor pricing: Free $0 with 20 compressions a month, and Pro $9 a month or $90 a year. Every plan runs in your browser — nothing is uploaded.",
+      "description": "Video Compressor pricing: Free $0 with 5 compressions a month at 720p with a small watermark, Pro Monthly $4.99 with 200 a month, and Pro Yearly $39 unlimited. Every plan runs in your browser — nothing is uploaded.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",
@@ -161,7 +161,7 @@
       "path": "/refunds/",
       "contentKey": "refunds",
       "title": "Video Compressor Refunds and Cancellation Policy",
-      "description": "Video Compressor refunds and cancellation: cancel a plan any time, keep access to the end of the paid period, and see how the one-time pack is handled.",
+      "description": "Video Compressor refunds and cancellation: Free is $0, Pro Monthly is $4.99 a month and Pro Yearly is $39 a year. Cancel Pro any time and keep access to the end of the paid period.",
       "index": true,
       "canonical": "/refunds/",
       "navLabel": "Refunds",
@@ -274,6 +274,213 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-09"
+    },
+    {
+      "path": "/compress-video-for-discord/",
+      "contentKey": "compress-video-for-discord",
+      "title": "Compress Video for Discord — Under the 20MB Limit, Free Online",
+      "description": "Compress a video for Discord in your browser: preset target 19MB, safely under Discord's 20MB free upload limit. No upload; free output has a small watermark, Pro removes it.",
+      "index": true,
+      "canonical": "/compress-video-for-discord/",
+      "navLabel": "For Discord",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-13"
+    },
+    {
+      "path": "/compress-video-for-whatsapp/",
+      "contentKey": "compress-video-for-whatsapp",
+      "title": "Compress Video for WhatsApp — Under 16MB, Free Online",
+      "description": "Compress a video for WhatsApp in your browser: preset target 15MB under WhatsApp's 16MB media limit, vertical video kept uncropped. No upload.",
+      "index": true,
+      "canonical": "/compress-video-for-whatsapp/",
+      "navLabel": "For WhatsApp",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-13"
+    },
+    {
+      "path": "/compress-video-for-email/",
+      "contentKey": "compress-video-for-email",
+      "title": "Compress Video for Email — Fit the 25MB Attachment Limit",
+      "description": "Compress a video for email attachment in your browser: preset target 22MB, safely under the common 25MB limit after encoding overhead. No upload.",
+      "index": true,
+      "canonical": "/compress-video-for-email/",
+      "navLabel": "For Email",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-13"
+    },
+    {
+      "path": "/compress-video-to-10mb/",
+      "contentKey": "compress-video-to-10mb",
+      "title": "Compress Video to 10MB — Free Online, No Upload",
+      "description": "Compress any video to 10MB or smaller in your browser. Target preset to 9.5MB for a safety margin; MP4 output, nothing uploaded.",
+      "index": true,
+      "canonical": "/compress-video-to-10mb/",
+      "navLabel": "To 10MB",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-13"
+    },
+    {
+      "path": "/compress-video-to-16mb/",
+      "contentKey": "compress-video-to-16mb",
+      "title": "Compress Video to 16MB — Free Online, No Upload",
+      "description": "Compress any video to 16MB or smaller in your browser. Target preset to 15.5MB for a safety margin; MP4 output, nothing uploaded.",
+      "index": true,
+      "canonical": "/compress-video-to-16mb/",
+      "navLabel": "To 16MB",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-13"
+    },
+    {
+      "path": "/compress-video-to-20mb/",
+      "contentKey": "compress-video-to-20mb",
+      "title": "Compress Video to 20MB — Free Online, No Upload",
+      "description": "Compress any video to 20MB or smaller in your browser. Target preset to 19.5MB for a safety margin; MP4 output, nothing uploaded.",
+      "index": true,
+      "canonical": "/compress-video-to-20mb/",
+      "navLabel": "To 20MB",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-13"
+    },
+    {
+      "path": "/compress-video-to-25mb/",
+      "contentKey": "compress-video-to-25mb",
+      "title": "Compress Video to 25MB — Free Online, No Upload",
+      "description": "Compress any video to 25MB or smaller in your browser. Target preset to 24MB for a safety margin; MP4 output, nothing uploaded.",
+      "index": true,
+      "canonical": "/compress-video-to-25mb/",
+      "navLabel": "To 25MB",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": null,
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-13"
+    },
+    {
+      "path": "/ai-lyric-video-generator-github/",
+      "contentKey": "ai-lyric-video-generator-github",
+      "role": "directory",
+      "title": "AI Lyric Video Generator on GitHub: Best Open-Source Repos",
+      "description": "Open-source AI lyric video generator repos on GitHub: what each does, languages and lyric formats, how to pick and run one, then compress the MP4 to share.",
+      "index": true,
+      "navLabel": "GitHub Repos",
+      "lastModified": "2026-12-14",
+      "canonical": "/ai-lyric-video-generator-github/"
     }
   ],
   "nav": [
@@ -286,7 +493,57 @@
       "href": "/pricing/"
     }
   ],
-  "navGroups": [],
+  "navGroups": [
+    {
+      "label": "Tools",
+      "items": [
+        {
+          "label": "Compress for Discord",
+          "href": "/compress-video-for-discord/"
+        },
+        {
+          "label": "Compress for WhatsApp",
+          "href": "/compress-video-for-whatsapp/"
+        },
+        {
+          "label": "Compress for Email",
+          "href": "/compress-video-for-email/"
+        },
+        {
+          "label": "Compress to 10MB",
+          "href": "/compress-video-to-10mb/"
+        },
+        {
+          "label": "Compress to 16MB",
+          "href": "/compress-video-to-16mb/"
+        },
+        {
+          "label": "Compress to 20MB",
+          "href": "/compress-video-to-20mb/"
+        },
+        {
+          "label": "Compress to 25MB",
+          "href": "/compress-video-to-25mb/"
+        },
+        {
+          "label": "MP4 Compressor",
+          "href": "/mp4-compressor/"
+        },
+        {
+          "label": "Voice Recorder",
+          "href": "/voice-recorder/"
+        },
+        {
+          "label": "Video Size Limits",
+          "href": "/video-size-limits/"
+        },
+        {
+          "label": "GitHub Repos",
+          "href": "/ai-lyric-video-generator-github/"
+        }
+      ]
+    }
+  ],
   "navMore": [],
   "design": {
     "background": "#e8ecf1",
@@ -1975,11 +2232,70 @@
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
     {
-      "title": "Compress",
+      "title": "Compress by platform",
+      "links": [
+        {
+          "label": "For Discord",
+          "href": "/compress-video-for-discord/"
+        },
+        {
+          "label": "For WhatsApp",
+          "href": "/compress-video-for-whatsapp/"
+        },
+        {
+          "label": "For Email",
+          "href": "/compress-video-for-email/"
+        }
+      ]
+    },
+    {
+      "title": "Compress by size",
+      "links": [
+        {
+          "label": "To 10MB",
+          "href": "/compress-video-to-10mb/"
+        },
+        {
+          "label": "To 16MB",
+          "href": "/compress-video-to-16mb/"
+        },
+        {
+          "label": "To 20MB",
+          "href": "/compress-video-to-20mb/"
+        },
+        {
+          "label": "To 25MB",
+          "href": "/compress-video-to-25mb/"
+        }
+      ]
+    },
+    {
+      "title": "Tools",
       "links": [
         {
           "label": "Video Compressor",
           "href": "/"
+        },
+        {
+          "label": "MP4 Compressor",
+          "href": "/mp4-compressor/"
+        },
+        {
+          "label": "Voice Recorder",
+          "href": "/voice-recorder/"
+        }
+      ]
+    },
+    {
+      "title": "Resources",
+      "links": [
+        {
+          "label": "Video Size Limits",
+          "href": "/video-size-limits/"
+        },
+        {
+          "label": "GitHub Repos",
+          "href": "/ai-lyric-video-generator-github/"
         },
         {
           "label": "Pricing",
@@ -1988,34 +2304,12 @@
       ]
     },
     {
-      "title": "Tools",
-      "links": [
-        {
-          "label": "MP4 Compressor",
-          "href": "/mp4-compressor/"
-        },
-        {
-          "label": "Voice Recorder",
-          "href": "/voice-recorder/"
-        },
-        {
-          "label": "Video Size Limits",
-          "href": "/video-size-limits/"
-        }
-      ]
-    },
-    {
-      "title": "Support",
+      "title": "Company",
       "links": [
         {
           "label": "Contact",
           "href": "/contact/"
-        }
-      ]
-    },
-    {
-      "title": "Legal",
-      "links": [
+        },
         {
           "label": "Privacy",
           "href": "/privacy/"

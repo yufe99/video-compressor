@@ -42,13 +42,33 @@ type EngineOpts = {
   fps: number;
   videoBitsPerSecond: number;
   wantAudio: boolean;
+  watermark?: boolean;
   onProgress: (p: EncodeProgress) => void;
 };
 
 const STALL_MS = 25000;
 
+// Free-plan watermark: small semi-transparent site name, bottom-right,
+// drawn on the encode canvas so it is baked into every output frame.
+// Pro plans never pass watermark:true.
+export const WATERMARK_TEXT = "videocompressor.cc";
+function drawWatermark(ctx: CanvasRenderingContext2D, width: number, height: number) {
+  const fontPx = Math.max(12, Math.round(height * 0.032));
+  const pad = Math.round(fontPx * 0.7);
+  ctx.save();
+  ctx.font = `600 ${fontPx}px system-ui, -apple-system, 'Segoe UI', sans-serif`;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "bottom";
+  ctx.shadowColor = "rgba(0,0,0,0.55)";
+  ctx.shadowBlur = Math.max(2, fontPx * 0.18);
+  ctx.shadowOffsetY = 1;
+  ctx.fillStyle = "rgba(255,255,255,0.62)";
+  ctx.fillText(WATERMARK_TEXT, width - pad, height - pad);
+  ctx.restore();
+}
+
 export async function encodeClip(opts: EngineOpts): Promise<EncodeResult> {
-  const { file, width, height, fps, videoBitsPerSecond, wantAudio, onProgress } = opts;
+  const { file, width, height, fps, videoBitsPerSecond, wantAudio, watermark, onProgress } = opts;
   if (width < 2 || height < 2) throw new EncodeError("file-corrupt", "Could not read a video size from that file.");
 
   // --- read the file (metadata first, so the readout is honest) ----------
@@ -128,8 +148,9 @@ export async function encodeClip(opts: EngineOpts): Promise<EncodeResult> {
         audioCtx = new Ctor();
         const srcNode = audioCtx.createMediaElementSource(video);
         const dest = audioCtx.createMediaStreamDestination();
+        // Capture only: connecting to audioCtx.destination would play the
+        // clip aloud through the visitor's speakers while it compresses.
         srcNode.connect(dest);
-        srcNode.connect(audioCtx.destination);
         audioTrack = dest.stream.getAudioTracks()[0] ?? null;
         if (audioCtx.state === "suspended") await audioCtx.resume();
         if (!audioTrack) audioCtx = null;
@@ -161,52 +182,82 @@ export async function encodeClip(opts: EngineOpts): Promise<EncodeResult> {
 
     // --- play and draw -----------------------------------------------------
     onProgress({ stage: "encoding", percent: 20, secondsLeft: durationSec });
-    const playPromise = video.play();
-    if (playPromise) playPromise.catch(() => {
+    try {
+      await video.play();
+    } catch {
       // Autoplay refused (no gesture): the job cannot start; caller reports.
       throw new EncodeError("encoder-unavailable", "The browser would not start playback. Press the button again.");
-    });
+    }
 
     recorder.start(250);
     let raf = 0;
     let lastTime = -1;
     let lastAdvance = Date.now();
-    const draw = () => {
+    let lastProgressAt = 0;
+    const drawFrame = () => {
       if (video.readyState >= 2) {
         ctx.drawImage(video, 0, 0, width, height);
+        if (watermark) drawWatermark(ctx, width, height);
       }
       const t = video.currentTime;
       if (Math.abs(t - lastTime) > 0.01) {
         lastTime = t;
         lastAdvance = Date.now();
       }
-      const pct = durationSec > 0 ? 20 + Math.min(75, (t / durationSec) * 75) : 20;
-      const left = durationSec > 0 ? Math.max(0, durationSec - t) : null;
-      onProgress({ stage: "encoding", percent: pct, secondsLeft: left });
+      const now = Date.now();
+      if (now - lastProgressAt >= 250) {
+        lastProgressAt = now;
+        const pct = durationSec > 0 ? 20 + Math.min(75, (t / durationSec) * 75) : 20;
+        const left = durationSec > 0 ? Math.max(0, durationSec - t) : null;
+        onProgress({ stage: "encoding", percent: pct, secondsLeft: left });
+      }
+    };
+    const draw = () => {
+      drawFrame();
       raf = requestAnimationFrame(draw);
     };
     draw();
+    // requestAnimationFrame stops in a hidden tab while the video keeps
+    // playing; a timer keeps frames flowing (at a lower rate) so leaving
+    // the tab does not freeze the picture for the rest of the clip.
+    const drawTimer = setInterval(drawFrame, 250);
+    cleanup.push(() => {
+      cancelAnimationFrame(raf);
+      clearInterval(drawTimer);
+    });
 
     await new Promise<void>((resolve, reject) => {
-      const onEnded = () => {
-        cleanup.push(() => cancelAnimationFrame(raf));
-        resolve();
+      let settled = false;
+      const settle = (fn: () => void) => {
+        if (settled) return;
+        settled = true;
+        clearInterval(watchdog);
+        clearTimeout(hardTimer);
+        fn();
       };
-      video.onended = onEnded;
-      video.onerror = () => reject(new EncodeError("file-corrupt", "That file looks damaged and could not be read."));
-      // A clip that stops advancing for 10 s is stuck; a clip that never
-      // ends is bounded by its own length plus slack.
-      const stuckMs = 10000;
+      video.onended = () => settle(resolve);
+      video.onerror = () =>
+        settle(() => reject(new EncodeError("file-corrupt", "That file looks damaged and could not be read.")));
+      // A clip that stops advancing for 10 s is stuck, whenever that
+      // happens; a clip that never ends is bounded by its own length
+      // plus slack.
+      const watchdog = setInterval(() => {
+        if (Date.now() - lastAdvance > 10000) {
+          settle(() =>
+            reject(new EncodeError("timeout", "The job took too long. Try a shorter clip or a lower resolution.")),
+          );
+        }
+      }, 1000);
       const hardMs = (durationSec > 0 ? durationSec * 1000 : 30000) + 30000;
-      setTimeout(() => {
-        if (Date.now() - lastAdvance > stuckMs) reject(new EncodeError("timeout", "The job took too long. Try a shorter clip or a lower resolution."));
-      }, stuckMs);
-      setTimeout(() => {
-        reject(new EncodeError("timeout", "The job took too long. Try a shorter clip or a lower resolution."));
+      const hardTimer = setTimeout(() => {
+        settle(() =>
+          reject(new EncodeError("timeout", "The job took too long. Try a shorter clip or a lower resolution.")),
+        );
       }, hardMs);
     });
 
     cancelAnimationFrame(raf);
+    clearInterval(drawTimer);
     recorder.stop();
     video.pause();
     const blob = await done;

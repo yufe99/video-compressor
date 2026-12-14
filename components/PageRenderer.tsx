@@ -231,7 +231,7 @@ function completeJsonLd(
 /**
  * The config a page component receives. A page holding a client component puts
  * every prop it passes into the visitor's HTML, so the whole config shipped on
- * every page: a tool's work order in the studio's language failed "no cjk
+ * every page: a tool's work order in the builder's language failed "no cjk
  * characters" on Pomodoro's English site, its acceptance answers went with it,
  * and the home weighed 630KB (2026-11-05). Pages render tools from their
  * inputs and output; the work order and samples stay in lib/site-config.json.

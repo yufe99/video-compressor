@@ -5,16 +5,15 @@ import { EncodeError } from "@/lib/compress/encode";
 import { capabilityRunners } from "@/lib/capabilities";
 import {
   FREE_LIMITS,
-  PRO_LIMITS,
+  limitsFor as tierLimitsFor,
+  type Tier,
   estimateMb,
   formatBytes,
   formatDuration,
   formatSeconds,
-  limitsFor,
   mimeExt,
   pickRecorderMime,
   runsKey,
-  scaleDims,
   validateTarget,
   type ResolutionChoice,
 } from "@/lib/compress/plan";
@@ -22,6 +21,7 @@ import type { UIStrings } from "@/lib/ui-strings";
 import type { PaywallOffer } from "@/components/Paywall";
 import { LimitCard, OfferCard, PaywallMoments, WaitCompare } from "@/components/Paywall";
 import { track } from "@/lib/shipsite-events";
+import { useAccount } from "@/components/AccountArea";
 
 export type ToolPlan = "free" | "pro";
 
@@ -84,6 +84,8 @@ type CompressToolProps = {
   plan: ToolPlan;
   onPlanChange?: (plan: ToolPlan) => void;
   offer: PaywallOffer | null;
+  initialTargetMb?: number;
+  initialResolution?: ResolutionChoice;
 };
 
 export default function CompressTool({
@@ -93,22 +95,66 @@ export default function CompressTool({
   plan,
   onPlanChange,
   offer,
+  initialTargetMb,
+  initialResolution,
 }: CompressToolProps) {
   const [file, setFile] = useState<File | null>(null);
-  const [file2, setFile2] = useState<File | null>(null);
+  const [extraFiles, setExtraFiles] = useState<File[]>([]);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
-  const [targetMb, setTargetMb] = useState(10);
-  const [resolution, setResolution] = useState<ResolutionChoice>("original");
+  const [targetMb, setTargetMb] = useState(initialTargetMb ?? 10);
+  const [resolution, setResolution] = useState<ResolutionChoice>(initialResolution ?? "original");
   const [bitrate, setBitrate] = useState(800);
   const [preset, setPreset] = useState<PresetKey | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [result, setResult] = useState<JobResult | null>(null);
   const [batchResults, setBatchResults] = useState<JobResult[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [localPlan, setLocalPlan] = useState<ToolPlan>(plan);
+  const [tier, setTier] = useState<Tier>(plan === "pro" ? "monthly" : "free");
+  const localPlan: ToolPlan = tier === "free" ? "free" : "pro";
+  const limits = tierLimitsFor(tier);
   const [runsUsed, setRunsUsed] = useState<number | null>(null);
   const [presetToast, setPresetToast] = useState<string | null>(null);
+  const account = useAccount();
+  const signedIn = account.status === "signed-in";
+  // Server entitlement wins once signed in; guests keep the local count.
+  useEffect(() => {
+    if (account.status === "signed-in") setTier(account.tier === "yearly" ? "yearly" : account.tier === "monthly" ? "monthly" : "free");
+  }, [account]);
+  useEffect(() => {
+    if (!signedIn) return;
+    fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d?.usage && typeof d.usage.used === "number") setRunsUsed(d.usage.used); })
+      .catch(() => undefined);
+  }, [signedIn]);
+  // Signed-in runs are counted server-side before encoding; guests fall back
+  // to the on-device count. Returns false when the server says limit hit.
+  const consumeServer = async (count: number): Promise<boolean> => {
+    if (!signedIn) return true;
+    try {
+      const r = await fetch("/api/usage/consume", {
+        method: "POST", credentials: "same-origin",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          count,
+          durationSec: meta?.seconds ?? null,
+          outputHeight: limits.maxOutputHeight,
+          exactTarget: tier !== "free" && preset == null,
+        }),
+      });
+      const d = await r.json().catch(() => null);
+      if (r.status === 402) {
+        setError(tier === "free" ? strings.freeLimitHit : "You have used your 200 Pro Monthly compressions this month. Pro Yearly is unlimited — see Pricing.");
+        if (d?.usage) setRunsUsed(d.usage.used);
+        return false;
+      }
+      if (r.status === 403) { setError("That job is over your plan limits — see Pricing for what each plan allows."); return false; }
+      if (r.ok && d?.usage) setRunsUsed(d.usage.used);
+      return true;
+    } catch { return true; }
+  };
+  const [dragOver, setDragOver] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const objectUrl = useRef<string | null>(null);
   const queueRef = useRef<File[]>([]);
@@ -138,15 +184,9 @@ export default function CompressTool({
     }
   }, []);
 
-  const changePlan = (p: ToolPlan) => {
-    setLocalPlan(p);
-    onPlanChange?.(p);
-  };
-
-  const outDims = useMemo(
-    () => (meta ? scaleDims(meta.width, meta.height, resolution) : { width: 0, height: 0 }),
-    [meta, resolution],
-  );
+  // Plan is fixed by the caller until checkout/login exist; no self-serve
+  // Free/Pro switch is rendered.
+  void onPlanChange;
 
   const estimate = useMemo(() => {
     if (!meta) return targetMb;
@@ -154,14 +194,14 @@ export default function CompressTool({
       targetMb,
       bitrateKbps: bitrate,
       seconds: meta.seconds,
-      width: outDims.width,
-      height: outDims.height,
+      sourceBytes: meta.bytes,
+      hasAudio: meta.hasAudio,
     });
-  }, [meta, targetMb, bitrate, outDims.width, outDims.height]);
+  }, [meta, targetMb, bitrate]);
 
   const targetError = useMemo(() => validateTarget(targetMb), [targetMb]);
 
-  const hasInput = Boolean(file) || (localPlan === "pro" && Boolean(file2));
+  const hasInput = Boolean(file) || (localPlan === "pro" && extraFiles.length > 0);
 
   const readMetaViaVideo = useCallback(async (f: File): Promise<Meta> => {
     const video = document.createElement("video");
@@ -283,7 +323,7 @@ export default function CompressTool({
       // The bench runs through the site's declared capability runner, so the
       // tool surface and the capability contract stay one implementation.
       const res = await capabilityRunners["compress-to-target"]!(
-        { source: f, targetmb: String(targetMb), resolution, bitratekbps: String(bitrate) },
+        { source: f, targetmb: String(targetMb), resolution, bitratekbps: String(bitrate), watermark: limits.watermark ? "true" : "false", maxoutputheight: String(limits.maxOutputHeight) },
         {},
         (p) =>
           setProgress({
@@ -306,7 +346,7 @@ export default function CompressTool({
         name: label,
       };
     },
-    [bitrate, resolution, targetMb],
+    [bitrate, resolution, targetMb, limits.watermark, limits.maxOutputHeight],
   );
 
   const onStart = useCallback(async () => {
@@ -319,26 +359,34 @@ export default function CompressTool({
       setError(strings.errorTargetSmall);
       return;
     }
-    const limits = limitsFor(localPlan);
-    if (localPlan === "free") {
-      if (runsUsed != null && runsUsed >= limits.maxJobs) {
-        setError(strings.freeLimitHit);
-        return;
-      }
-      if (meta && (meta.width * meta.height > limits.maxPixels || meta.seconds > limits.maxSeconds)) {
-        // stated, not blocking: the visitor chooses to continue
-        setError(
-          meta.seconds > limits.maxSeconds
-            ? strings.freeLimitHit
-            : strings.freeLimitHit,
-        );
-      }
+    if (limits.maxJobs > 0 && runsUsed != null && runsUsed >= limits.maxJobs) {
+      setError(tier === "free" ? strings.freeLimitHit : "You have used your 200 Pro Monthly compressions this month. Pro Yearly is unlimited — see Pricing.");
+      return;
+    }
+    if (meta && meta.seconds > limits.maxSeconds) {
+      setError(
+        tier === "free"
+          ? "This clip is over the Free limit (5 minutes, 720p output). Pro Monthly raises it to 15 minutes and 4K, Pro Yearly to 30 minutes — see Pricing."
+          : tier === "monthly"
+            ? "This clip is over the Pro Monthly limit (15 minutes). Pro Yearly raises it to 30 minutes — see Pricing."
+            : "This clip is over the Pro Yearly limit (30 minutes).",
+      );
+      return;
+    }
+    if (tier !== "free" && meta && meta.width * meta.height > limits.maxPixels) {
+      setError("This source is over the 4K ceiling on Pro plans.");
+      return;
+    }
+    if (tier === "free" && preset == null && initialTargetMb == null) {
+      setError("Free uses preset target sizes — pick Discord, WhatsApp or Email above. Exact custom target sizes are a Pro feature.");
+      return;
     }
     if (!pickRecorderMime()) {
       setError(strings.errorEncoder);
       return;
     }
 
+    if (!(await consumeServer(1))) return;
     track("task_start", { batch: false });
     try {
       const res = await runOne(file, file.name, true);
@@ -352,7 +400,7 @@ export default function CompressTool({
       setError(errorText(e.code, strings));
       setProgress(null);
     }
-  }, [bitrate, file, localPlan, meta, runsUsed, resolution, runOne, strings, targetError, targetMb]);
+  }, [bitrate, file, tier, limits, meta, runsUsed, resolution, runOne, strings, targetError, targetMb, signedIn, preset, initialTargetMb]);
 
   // Pro batch: queue every picked file, then compress them one by one.
   const onStartBatch = useCallback(async () => {
@@ -367,12 +415,21 @@ export default function CompressTool({
     }
     const jobs: { file: File; label: string }[] = [];
     if (file) jobs.push({ file, label: file.name });
-    if (file2) jobs.push({ file: file2, label: file2.name });
+    for (const f of extraFiles) jobs.push({ file: f, label: f.name });
+    if (jobs.length > limits.batch) {
+      setError(`Your plan runs up to ${limits.batch} videos in one batch.`);
+      return;
+    }
+    if (limits.maxJobs > 0 && runsUsed != null && runsUsed + jobs.length > limits.maxJobs) {
+      setError("That batch would pass your monthly compression count — see Pricing.");
+      return;
+    }
     if (!jobs.length) {
       setError(strings.startNotReady);
       return;
     }
     queueRef.current = jobs.map((j) => j.file);
+    if (!(await consumeServer(jobs.length))) return;
     track("task_start", { batch: true, count: jobs.length });
     const results: JobResult[] = [];
     setBatchResults([]);
@@ -395,7 +452,7 @@ export default function CompressTool({
       setResult(last);
       track("task_complete", { batch: true, count: results.length });
     }
-  }, [bitrate, file, file2, resolution, runOne, strings, targetError, targetMb]);
+  }, [bitrate, file, extraFiles, limits, runsUsed, resolution, runOne, strings, targetError, targetMb, signedIn]);
 
   // Document title follows the job (T14).
   useEffect(() => {
@@ -438,7 +495,7 @@ export default function CompressTool({
 
   const freeLimit = meta
     ? {
-        free: meta.seconds > 300 || meta.width * meta.height > 1920 * 1080 ? 1 : 0,
+        free: tier === "free" && meta.seconds > FREE_LIMITS.maxSeconds ? 1 : 0,
         paid: 0,
         unit: strings.minutes,
       }
@@ -465,11 +522,24 @@ export default function CompressTool({
         data-state={panelState}
         onSubmit={(e) => {
           e.preventDefault();
-          if (localPlan === "pro" && (file || file2)) void onStartBatch();
+          if (localPlan === "pro" && (file || extraFiles.length)) void onStartBatch();
           else void onStart();
         }}
       >
-        <div className="bench-drop" data-tool-drop>
+        <div
+          className={dragOver ? "bench-drop bench-drop--drag" : "bench-drop"}
+          data-tool-drop
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragOver(false);
+            void onPickFile(e.dataTransfer.files?.[0] ?? null);
+          }}
+        >
           <input
             id="source"
             name="source"
@@ -477,6 +547,7 @@ export default function CompressTool({
             type="file"
             accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
             className="bench-file-input"
+            aria-label={strings.chooseFile}
             onChange={(e) => void onPickFile(e.target.files?.[0] ?? null)}
           />
           <div className="bench-drop-inner">
@@ -506,6 +577,8 @@ export default function CompressTool({
             <span className="bench-target-input">
               <input
                 id="targetmb"
+                disabled={tier === "free"}
+                title={tier === "free" ? "Free uses preset target sizes — exact custom sizes are a Pro feature" : undefined}
                 name="targetmb"
                 data-tool-input="targetmb"
                 type="number"
@@ -536,7 +609,7 @@ export default function CompressTool({
                 setResolution((picked === "720p" ? "720" : picked === "480p" ? "480" : picked === "360p" ? "360" : "original") as ResolutionChoice);
               }}
             >
-              <option value="original">{strings.resolutionOriginal}</option>
+              <option value="original" disabled={tier === "free"}>{strings.resolutionOriginal}{tier === "free" ? " (Pro)" : ""}</option>
               <option value="720p">{strings.resolution720}</option>
               <option value="480p">{strings.resolution480}</option>
               <option value="360p">{strings.resolution360}</option>
@@ -565,7 +638,7 @@ export default function CompressTool({
             </span>
           </div>
 
-          <fieldset className="bench-presets" aria-describedby="bench-presets-label" data-capability="platform-presets">
+          <fieldset className="bench-presets" aria-describedby="bench-presets-label" data-capability="platform-presets" data-operation="tool-spec" data-state="idle">
             <legend className="bench-presets-legend" id="bench-presets-label">{strings.presetLabel}</legend>
             <div className="bench-chips">
               {(Object.keys(PRESETS) as PresetKey[]).map((key) => (
@@ -596,6 +669,8 @@ export default function CompressTool({
             className="bench-estimate"
             data-size-estimate
             data-capability="size-estimate"
+            data-operation="tool-spec"
+            data-state="idle"
             htmlFor="targetmb"
             aria-live="polite"
           >
@@ -603,11 +678,13 @@ export default function CompressTool({
           </output>
 
           <p className="bench-limits" data-free-limits>
-            {localPlan === "free"
+            {tier === "free"
               ? runsUsed == null
                 ? strings.freeRunsLimit
-                : strings.freeRunsUsed.replace("{used}", String(runsUsed)).replace("{limit}", "20")
-              : `Pro: no monthly count, up to 4K and 15 minutes, ${PRO_LIMITS.batch} at a time`}
+                : strings.freeRunsUsed.replace("{used}", String(runsUsed)).replace("{limit}", String(FREE_LIMITS.maxJobs))
+              : tier === "monthly"
+                ? `Pro Monthly: ${runsUsed ?? 0} / ${limits.maxJobs} compressions this month, up to 4K and 15 minutes, batch of ${limits.batch}, no watermark`
+                : `Pro Yearly: unlimited compressions, up to 4K and 30 minutes, batch of ${limits.batch}, no watermark`}
           </p>
         </div>
 
@@ -617,29 +694,20 @@ export default function CompressTool({
               id="source-2"
               name="source-2"
               type="file"
+              multiple
               accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
               className="bench-file-input"
-              onChange={(e) => void onPickFile2(e.target.files?.[0] ?? null)}
+              onChange={(e) => void onPickExtraFiles(e.target.files)}
             />
-            <label className="bench-batch-label" htmlFor="source-2">Second file (batch up to {PRO_LIMITS.batch})</label>
+            <label className="bench-batch-label" htmlFor="source-2">
+              Add more files (batch up to {limits.batch}){extraFiles.length ? ` — ${extraFiles.length} added` : ""}
+            </label>
           </div>
         ) : null}
 
         <p className="bench-error-inline" data-error role="alert" aria-live="polite">{error ?? (targetError ? strings.errorTargetSmall : null)}</p>
 
         <div className="bench-actions">
-          <label className="bench-plan-label" htmlFor="plan">
-            Plan
-            <select
-              id="plan"
-              name="plan"
-              value={localPlan}
-              onChange={(e) => changePlan(e.target.value === "pro" ? "pro" : "free")}
-            >
-              <option value="free">Free</option>
-              <option value="pro">Pro</option>
-            </select>
-          </label>
           <button
             type="submit"
             className="bench-primary"
@@ -724,7 +792,7 @@ export default function CompressTool({
           </p>
           <div className="bench-result-actions">
             <a className="bench-primary bench-download" data-tool-download href={objectUrl.current ?? undefined} download={`compressed.${result.ext}`}>
-              {strings.download}
+              {strings.download.replace("MP4", result.ext.toUpperCase())}
             </a>
             <button type="button" className="bench-link" onClick={() => void share()}>{strings.shareLabel}</button>
             <button type="button" className="bench-link" onClick={resetResult}>{strings.again}</button>
@@ -734,7 +802,7 @@ export default function CompressTool({
               moment="result"
               offer={offer}
               title="More to compress?"
-              bullets={["Batch up to 5 files at once", "No monthly count", "Up to 4K and 15 minutes"]}
+              bullets={["No watermark", "Exact custom target size", "Up to 4K, batch runs"]}
               headingLevel={3}
             />
           ) : null}
@@ -749,6 +817,7 @@ export default function CompressTool({
               <span className="bench-batch-nums">
                 {formatBytes(r.inBytes)} → {formatBytes(r.bytes)}
               </span>
+              <a className="bench-link" href={r.url} download={`compressed-${i + 1}.${r.ext}`}>Download</a>
             </div>
           ))}
         </div>
@@ -759,8 +828,8 @@ export default function CompressTool({
           offer={offer}
           title="Free plan limits"
           limit={{ free: 1, paid: 0, unit: strings.minutes }}
-          freeLabel="Free: 1080p and 5 minutes"
-          paidLabel="Pro: 4K and 15 minutes"
+          freeLabel="Free: 720p output, 5 minutes, watermark"
+          paidLabel="Pro: 4K, 15–30 minutes, no watermark"
           workaround={strings.freeLimitWorkaround}
         />
       ) : null}
@@ -769,19 +838,26 @@ export default function CompressTool({
     </PaywallMoments>
   );
 
-  async function onPickFile2(f: File | null) {
+  async function onPickExtraFiles(list: FileList | null) {
     setFileError(null);
-    if (!f) {
-      setFile2(null);
+    if (!list?.length) {
+      setExtraFiles([]);
       return;
     }
-    try {
-      const m = await readMeta(f);
-      setFile2(f);
-      void m;
-    } catch {
-      setFile2(null);
-      setFileError(strings.errorCorrupt);
+    const picked = Array.from(list).slice(0, Math.max(0, limits.batch - 1));
+    const ok: File[] = [];
+    for (const f of picked) {
+      try {
+        const m = await readMeta(f);
+        if (m.seconds > limits.maxSeconds) {
+          setFileError(`"${f.name}" is over your plan's clip-length limit and was skipped.`);
+          continue;
+        }
+        ok.push(f);
+      } catch {
+        setFileError(strings.errorCorrupt);
+      }
     }
+    setExtraFiles(ok);
   }
 }

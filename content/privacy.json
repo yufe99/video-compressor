@@ -8,7 +8,7 @@
     {
       "id": "your-video-never-reaches-us",
       "title": "Your video never reaches us",
-      "body": "The work happens in the browser tab, on the same machine that holds the file. The file you get back carries no watermark and no branding.",
+      "body": "The work happens in the browser tab, on the same machine that holds the file. Free-plan output carries a small videocompressor.cc watermark in the corner; Pro output carries no watermark and no branding.",
       "items": [
         {
           "title": "What the page reads",

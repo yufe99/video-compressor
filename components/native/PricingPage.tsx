@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SiteHeader, SiteFooter } from "../site/SiteChrome";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { renderCopy } from "../../lib/copy";
@@ -10,7 +10,8 @@ import type { NativeRouteProps } from "./registry";
 // The pricing page's job: a visitor who has hit the free allowance reads what
 // the paid plans add, in the contract's own numbers. The site launches free
 // first — no sign-in and no checkout exist yet — so every paid card carries a
-// "Coming soon" action and nothing on this page is a buy control.
+// "Coming soon" until Waffo setup is ready (/api/pay/status), then the
+// buttons POST /api/waffo/checkout (sign-in required) and go to Waffo.
 
 const TIER_FREE = "free";
 const TIER_PRO = "pro";
@@ -27,7 +28,7 @@ function PlanCard({
 }) {
   return (
     <article className={`tier${recommended ? " recommended" : ""}`} data-shipsite-plan={tierId}>
-      {recommended ? <p className="tier-flag">Recommended</p> : null}
+      {recommended ? <p className="tier-flag">Best value — save 35%</p> : null}
       {children}
     </article>
   );
@@ -39,6 +40,36 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
   const plans = sections.find((sec) => sec.id === "plans");
   const comparison = sections.find((sec) => sec.id === "comparison");
   const faq = content.faq ?? [];
+  const [payReady, setPayReady] = useState(false);
+  const [payTest, setPayTest] = useState(false);
+  const [busy, setBusy] = useState("");
+  const [currentPlan, setCurrentPlan] = useState("");
+  const [currentTier, setCurrentTier] = useState("");
+  const [proUntil, setProUntil] = useState<number | null>(null);
+  const [notice, setNotice] = useState("");
+  useEffect(() => {
+    fetch("/api/pay/status").then((r) => r.json()).then((d) => { setPayReady(Boolean(d.ready)); setPayTest(Boolean(d.test_mode)); }).catch(() => {});
+    (async () => {
+      if (new URLSearchParams(window.location.search).has("waffo_success")) {
+        setNotice("Payment received — activating your Pro plan…");
+        await fetch("/api/pay/reconcile", { credentials: "same-origin", cache: "no-store" }).catch(() => null);
+      }
+      const me = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null);
+      if (me?.plan) { setCurrentPlan(me.plan); setCurrentTier(me.tier ?? ""); setProUntil(me.pro_until ?? null); if (me.plan === "pro") setNotice(""); }
+      else if (new URLSearchParams(window.location.search).has("waffo_success")) setNotice("Payment received. If Pro does not appear in a minute, refresh this page.");
+    })();
+  }, []);
+  async function upgrade(plan: string) {
+    setBusy(plan);
+    try {
+      const r = await fetch("/api/waffo/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plan }) });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401) { window.location.href = "/api/auth/google/start?returnTo=/pricing/"; return; }
+      if (d.checkout_url) { window.location.href = d.checkout_url; return; }
+      setNotice("Payments are being activated — please try again soon.");
+    } catch { setNotice("Payments are being activated — please try again soon."); }
+    setBusy("");
+  }
 
   // price_view at the moment the visitor actually sees the plans: when the
   // pricing section enters view, never on page load.
@@ -75,6 +106,8 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
           <section className="section" ref={plansSectionRef} aria-labelledby="plans-heading">
             <div className="wrap">
               <h2 id="plans-heading">{s.pricingComparable}</h2>
+              {currentPlan === "pro" ? <p role="status"><strong>Current plan: {currentTier === "yearly" ? "Pro Yearly — unlimited compressions" : "Pro Monthly — 200 compressions a month"}</strong>{proUntil ? ` — active until ${new Date(proUntil).toLocaleDateString()}` : ""}.</p> : null}
+              {notice ? <p role="status">{notice}</p> : null}
               {plans?.body ? <p>{renderCopy(plans.body)}</p> : null}
 
               <div className="pricing-grid">
@@ -86,56 +119,59 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   </p>
                   <p className="tier-note">For the occasional clip</p>
                   <ul>
-                    <li>20 compressions a month</li>
+                    <li>5 compressions a month</li>
                     <li>One file at a time</li>
-                    <li>Sources up to 1080p and 5 minutes</li>
-                    <li>Software encoder, in your browser</li>
-                    <li>No watermark, no ads, nothing uploaded</li>
+                    <li>Output up to 720p, clips up to 5 minutes</li>
+                    <li>Preset target sizes (Discord, WhatsApp, Email)</li>
+                    <li>Small watermark on free output</li>
+                    <li>No ads, nothing uploaded</li>
                   </ul>
                   <a className="btn btn-primary" href="/">
                     {s.pricingFreeCta}
                   </a>
                 </PlanCard>
 
-                <PlanCard tierId={TIER_PRO} recommended>
-                  <h3>Pro</h3>
+                <PlanCard tierId={TIER_PRO} recommended={false}>
+                  <h3>Pro Monthly</h3>
                   <p className="price">
-                    $9
+                    $4.99
                     <span className="per"> / month</span>
                   </p>
                   <p className="tier-note">For people sending clips every week</p>
                   <ul>
-                    <li>100 compressions a month</li>
+                    <li>200 compressions a month</li>
                     <li>Up to 5 videos in one run</li>
-                    <li>Sources up to 4K and 60 minutes</li>
-                    <li>Hardware-accelerated encoder</li>
+                    <li>Sources up to 4K and 15 minutes</li>
                     <li>Exact custom target size</li>
+                    <li>No watermark</li>
+                    <li>Priority email support</li>
                   </ul>
-                  <button type="button" className="btn btn-primary" disabled>
-                    {s.pricingComingSoon}
+                  <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentPlan === "pro"} onClick={() => upgrade("monthly")}>
+                    {currentTier === "monthly" ? "Current plan: Pro Monthly" : currentTier === "yearly" ? "Current plan: Pro Yearly" : payReady ? (payTest ? "Test checkout — $4.99/mo" : "Upgrade to Pro — $4.99/mo") : s.pricingComingSoon}
                   </button>
                 </PlanCard>
 
-                <PlanCard tierId={TIER_PRO_ANNUAL} recommended={false}>
-                  <h3>Pro</h3>
+                <PlanCard tierId={TIER_PRO_ANNUAL} recommended>
+                  <h3>Pro Yearly</h3>
                   <p className="price">
-                    $90
+                    $39
                     <span className="per"> / year</span>
                   </p>
                   <p className="tier-note">
-                    {s.pricingBilledYearly} — works out at $7.50 a month (
+                    {s.pricingBilledYearly} — works out at $3.25 a month (
                     {s.pricingSave})
                   </p>
                   <p className="tier-note">For people who will use it all year</p>
                   <ul>
-                    <li>100 compressions a month</li>
-                    <li>Up to 5 videos in one run</li>
-                    <li>Sources up to 4K and 60 minutes</li>
-                    <li>Hardware-accelerated encoder</li>
+                    <li>Unlimited compressions</li>
+                    <li>Up to 10 videos in one run</li>
+                    <li>Sources up to 4K and 30 minutes</li>
                     <li>Exact custom target size</li>
+                    <li>No watermark</li>
+                    <li>Priority email support</li>
                   </ul>
-                  <button type="button" className="btn btn-primary" disabled>
-                    {s.pricingComingSoon}
+                  <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentTier === "yearly"} onClick={() => upgrade("yearly")}>
+                    {currentTier === "yearly" ? "Current plan: Pro Yearly" : payReady ? (payTest ? "Test checkout — $39/yr" : "Upgrade to Pro — $39/yr") : s.pricingComingSoon}
                   </button>
                 </PlanCard>
 

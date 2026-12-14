@@ -2,7 +2,7 @@
   "title": "Video Compressor Account — Plans, Usage and Sign In",
   "description": "Your Video Compressor account: check the plan you are on, how much of the monthly allowance is used, and change or cancel your plan.",
   "h1": "Your Video Compressor account",
-  "heroText": "Signing in to Video Compressor shows what your account holds: the plan attached to it, how much of the monthly allowance is spent, and the compressions left in a one-time pack. Nothing you compress is stored here, so the account holds the plan and the usage, not your files.",
+  "heroText": "Signing in to Video Compressor shows what your account holds: the plan attached to it (Free, Pro Monthly or Pro Yearly) and how much of the monthly allowance is spent. Nothing you compress is stored here, so the account holds the plan and the usage, not your files.",
   "ctas": [],
   "sections": [
     {
@@ -19,8 +19,8 @@
           "body": "How many compressions the current period has used and how many are left, against the allowance on the pricing page."
         },
         {
-          "title": "Pack compressions",
-          "body": "The compressions remaining in a pack you bought, and whether that pack has been used yet."
+          "title": "Plan expiry",
+          "body": "When your current Pro period ends and whether it will renew."
         },
         {
           "title": "Your files",
@@ -46,8 +46,8 @@
           "body": "A plan can be cancelled from your account. What happens next is set out on the [refunds and cancellation page](/refunds/)."
         },
         {
-          "title": "Buy more",
-          "body": "A different plan or a one-time pack is bought from the [Video Compressor pricing page](/pricing/)."
+          "title": "Upgrade or renew",
+          "body": "Pro Monthly ($4.99 a month) and Pro Yearly ($39 a year) are bought from the [Video Compressor pricing page](/pricing/)."
         }
       ]
     },

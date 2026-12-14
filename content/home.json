@@ -1,7 +1,7 @@
 {
   "title": "Video Compressor: Compress Video Online Free, No Upload",
-  "description": "Compress video in your browser: pick a file, set a target size, and download an MP4 at or below it. Nothing is uploaded, no signup, no watermark.",
-  "h1": "Video Compressor: compress video online free",
+  "description": "Compress video in your browser: pick a file, pick a preset size, and download an MP4 at or below it. Nothing is uploaded and no signup is needed; free output carries a small watermark, Pro removes it.",
+  "h1": "Compress video online, free — no upload",
   "heroText": "Pick a video on your phone or computer. Set the size you need. Video Compressor compresses it on your device. Nothing is uploaded. You get an MP4 at or below your chosen size.",
   "ctas": [
     {
@@ -64,12 +64,12 @@
       "body": "The free plan completes the whole job. It compresses a video without watermarks or ads. The result meets your target size. It does not guarantee speed. It also excludes long, high-resolution footage.",
       "items": [
         {
-          "title": "20 compressions a month",
-          "body": "The free plan includes 20 compressions each month. You can compress one file at a time. Sources can reach 1080p and 5 minutes."
+          "title": "5 compressions a month",
+          "body": "The free plan includes 5 compressions each month, one file at a time, at up to 720p with a small watermark and preset target sizes. Clips can run up to 5 minutes."
         },
         {
           "title": "Software encoding, honestly",
-          "body": "Free compression uses the browser's software encoder. It runs more slowly than hardware encoding. We make no promise about the time a clip will take."
+          "body": "Compression runs in your browser on every plan. We make no promise about the time a clip will take."
         },
         {
           "title": "Size against detail",
@@ -175,8 +175,17 @@
           "title": "Voice Recorder",
           "url": "/voice-recorder/",
           "body": "Record voice notes, meetings and demos in your browser: play it back, see the duration and waveform, download it — nothing uploaded, no account."
+        },
+        {
+          "title": "Video Size Limits",
+          "url": "/video-size-limits/",
+          "body": "Where each platform's video upload limit comes from — Discord 20 MB, WhatsApp Status 16 MB, email 25 MB, WeChat 25 MB — and how a target size gets a clip under each one."
         }
       ]
+    },
+    {
+      "id": "faq",
+      "title": "Frequently Asked Questions"
     },
     {
       "id": "start-now",
@@ -207,7 +216,7 @@
     },
     {
       "question": "Is compressing here free?",
-      "answer": "Yes. Compression is free for everyone, and the free plan is not a trial. Paid plans add hardware encoding, a larger allowance, and batch runs. The [pricing page](/pricing/) explains each option. The [refunds and cancellation terms](/refunds/) explain changing your mind later."
+      "answer": "Yes. The free plan gives 5 compressions a month at 720p with a small watermark, and it is not a trial. Pro Monthly adds 200 compressions a month, 4K sources, 15-minute clips, batch runs, exact target sizes and no watermark; Pro Yearly is unlimited with 30-minute clips. The [pricing page](/pricing/) explains each option. The [refunds and cancellation terms](/refunds/) explain changing your mind later."
     }
   ],
   "schema": {
@@ -283,7 +292,7 @@
             "name": "Is compressing here free?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Compression itself is free for everyone, and the free plan is not a trial. The paid plans sell speed through the browser's hardware encoder, a larger monthly allowance and batch runs."
+              "text": "The free plan gives 5 compressions a month at 720p with a small watermark. Pro sells headroom: 200 compressions a month on Monthly or unlimited on Yearly, 4K sources, longer clips, batch runs, exact target sizes and no watermark."
             }
           }
         ]

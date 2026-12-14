@@ -16,6 +16,15 @@ function wantsBrowser(request) {
   return (request.headers.get("accept") ?? "").includes("text/html");
 }
 
+// The site's own public address (NEXT_PUBLIC_SITE_URL on the Worker): every
+// absolute URL the site hands to a provider is built from it, never from a
+// hard-coded domain, so preview and production each get their own origin.
+function siteOrigin(env, request) {
+  const fromEnv = env && typeof env.NEXT_PUBLIC_SITE_URL === "string" ? env.NEXT_PUBLIC_SITE_URL : "";
+  const origin = fromEnv ? String(fromEnv).replace(/\/$/, "") : new URL(request.url).origin;
+  return origin || new URL(request.url).origin;
+}
+
 function notConnectedResponse(request, path) {
   // A visitor who opens the address by hand gets a page, not raw JSON; a
   // script gets the machine-readable error the contract names.
@@ -49,41 +58,39 @@ export const PLANS = [
     name: "Free",
     priceMonthly: 0,
     priceYearly: 0,
-    limits: { compressionsPerMonth: 20, maxResolution: "1080p", maxMinutes: 5, filesPerRun: 1 },
-    features: ["20 compressions a month", "One file at a time", "Sources up to 1080p and 5 minutes", "Software encoder, in your browser", "No watermark, no ads, nothing uploaded"],
+    limits: { compressionsPerMonth: 5, maxResolution: "720p", maxMinutes: 5, filesPerRun: 1, watermark: true, exactTarget: false },
+    features: ["5 compressions a month", "One file at a time", "Output up to 720p, clips up to 5 minutes", "Preset target sizes (Discord, WhatsApp, Email)", "Small watermark on free output", "Nothing uploaded, no ads"],
   },
   {
     id: "pro",
-    name: "Pro",
-    priceMonthly: 9,
-    priceYearly: 90,
-    limits: { compressionsPerMonth: 100, maxResolution: "4K", maxMinutes: 60, filesPerRun: 5 },
-    features: ["100 compressions a month", "Up to 5 videos in one run", "Sources up to 4K and 60 minutes", "Hardware-accelerated encoder", "Exact custom target size"],
+    name: "Pro Monthly",
+    priceMonthly: 4.99,
+    priceYearly: null,
+    billingPeriod: "monthly",
+    limits: { compressionsPerMonth: 200, maxResolution: "4K", maxMinutes: 15, filesPerRun: 5, watermark: false, exactTarget: true },
+    features: ["200 compressions a month", "Up to 5 videos in one run", "Sources up to 4K and 15 minutes", "Exact custom target size", "No watermark"],
   },
   {
     id: "pro-annual",
-    name: "Pro (annual)",
-    priceMonthly: 7.5,
-    priceYearly: 90,
-    limits: { compressionsPerMonth: 100, maxResolution: "4K", maxMinutes: 60, filesPerRun: 5 },
-    features: ["100 compressions a month", "Up to 5 videos in one run", "Sources up to 4K and 60 minutes", "Hardware-accelerated encoder", "Exact custom target size"],
+    name: "Pro Yearly",
+    priceMonthly: 3.25,
+    priceYearly: 39,
+    billingPeriod: "yearly",
+    limits: { compressionsPerMonth: null, maxResolution: "4K", maxMinutes: 30, filesPerRun: 10, watermark: false, exactTarget: true },
+    features: ["Unlimited compressions", "Up to 10 videos in one run", "Sources up to 4K and 30 minutes", "Exact custom target size", "No watermark"],
   },
 ];
 
 export const ENTRY_OFFER = {
   id: "pro",
   tierId: "pro",
-  button: "Start Pro — $9/mo",
-  terms: "$9/month, billed monthly. Cancel anytime.",
+  button: "Start Pro — $4.99/mo",
+  terms: "$4.99/month or $39/year. Cancel anytime.",
   href: "/api/pay/checkout?plan=pro",
 };
 
 export function paymentsConnected(env) {
   return Boolean(env.PAYMENT_PROVIDER && (env.STRIPE_SECRET_KEY || env.PAYMENT_SECRET_KEY));
-}
-
-export function googleConnected(env) {
-  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 }
 
 // --- Contact ---------------------------------------------------------------
@@ -120,45 +127,489 @@ async function contact(request, env) {
 }
 
 // --- Auth ------------------------------------------------------------------
-function sessionCookie(sid) {
-  return new Headers({ "set-cookie": `sid=${sid}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800` });
+// Google OAuth + HMAC session cookie. Users and monthly usage live as JSON
+// objects in the R2 contact bucket (no D1/KV bound on this account).
+// plan/pro_until are the entitlement fields a payment webhook will set.
+const SESSION_COOKIE = "vc_session";
+const HINT_COOKIE = "shipsite_session_hint";
+// Tier limits (2026-12-13): free 5/mo, Pro monthly 200/mo, Pro yearly
+// unlimited. null = unlimited.
+const TIER_LIMITS = {
+  free: { compressionsPerMonth: 5, maxOutputHeight: 720, maxMinutes: 5, filesPerRun: 1, watermark: true, exactTarget: false },
+  monthly: { compressionsPerMonth: 200, maxOutputHeight: 2160, maxMinutes: 15, filesPerRun: 5, watermark: false, exactTarget: true },
+  yearly: { compressionsPerMonth: null, maxOutputHeight: 2160, maxMinutes: 30, filesPerRun: 10, watermark: false, exactTarget: true },
+};
+
+export function googleConnected(env) {
+  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.SESSION_SECRET);
+}
+
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64urlJson = (obj) => b64url(new TextEncoder().encode(JSON.stringify(obj)));
+function unb64url(str) {
+  const pad = str.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (str.length % 4)) % 4);
+  return Uint8Array.from(atob(pad), (c) => c.charCodeAt(0));
+}
+async function hmac(env, data) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.SESSION_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return b64url(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data)));
+}
+async function makeSession(env, email) {
+  const payload = b64urlJson({ email, exp: Date.now() + 30 * 24 * 3600 * 1000 });
+  return `${payload}.${await hmac(env, payload)}`;
+}
+async function readSession(request, env) {
+  if (!env.SESSION_SECRET) return null;
+  const cookie = request.headers.get("cookie") ?? "";
+  let token = null;
+  for (const part of cookie.split(";")) {
+    const [k, ...v] = part.trim().split("=");
+    if (k === SESSION_COOKIE) token = decodeURIComponent(v.join("="));
+  }
+  if (!token || !token.includes(".")) return null;
+  const [payload, sig] = token.split(".");
+  if ((await hmac(env, payload)) !== sig) return null;
+  try {
+    const data = JSON.parse(new TextDecoder().decode(unb64url(payload)));
+    if (!data.email || data.exp < Date.now()) return null;
+    return data;
+  } catch { return null; }
+}
+function sessionCookies(token) {
+  return [
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${30 * 24 * 3600}`,
+    `${HINT_COOKIE}=1; Path=/; Secure; SameSite=Lax; Max-Age=${30 * 24 * 3600}`,
+  ];
+}
+function clearCookies() {
+  return [
+    `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
+    `${HINT_COOKIE}=; Path=/; Secure; SameSite=Lax; Max-Age=0`,
+    `sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`,
+  ];
+}
+const userKey = (email) => `users/${encodeURIComponent(email.toLowerCase())}.json`;
+const monthKey = (email) => `usage/${encodeURIComponent(email.toLowerCase())}/${new Date().toISOString().slice(0, 7)}.json`;
+async function r2Json(env, key) {
+  if (!env.CONTACT_BUCKET) return null;
+  const obj = await env.CONTACT_BUCKET.get(key);
+  return obj ? JSON.parse(await obj.text()) : null;
+}
+async function r2Put(env, key, value) {
+  await env.CONTACT_BUCKET.put(key, JSON.stringify(value), { httpMetadata: { contentType: "application/json" } });
+}
+function planOf(user, env) {
+  if (user?.plan !== "pro") return "free";
+  // A Pro granted by a Waffo TEST payment (pro_source/pro_environment=test)
+  // must not carry into production: once WAFFO_ENVIRONMENT=prod it reads as
+  // free again until a real payment credits it. The record itself is left
+  // untouched so test history stays auditable.
+  const testGranted = user.pro_source === "test" || user.pro_environment === "test";
+  if (testGranted && env && String(env.WAFFO_ENVIRONMENT || "test").trim().toLowerCase() === "prod") return "free";
+  if (!user.pro_until || user.pro_until > Date.now()) return "pro";
+  return "free";
+}
+// Billing-period tier: free | monthly | yearly. A Pro record with no
+// period on file reads as monthly (the smaller allowance), never yearly.
+function tierOf(user, env) {
+  if (planOf(user, env) !== "pro") return "free";
+  const period = user.billing_period || user.waffo_plan;
+  return period === "yearly" ? "yearly" : "monthly";
+}
+async function usageOf(env, email, tier = "free") {
+  const rec = await r2Json(env, monthKey(email));
+  return { used: rec?.used ?? 0, limit: TIER_LIMITS[tier].compressionsPerMonth, month: new Date().toISOString().slice(0, 7) };
 }
 
 async function authMe(request, env) {
-  if (!env.DB) return json({ error: "auth_not_configured" }, 503);
-  const sid = new URL(request.url).searchParams.get("sid") ?? parseSidCookie(request);
-  if (!sid) return json({ error: "no_session" }, 401);
-  const row = await env.DB.prepare("SELECT email, plan, expires_at FROM shipsite_auth_sessions WHERE sid = ?").bind(sid).first();
-  if (!row || Number(row.expires_at) < Date.now()) {
-    return json({ error: "no_session" }, 401);
-  }
-  return json({ email: row.email, plan: row.plan });
+  const session = await readSession(request, env);
+  if (!session) return json({ signedIn: false, error: "no_session" }, 401);
+  const user = (await r2Json(env, userKey(session.email))) ?? { email: session.email, plan: "free" };
+  const plan = planOf(user, env);
+  const tier = tierOf(user, env);
+  const limits = TIER_LIMITS[tier];
+  const usage = await usageOf(env, user.email, tier);
+  const proUntil = plan === "pro" ? (user.pro_until ?? null) : null;
+  return json({
+    signedIn: true,
+    user: { email: user.email, name: user.name ?? null, picture: user.picture ?? null },
+    plan,
+    tier,
+    plan_label: tier === "yearly" ? "Pro Yearly" : tier === "monthly" ? "Pro Monthly" : "Free",
+    billing_period: tier === "free" ? null : tier,
+    limits,
+    entitlements: {
+      compressions_per_month: limits.compressionsPerMonth,
+      max_output_height: limits.maxOutputHeight,
+      resolution: limits.maxOutputHeight >= 2160 ? "4K" : `${limits.maxOutputHeight}p`,
+      max_minutes_per_file: limits.maxMinutes,
+      files_per_run: limits.filesPerRun,
+      watermark: limits.watermark,
+      exact_target_size: limits.exactTarget,
+    },
+    pro_until: proUntil,
+    pro_until_iso: proUntil ? new Date(proUntil).toISOString() : null,
+    waffo_plan: user.waffo_plan ?? null,
+    subscription: plan === "pro",
+    usage: { ...usage, remaining: usage.limit == null ? null : Math.max(0, usage.limit - usage.used) },
+  });
 }
 
-function parseSidCookie(request) {
+async function logout(request, env) {
+  const headers = new Headers();
+  for (const c of clearCookies()) headers.append("set-cookie", c);
+  if (wantsBrowser(request) && request.headers.get("x-requested-with") !== "fetch") {
+    headers.set("location", new URL("/", request.url).toString());
+    return new Response(null, { status: 303, headers });
+  }
+  headers.set("content-type", "application/json; charset=utf-8");
+  return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+}
+
+async function usageConsume(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const session = await readSession(request, env);
+  if (!session) return json({ error: "auth_required" }, 401);
+  let body = {};
+  try { body = await request.json(); } catch { /* default 1 */ }
+  const count = Math.max(1, Math.min(10, Number(body.count) || 1));
+  const user = (await r2Json(env, userKey(session.email))) ?? { email: session.email, plan: "free" };
+  const plan = planOf(user, env);
+  const tier = tierOf(user, env);
+  const limits = TIER_LIMITS[tier];
+  // Server-side check of the declared job shape against the tier. The
+  // encode itself runs in the browser, so these fields are what the
+  // server can verify; the tool enforces the same limits before encoding.
+  if (count > limits.filesPerRun) {
+    return json({ error: "batch_limit_exceeded", plan, tier, limits }, 403);
+  }
+  const durationSec = Number(body.durationSec);
+  if (Number.isFinite(durationSec) && durationSec > limits.maxMinutes * 60) {
+    return json({ error: "duration_limit_exceeded", plan, tier, limits }, 403);
+  }
+  const outputHeight = Number(body.outputHeight);
+  if (Number.isFinite(outputHeight) && outputHeight > limits.maxOutputHeight) {
+    return json({ error: "resolution_limit_exceeded", plan, tier, limits }, 403);
+  }
+  if (body.exactTarget === true && !limits.exactTarget) {
+    return json({ error: "exact_target_pro_only", plan, tier, limits }, 403);
+  }
+  const usage = await usageOf(env, session.email, tier);
+  if (limits.compressionsPerMonth != null && usage.used + count > limits.compressionsPerMonth) {
+    return json({ error: tier === "free" ? "free_limit_reached" : "monthly_limit_reached", plan, tier, usage }, 402);
+  }
+  const next = { used: usage.used + count, updated_at: new Date().toISOString() };
+  await r2Put(env, monthKey(session.email), next);
+  return json({ ok: true, plan, tier, limits, usage: { used: next.used, limit: limits.compressionsPerMonth } });
+}
+
+async function googleCallback(request, env, url) {
+  const code = url.searchParams.get("code");
+  const state = url.searchParams.get("state");
   const cookie = request.headers.get("cookie") ?? "";
+  let expected = null, returnTo = "/";
   for (const part of cookie.split(";")) {
     const [k, ...v] = part.trim().split("=");
-    if (k === "sid") return decodeURIComponent(v.join("="));
+    if (k === "vc_oauth_state") {
+      try { const d = JSON.parse(new TextDecoder().decode(unb64url(decodeURIComponent(v.join("="))))); expected = d.state; returnTo = d.returnTo || "/"; } catch { /* invalid */ }
+    }
+  }
+  if (!code || !state || state !== expected) return json({ error: "oauth_state_invalid" }, 400);
+  if (!googleConnected(env)) return json({ error: "google_auth_not_configured" }, 400);
+  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code,
+      client_id: env.GOOGLE_CLIENT_ID,
+      client_secret: env.GOOGLE_CLIENT_SECRET,
+      redirect_uri: `${url.origin}/api/auth/google/callback`,
+      grant_type: "authorization_code",
+    }),
+  });
+  if (!tokenRes.ok) return json({ error: "google_token_exchange_failed" }, 502);
+  const tokens = await tokenRes.json();
+  const infoRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+    headers: { authorization: `Bearer ${tokens.access_token}` },
+  });
+  if (!infoRes.ok) return json({ error: "google_userinfo_failed" }, 502);
+  const info = await infoRes.json();
+  if (!info.email || info.email_verified === false) return json({ error: "google_email_unverified" }, 403);
+  const existing = await r2Json(env, userKey(info.email));
+  const user = {
+    ...(existing ?? {}),
+    email: info.email.toLowerCase(),
+    name: info.name ?? null,
+    picture: info.picture ?? null,
+    plan: existing?.plan ?? "free",
+    pro_until: existing?.pro_until ?? null,
+    created_at: existing?.created_at ?? new Date().toISOString(),
+    last_login_at: new Date().toISOString(),
+  };
+  await r2Put(env, userKey(user.email), user);
+  const headers = new Headers({ location: new URL(returnTo.startsWith("/") ? returnTo : "/", url.origin).toString() });
+  for (const c of sessionCookies(await makeSession(env, user.email))) headers.append("set-cookie", c);
+  headers.append("set-cookie", "vc_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+  return new Response(null, { status: 302, headers });
+}
+
+
+// --- Waffo subscription checkout -------------------------------------------
+// Sealed until owner runs /api/waffo/admin-setup (creates Pro monthly/yearly
+// subscription products + webhook in the Waffo store, setup record in R2).
+// Dual mode via WAFFO_ENVIRONMENT=test|prod (default test — Alexander:
+// test-mode verification before production, 2026-12-13):
+//   test: WAFFO_TEST_PRIVATE_KEY (secret) + WAFFO_TEST_STORE_ID (var),
+//         setup record R2 waffo/setup-test.json, test webhook (testMode:true).
+//         Test checkout/webhook credit ONLY the owner email, marked source=test.
+//   prod: WAFFO_PRIVATE_KEY (secret) + WAFFO_STORE_ID (var),
+//         setup record R2 waffo/setup-live.json, live webhook.
+// WAFFO_MERCHANT_ID is account-wide. Store ID may also come from
+// ?storeId=STO_... on the first admin-setup run of that mode.
+const WAFFO_OWNER = "yufe99@gmail.com";
+function waffoMode(env) {
+  const test = String(env.WAFFO_ENVIRONMENT || "test").trim().toLowerCase() !== "prod";
+  return {
+    test,
+    environment: test ? "test" : "prod",
+    privateKey: test ? env.WAFFO_TEST_PRIVATE_KEY : env.WAFFO_PRIVATE_KEY,
+    privateKeyName: test ? "WAFFO_TEST_PRIVATE_KEY" : "WAFFO_PRIVATE_KEY",
+    storeId: test ? env.WAFFO_TEST_STORE_ID : env.WAFFO_STORE_ID,
+    storeIdName: test ? "WAFFO_TEST_STORE_ID" : "WAFFO_STORE_ID",
+    setupKey: test ? "waffo/setup-test.json" : "waffo/setup-live.json",
+  };
+}
+const WAFFO_PRODUCTS = {
+  monthly: { name: "Video Compressor Pro — monthly", amount: "4.99", billingPeriod: "monthly", days: 31 },
+  yearly: { name: "Video Compressor Pro — yearly", amount: "39.00", billingPeriod: "yearly", days: 366 },
+};
+// Waffo's currentPeriodEnd is not trustworthy as an entitlement expiry (a
+// monthly TEST subscription reported +13 months, 2026-12-13), so cap it:
+// monthly at most base+31d, yearly at most base+366d. Renewals extend from
+// max(now, old expiry) under the same cap. A test-granted expiry never seeds
+// a production credit (and vice versa the caller guards prod records).
+function cappedProUntil(planKey, periodEnd, user, creditEnv, extend) {
+  const now = Date.now();
+  const testGranted = user?.pro_source === "test" || user?.pro_environment === "test";
+  const existing = testGranted && creditEnv === "prod" ? 0 : (user?.pro_until || 0);
+  const base = extend ? Math.max(now, existing) : now;
+  const cap = base + WAFFO_PRODUCTS[planKey].days * 24 * 3600 * 1000;
+  const candidate = Number.isFinite(periodEnd) && periodEnd > now ? periodEnd : cap;
+  return Math.min(Math.max(candidate, Math.min(existing, cap)), cap);
+}
+const WAFFO_WEBHOOK_EVENTS = ["order.completed","subscription.activated","subscription.payment_succeeded","subscription.renewed","subscription.recovered","subscription.plan_changed","subscription.canceling","subscription.canceled","subscription.past_due","refund.succeeded"];
+const waffoConfigured = (env) => Boolean(env.WAFFO_MERCHANT_ID && String(waffoMode(env).privateKey || "").trim());
+async function readWaffoSetup(env) { try { return await r2Json(env, waffoMode(env).setupKey); } catch { return null; } }
+async function waffoReady(env) {
+  if (!waffoConfigured(env)) return null;
+  const setup = await readWaffoSetup(env);
+  return setup?.ready && setup.products?.monthly && setup.products?.yearly ? setup : null;
+}
+function waffoKeyBytes(raw) {
+  const s = String(raw || "").replace(/-----BEGIN [^-]+-----/g, "").replace(/-----END [^-]+-----/g, "").replace(/\s+/g, "");
+  const bin = atob(s); return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+async function waffoPost(env, path, bodyObj) {
+  const bodyStr = JSON.stringify(bodyObj);
+  const ts = Math.floor(Date.now() / 1000).toString();
+  const hash = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(bodyStr))).replace(/-/g, "+").replace(/_/g, "/");
+  const hashB64 = hash + "=".repeat((4 - (hash.length % 4)) % 4);
+  const key = await crypto.subtle.importKey("pkcs8", waffoKeyBytes(waffoMode(env).privateKey), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(`POST\n${path}\n${ts}\n${hashB64}`));
+  const sigB64 = btoa(String.fromCharCode(...new Uint8Array(sig)));
+  const res = await fetch(`https://api.waffo.ai${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Merchant-Id": env.WAFFO_MERCHANT_ID, "X-Timestamp": ts, "X-Signature": sigB64 },
+    body: bodyStr, signal: AbortSignal.timeout(20000),
+  });
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
+const unwrap = (e) => (e && typeof e === "object" ? (e.data && typeof e.data === "object" ? e.data : e) : null);
+
+async function waffoAdminSetup(request, env, url) {
+  const session = await readSession(request, env);
+  if (!session) return json({ error: "not_signed_in" }, 401);
+  if (session.email.toLowerCase() !== WAFFO_OWNER) return json({ error: "forbidden" }, 403);
+  const mode = waffoMode(env);
+  if (!waffoConfigured(env)) return json({ ok: false, error: "waffo_not_configured", environment: mode.environment, hint: `Set ${mode.privateKeyName} secret (${mode.environment} key) on the Worker first.` }, 503);
+  const existing = (await readWaffoSetup(env)) || {};
+  const storeId = url.searchParams.get("storeId") || mode.storeId || existing.store_id || null;
+  if (!storeId) return json({ ok: false, error: "store_id_required", environment: mode.environment, hint: `Set ${mode.storeIdName} var, or visit /api/waffo/admin-setup?storeId=STO_xxx signed in as owner.` }, 503);
+  const products = { ...(existing.products || {}) };
+  const createdNow = [];
+  for (const [planKey, plan] of Object.entries(WAFFO_PRODUCTS)) {
+    if (products[planKey]) continue;
+    const created = await waffoPost(env, "/v1/actions/subscription-product/create-product", {
+      storeId, name: mode.test ? `${plan.name} (test)` : plan.name, billingPeriod: plan.billingPeriod,
+      prices: { USD: { amount: plan.amount, taxCategory: "saas" } },
+      successUrl: `${siteOrigin(env, request)}/pricing/?waffo_success=1`,
+    });
+    const d = unwrap(created.data); const product = (d && (d.product || d)) || {};
+    if (created.status >= 300 || !product.id) return json({ ok: false, step: `create_${planKey}`, http_status: created.status, response: created.data }, 502);
+    const pub = await waffoPost(env, "/v1/actions/subscription-product/publish-product", { id: product.id });
+    if (pub.status >= 300) products[planKey + "_publish_warning"] = pub.status;
+    products[planKey] = product.id; createdNow.push(planKey);
+  }
+  let webhookRegistered = Boolean(existing.webhook_registered && existing.store_id === storeId && existing.webhook_events_v === 2);
+  if (!webhookRegistered) {
+    const hook = await waffoPost(env, "/v1/actions/store/add-webhook", {
+      storeId, channel: "http", url: `${siteOrigin(env, request)}/api/waffo/webhook`,
+      events: WAFFO_WEBHOOK_EVENTS, testMode: mode.test,
+    });
+    if (hook.status >= 300) return json({ ok: false, step: "add_webhook", http_status: hook.status, response: hook.data }, 502);
+    webhookRegistered = true;
+  }
+  const setup = { store_id: storeId, products, ready: Boolean(products.monthly && products.yearly),
+    webhook_url: `${siteOrigin(env, request)}/api/waffo/webhook`, webhook_registered: webhookRegistered, webhook_events_v: 2, webhook_events: WAFFO_WEBHOOK_EVENTS,
+    environment: mode.environment, test_mode: mode.test, at: new Date().toISOString() };
+  await r2Put(env, mode.setupKey, setup);
+  return json({ ok: true, environment: mode.environment, test_mode: mode.test, created_now: createdNow, setup });
+}
+
+async function waffoCheckout(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const session = await readSession(request, env);
+  if (!session) return json({ error: "auth_required", sign_in: "/api/auth/google/start?returnTo=/pricing/" }, 401);
+  let body = {}; try { body = await request.json(); } catch { /* default */ }
+  const alias = { pro: "monthly", "pro-annual": "yearly", annual: "yearly" };
+  const planKey = alias[body.plan] || body.plan || "monthly";
+  if (!WAFFO_PRODUCTS[planKey]) return json({ error: "unknown_plan" }, 400);
+  const mode = waffoMode(env);
+  if (mode.test && session.email.toLowerCase() !== WAFFO_OWNER) {
+    return json({ error: "test_mode_owner_only", environment: "test" }, 403);
+  }
+  const setup = await waffoReady(env);
+  if (!setup) return json({ error: "store_not_ready", environment: mode.environment }, 503);
+  const orderId = `ord_${Date.now().toString(36)}_${crypto.randomUUID().slice(0, 8)}`;
+  const order = { id: orderId, email: session.email.toLowerCase(), plan: planKey,
+    amount: WAFFO_PRODUCTS[planKey].amount, status: "pending", created_at: new Date().toISOString(),
+    environment: mode.environment, test_mode: mode.test, source: mode.test ? "test" : "waffo" };
+  await r2Put(env, `waffo/orders/${orderId}.json`, order);
+  const sess = await waffoPost(env, "/v1/actions/checkout/create-session", {
+    productId: setup.products[planKey], currency: "USD", buyerEmail: order.email,
+    orderMerchantExternalId: orderId, metadata: { plan: planKey, email: order.email, environment: mode.environment },
+  });
+  const d = unwrap(sess.data);
+  const checkoutUrl = d && (d.checkoutUrl || (d.session && d.session.checkoutUrl));
+  if (sess.status >= 300 || !checkoutUrl) return json({ error: "checkout_failed", http_status: sess.status, response: sess.data }, 502);
+  order.waffo_session_id = d.sessionId || null;
+  await r2Put(env, `waffo/orders/${orderId}.json`, order);
+  return json({ checkout_url: checkoutUrl, order_id: orderId, plan: planKey, environment: mode.environment, test_mode: mode.test });
+}
+
+// Waffo platform public keys (from official SDK; test then production).
+const WAFFO_WEBHOOK_KEYS = [
+  "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxnmRY6yMMA3lVqmAU6ZGb1sjL/+r/z6E+ZjkXaDAKiqOhk9rpazni0bNsGXwmftTPk9jy2wn+j6JHODD/WH/SCnSfvKkLIjy4Hk7BuCgB174C0ydan7J+KgXLkOwgCAxxB68t2tezldwo74ZpXgnF49opzMvQ9prEwIAWOE+kV9iK6gx/AckSMtHIHpUesoPDkldpmFHlB2qpf1vsFTZ5kD6DmGl+2GIVK01aChy2lk8pLv0yUMu18v44sLkO5M44TkGPJD9qG09wrvVG2wpOTVCn1n5pP8P+HRLcgzbUB3OlZVfdFurn6EZwtyL4ZD9kdkQ4EZE/9inKcp3c1h4xwIDAQAB",
+  "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAz+xApdTIb4ua+DgZKQ54iBsD82ybyhGCLRETONW4Jgbb3A8DUM1LqBk6r/CmTOCHqLalTQHNigvP3R5zkDNXiRJz6gA4MJ/+8K0+mnEE2RISQzN+Qu65TNd6svb+INm/kMaftY4uIXr6y6kchtTJdwnQhcKdAL2v7h7IFnkVelQsKxDdb2PqX8xX/qwd01iXvMcpCCaXovUwZsxH2QN5ZKBTseJivbhUeyJCco4fdUyxOMHe2ybCVhyvim2uxAl1nkvL5L8RCWMCAV55LLo09OhmLahz/DYNu13YLVP6dvIT09ZFBYU6Owj1NxdinTynlJCFS9VYwBgmftosSE1UdwIDAQAB",
+];
+async function verifyWaffoWebhook(raw, header) {
+  // Returns "test"/"prod" by which platform key verifies, or null.
+  if (!header) return null;
+  let t = "", v1 = "";
+  for (const pair of header.split(",")) { const i = pair.indexOf("="); if (i < 0) continue;
+    const k = pair.slice(0, i).trim(), v = pair.slice(i + 1).trim();
+    if (k === "t") t = v; else if (k === "v1") v1 = v; }
+  if (!t || !v1) return null;
+  const ts = Number(t);
+  if (!Number.isNaN(ts) && Math.abs(Date.now() - ts) > 5 * 60 * 1000) return null;
+  let sig; try { sig = waffoKeyBytes(v1); } catch { return null; }
+  for (let i = 0; i < WAFFO_WEBHOOK_KEYS.length; i++) {
+    try {
+      const key = await crypto.subtle.importKey("spki", waffoKeyBytes(WAFFO_WEBHOOK_KEYS[i]), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+      if (await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, sig, new TextEncoder().encode(`${t}.${raw}`))) return i === 0 ? "test" : "prod";
+    } catch { /* next key */ }
   }
   return null;
 }
 
-async function logout(request, env) {
-  const sid = parseSidCookie(request);
-  if (sid && env.DB) {
-    await env.DB.prepare("DELETE FROM shipsite_auth_sessions WHERE sid = ?").bind(sid).run();
+async function waffoWebhook(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const raw = await request.text();
+  const hookEnv = await verifyWaffoWebhook(raw, request.headers.get("X-Waffo-Signature"));
+  if (!hookEnv) return new Response("invalid signature", { status: 401 });
+  let evt; try { evt = JSON.parse(raw); } catch { return new Response("bad json", { status: 400 }); }
+  const type = evt.eventType || request.headers.get("X-Waffo-Event") || evt.type || "";
+  const done = (result, extra = {}) => json({ received: true, result, ...extra });
+  if (!["order.completed","subscription.activated","subscription.payment_succeeded","subscription.renewed","subscription.recovered","subscription.plan_changed"].includes(type)) return done("ignored_type", { ignored: type });
+  const d = (evt.data && typeof evt.data === "object") ? evt.data : {};
+  const externalId = d.orderMerchantExternalId || d.merchantExternalId || (d.order && d.order.merchantExternalId) || evt.orderMerchantExternalId || null;
+  const eventId = evt.id || d.orderId || externalId;
+  if (eventId) {
+    const dedupKey = `waffo/dedup/${hookEnv}-${encodeURIComponent(eventId)}.json`;
+    if (await r2Json(env, dedupKey).catch(() => null)) return done("duplicate");
+    await r2Put(env, dedupKey, { at: new Date().toISOString(), type });
   }
-  return json({ ok: true }, 200, { "set-cookie": "sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0" });
+  let order = externalId ? await r2Json(env, `waffo/orders/${externalId}.json`).catch(() => null) : null;
+  if (order?.status === "credited" && !["subscription.renewed","subscription.recovered"].includes(type)) return done("already_credited");
+  const meta = d.orderMetadata || d.metadata || {};
+  const email = (order?.email || d.buyerEmail || meta.email || "").toLowerCase();
+  const planKey = order?.plan || meta.plan || (String(d.amount || d.chargedAmount || "").startsWith("39") ? "yearly" : "monthly");
+  if (!email || !WAFFO_PRODUCTS[planKey]) return done("no_buyer_or_plan", { warning: "no_buyer_or_plan" });
+  // Test-mode payments credit only the owner, so a test checkout can never
+  // hand a real visitor a free Pro. Marked source=test for easy cleanup.
+  if (hookEnv === "test" && email !== WAFFO_OWNER) return done("ignored_test_non_owner", { environment: "test" });
+  const user = (await r2Json(env, userKey(email))) ?? { email, plan: "free", created_at: new Date().toISOString() };
+  if (hookEnv === "test" && user.pro_environment === "prod" && user.plan === "pro") return done("ignored_test_over_prod", { environment: "test" });
+  const periodEnd = Date.parse(d.currentPeriodEnd || d.current_period_end || (d.subscription && d.subscription.currentPeriodEnd) || "");
+  user.plan = "pro";
+  user.pro_until = cappedProUntil(planKey, periodEnd, user, hookEnv, ["subscription.renewed","subscription.recovered"].includes(type));
+  user.waffo_plan = planKey;
+  user.billing_period = planKey;
+  user.pro_source = hookEnv === "test" ? "test" : "waffo";
+  user.pro_environment = hookEnv;
+  user.updated_at = new Date().toISOString();
+  await r2Put(env, userKey(email), user);
+  if (order) { order.status = "credited"; order.credited_at = new Date().toISOString();
+    await r2Put(env, `waffo/orders/${order.id}.json`, order); }
+  return done("credited", { plan: planKey, pro_until: user.pro_until, environment: hookEnv, source: user.pro_source });
+}
+
+
+async function waffoReconcile(request, env) {
+  const session = await readSession(request, env);
+  if (!session) return json({ error: "auth_required" }, 401);
+  const email = session.email.toLowerCase();
+  const mode = waffoMode(env);
+  if (mode.test && email !== WAFFO_OWNER) return json({ error: "test_mode_owner_only" }, 403);
+  const setup = await waffoReady(env);
+  if (!setup) return json({ ok: false, error: "store_not_ready", environment: mode.environment }, 503);
+  const query = `query ($storeId: String!) { subscriptionOrders(storeId: $storeId) { id buyerEmail status billingPeriod currentPeriodStart currentPeriodEnd testMode createdAt subscriptionProduct { id name } } }`;
+  const res = await waffoPost(env, "/v1/graphql", { query, variables: { storeId: setup.store_id } });
+  const orders = res.data?.data?.subscriptionOrders || res.data?.subscriptionOrders || [];
+  if (res.status >= 300 || !Array.isArray(orders)) return json({ ok: false, error: "waffo_query_failed", http_status: res.status, response: res.data }, 502);
+  const productIds = new Set([setup.products.monthly, setup.products.yearly]);
+  const mine = orders.filter((o) => String(o.buyerEmail || "").toLowerCase() === email && productIds.has(o.subscriptionProduct?.id) && Boolean(o.testMode) === mode.test);
+  const paid = mine.filter((o) => !["canceled","cancelled","pending","incomplete","failed","expired"].includes(String(o.status || "").toLowerCase()));
+  if (!paid.length) return json({ ok: true, upgraded: false, found: mine.length, environment: mode.environment });
+  paid.sort((a, b) => Date.parse(b.currentPeriodEnd || b.createdAt || 0) - Date.parse(a.currentPeriodEnd || a.createdAt || 0));
+  const best = paid[0];
+  const planKey = best.subscriptionProduct?.id === setup.products.yearly || String(best.billingPeriod).toLowerCase().includes("year") ? "yearly" : "monthly";
+  const user = (await r2Json(env, userKey(email))) ?? { email, plan: "free", created_at: new Date().toISOString() };
+  if (mode.test && user.pro_environment === "prod" && user.plan === "pro") return json({ ok: true, upgraded: false, reason: "prod_record_kept", environment: mode.environment });
+  const periodEnd = Date.parse(best.currentPeriodEnd || "");
+  user.plan = "pro";
+  user.pro_until = cappedProUntil(planKey, periodEnd, user, mode.environment, false);
+  user.waffo_plan = planKey; user.billing_period = planKey; user.waffo_subscription_id = best.id;
+  user.pro_source = mode.test ? "test" : "waffo"; user.pro_environment = mode.environment;
+  user.updated_at = new Date().toISOString();
+  await r2Put(env, userKey(email), user);
+  return json({ ok: true, upgraded: true, plan: "pro", tier: planKey, billing_period: planKey, waffo_plan: planKey, pro_until: user.pro_until, environment: mode.environment, status: best.status });
 }
 
 // --- Payments -------------------------------------------------------------
 async function payStatus(env) {
+  const mode = waffoMode(env);
+  const setup = await waffoReady(env);
   return json({
-    keysBound: paymentsConnected(env),
-    mode: paymentsConnected(env) ? "live" : "test",
+    keysBound: waffoConfigured(env),
+    ready: Boolean(setup),
+    environment: mode.environment,
+    test_mode: mode.test,
+    mode: setup ? (mode.test ? "test" : "live") : "setup",
+    provider: "waffo",
     project: env.SHIPSITE_PROJECT_ID ?? null,
-    products: [],
+    products: setup ? Object.keys(WAFFO_PRODUCTS) : [],
+    limits: TIER_LIMITS,
   });
 }
 
@@ -241,48 +692,48 @@ export async function handleApi(request, env) {
   if (path === "/api/_site/events") return siteEvents(request, env);
   if (path === "/api/_site/contact") return contact(request, env);
   if (path === "/api/auth/config") {
-    return json({ sign_in_ready: googleConnected(env), google: googleConnected(env) ? { clientId: env.GOOGLE_CLIENT_ID } : null });
+    return json({ sign_in_ready: googleConnected(env), google: googleConnected(env) ? { clientId: env.GOOGLE_CLIENT_ID } : null, limits: TIER_LIMITS });
   }
-  if (path === "/api/auth/google/start") {
-    if (!googleConnected(env)) {
+  if (path === "/api/auth/google/start" || path === "/api/auth/google") {
+    if (!env.GOOGLE_CLIENT_ID) {
       if (wantsBrowser(request)) return Response.redirect(new URL("/?sign_in=google_auth_not_configured", request.url).toString(), 302);
       return json({ error: "google_auth_not_configured" }, 409);
     }
-    const redirect = new URL("/api/auth/google/callback", request.url);
-    redirect.searchParams.set("state", crypto.randomUUID());
+    const state = crypto.randomUUID();
+    const returnTo = url.searchParams.get("returnTo") || "/";
     const google = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     google.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
-    google.searchParams.set("redirect_uri", `${request.url.origin}/api/auth/google/callback`);
+    google.searchParams.set("redirect_uri", `${url.origin}/api/auth/google/callback`);
     google.searchParams.set("response_type", "code");
     google.searchParams.set("scope", "openid email profile");
-    google.searchParams.set("state", redirect.searchParams.get("state"));
-    return Response.redirect(google.toString(), 302);
+    google.searchParams.set("state", state);
+    const headers = new Headers({ location: google.toString() });
+    headers.append("set-cookie", `vc_oauth_state=${encodeURIComponent(b64urlJson({ state, returnTo }))}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+    return new Response(null, { status: 302, headers });
   }
-  if (path === "/api/auth/google/callback") {
-    if (!url.searchParams.get("state")) return json({ error: "oauth_state_invalid" }, 400);
-    if (!googleConnected(env)) return json({ error: "google_auth_not_configured" }, 400);
-    // Code exchange + user upsert would run here once credentials exist.
-    return json({ error: "google_auth_not_configured" }, 400);
-  }
+  if (path === "/api/auth/google/callback") return googleCallback(request, env, url);
   if (path === "/api/auth/me") {
     if (method !== "GET" && method !== "HEAD") return json({ error: "method_not_allowed" }, 405);
     return authMe(request, env);
   }
   if (path === "/api/auth/logout") return logout(request, env);
+  if (path === "/api/usage/consume") return usageConsume(request, env);
   if (path === "/api/pay/status") return payStatus(env);
   if (path === "/api/pay/plan") return payPlan();
-  if (path === "/api/pay/checkout") return notConnectedResponse(request, "/pricing/");
-  if (path === "/api/pay/return" || path === "/api/pay/portal") return notConnectedResponse(request, "/pricing/");
-  if (path === "/api/pay/webhook") {
-    if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
-    return json({ error: "payments_not_connected" }, 503);
+  if (path === "/api/waffo/admin-setup") return waffoAdminSetup(request, env, url);
+  if (path === "/api/waffo/checkout") return waffoCheckout(request, env);
+  if (path === "/api/waffo/webhook") return waffoWebhook(request, env);
+  if (path === "/api/pay/reconcile" || path === "/api/waffo/reconcile") return waffoReconcile(request, env);
+  if (path === "/api/pay/checkout") {
+    if (method === "POST") return waffoCheckout(request, env);
+    return notConnectedResponse(request, "/pricing/");
   }
+  if (path === "/api/pay/return" || path === "/api/pay/portal") return notConnectedResponse(request, "/pricing/");
+  if (path === "/api/pay/webhook") return waffoWebhook(request, env);
   if (path === "/api/pay") {
     if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
-    const sid = parseSidCookie(request);
-    if (!sid) return json({ error: "auth_required" }, 401);
-    const row = await env.DB.prepare("SELECT email, plan FROM shipsite_auth_sessions WHERE sid = ?").bind(sid).first();
-    if (!row) return json({ error: "auth_required" }, 401);
+    const session = await readSession(request, env);
+    if (!session) return json({ error: "auth_required" }, 401);
     if (!paymentsConnected(env)) return json({ error: "payments_not_connected" }, 503);
     return json({ error: "payments_not_connected" }, 503);
   }

@@ -1,0 +1,106 @@
+{
+  "title": "AI Lyric Video Generator on GitHub: Best Open-Source Repos",
+  "description": "Open-source AI lyric video generator repos on GitHub: what each does, languages and lyric formats, how to pick and run one, then compress the MP4 to share.",
+  "h1": "AI Lyric Video Generator on GitHub: Best Open-Source Repos",
+  "heroText": "Four open-source repos that sync song lyrics to the audio and render a playing lyric video. Here is what each one does, the language it is written in, and how to pick and run one — then how to get the export small enough to share.",
+  "ctas": [
+    {
+      "label": "Compress the finished MP4",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-is-an-ai-lyric-video-generator",
+      "title": "What an AI lyric video generator is",
+      "body": "An AI lyric video generator is a tool that syncs song lyrics to the audio and renders a playing lyric video. The AI versions generate the timing and the visuals automatically, so you start from a song and its lyrics instead of a hand-built timeline.",
+      "items": [
+        {
+          "title": "What the AI handles",
+          "body": "Timing and visuals. The lyrics still have to reach the tool — as a synced file, or fetched from a service that has them."
+        }
+      ]
+    },
+    {
+      "id": "the-open-source-repos",
+      "title": "The open-source repos worth knowing",
+      "body": "Four repos come up again and again for this job. Each entry below says what it does and the language it is written in, so you can shortlist without opening anything.",
+      "items": [
+        {
+          "title": "dropcreations/Manzana-Apple-Music-Lyrics",
+          "body": "Python. Fetches time-synced lyrics from Apple Music and renders lyric videos from them."
+        },
+        {
+          "title": "chrimage/ai-lyric-video-generator",
+          "body": "Python. An AI lyric video generator you run yourself, from a song and its synced lyrics."
+        },
+        {
+          "title": "Gijela/lyric-video-generator",
+          "body": "TypeScript. A lyric video generator written in TypeScript."
+        },
+        {
+          "title": "Zydr114/MakoKaraGenerator-App",
+          "body": "A karaoke-style lyric video app. The name says karaoke; the job is the same — lyrics synced to a song."
+        }
+      ]
+    },
+    {
+      "id": "how-to-pick-a-repo",
+      "title": "How to pick a repo",
+      "body": "Four things decide whether a repo fits you.",
+      "items": [
+        {
+          "title": "A language you can run",
+          "body": "Python, TypeScript, C# and Rust are the ones you will meet in this space. Pick the one you can actually run on your machine."
+        },
+        {
+          "title": "Synced-lyric input formats",
+          "body": "Check which lyric formats it accepts — LRC, TTML and ASS are the common time-synced ones."
+        },
+        {
+          "title": "MP4 output",
+          "body": "Confirm it renders an MP4, the format platforms and messengers expect."
+        },
+        {
+          "title": "Recent activity",
+          "body": "A repo with recent commits is more likely to install cleanly today than one that has been quiet for years."
+        }
+      ]
+    },
+    {
+      "id": "how-to-run-one",
+      "title": "How to run one",
+      "body": "The workflow is the same for all of them."
+    },
+    {
+      "id": "before-you-share",
+      "title": "The share problem: compress the MP4 first",
+      "body": "Lyric video exports are often too large to share. A video that plays every word of a song carries more frames than a clip, and platforms cap what they accept. Compress the MP4 before you send it, not after the upload fails.",
+      "items": [
+        {
+          "title": "MP4 Compressor",
+          "body": "Compress the finished MP4 on the home page — free, no upload, no watermark."
+        },
+        {
+          "title": "Compress for Email",
+          "body": "When the export is too big for an email attachment, take it to the [Compress for Email page](/compress-video-for-email/) and set the target to the limit."
+        },
+        {
+          "title": "Compress for WhatsApp",
+          "body": "When it is too big for WhatsApp, the [Compress for WhatsApp page](/compress-video-for-whatsapp/) does the same with that platform's preset."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Which repo is the best one?",
+      "answer": "There is no ranking here, and activity changes week to week. Match the repo to the language you can run and the lyric source you already have — Manzana-Apple-Music-Lyrics if your lyrics come from Apple Music, the others if you have synced lyrics of another kind."
+    },
+    {
+      "question": "Do I need to know how to code?",
+      "answer": "Yes, to run a repo. These are open-source projects you clone and run on your own machine, not no-code apps. If you want a tool with no setup at all, that is a different search."
+    }
+  ]
+}

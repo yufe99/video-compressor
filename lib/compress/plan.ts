@@ -10,32 +10,74 @@ export const RES_HEIGHT: Record<ResolutionChoice, number | null> = {
   "360": 360,
 };
 
+export type Tier = "free" | "monthly" | "yearly";
+
 export type PlanLimits = {
-  maxPixels: number;
+  maxPixels: number; // source ceiling (paid tiers)
+  maxOutputHeight: number; // output ceiling; free exports cap at 720p
   maxSeconds: number;
   maxJobs: number; // 0 = unlimited
   batch: number;
+  watermark: boolean;
+  exactTarget: boolean;
 };
 
-// Free tier, stated on the site: 20 compressions a month, up to 1080p,
-// up to 5 minutes, one at a time.
+// Free tier, stated on the site: 5 compressions a month, output up to
+// 720p, clips up to 5 minutes, one at a time, preset target sizes only,
+// small watermark on the output.
 export const FREE_LIMITS: PlanLimits = {
-  maxPixels: 1920 * 1080,
-  maxSeconds: 300,
-  maxJobs: 20,
-  batch: 1,
-};
-
-// Pro tier: no monthly count, up to 4K, up to 15 minutes, 5 at a time.
-export const PRO_LIMITS: PlanLimits = {
   maxPixels: 3840 * 2160,
-  maxSeconds: 900,
-  maxJobs: 0,
-  batch: 5,
+  maxOutputHeight: 720,
+  maxSeconds: 300,
+  maxJobs: 5,
+  batch: 1,
+  watermark: true,
+  exactTarget: false,
 };
 
-export function limitsFor(plan: "free" | "pro"): PlanLimits {
-  return plan === "pro" ? PRO_LIMITS : FREE_LIMITS;
+// Pro monthly ($4.99): 200 compressions a month, up to 4K, 15 minutes,
+// batch of 5, exact custom target size, no watermark.
+export const MONTHLY_LIMITS: PlanLimits = {
+  maxPixels: 3840 * 2160,
+  maxOutputHeight: 2160,
+  maxSeconds: 900,
+  maxJobs: 200,
+  batch: 5,
+  watermark: false,
+  exactTarget: true,
+};
+
+// Pro yearly ($39): unlimited compressions, up to 4K, 30 minutes,
+// batch of 10, exact custom target size, no watermark.
+export const YEARLY_LIMITS: PlanLimits = {
+  maxPixels: 3840 * 2160,
+  maxOutputHeight: 2160,
+  maxSeconds: 1800,
+  maxJobs: 0,
+  batch: 10,
+  watermark: false,
+  exactTarget: true,
+};
+
+// Back-compat alias: a bare "pro" with no billing period reads as monthly
+// (the smaller allowance), never yearly.
+export const PRO_LIMITS: PlanLimits = MONTHLY_LIMITS;
+
+export function limitsFor(plan: Tier | "pro"): PlanLimits {
+  if (plan === "yearly") return YEARLY_LIMITS;
+  if (plan === "monthly" || plan === "pro") return MONTHLY_LIMITS;
+  return FREE_LIMITS;
+}
+
+// Cap output dimensions at the tier's height ceiling, keeping aspect.
+export function capOutputDims(
+  dims: { width: number; height: number },
+  maxHeight: number,
+): { width: number; height: number } {
+  if (!dims.width || !dims.height || dims.height <= maxHeight) return dims;
+  let width = Math.round((dims.width * maxHeight) / dims.height);
+  width -= width % 2;
+  return { width: Math.max(2, width), height: maxHeight };
 }
 
 // Scale to the chosen height keeping the source aspect, both sides even.
@@ -53,43 +95,53 @@ export function scaleDims(
   return { width, height };
 }
 
-// Pixel-area factor against 1080p, clamped: the encoder bitrate scales with
-// the resolution, so the estimate scales with it too.
-export function resolutionFactor(width: number, height: number): number {
-  const f = (width * height) / (1920 * 1080);
-  return Math.min(4, Math.max(0.05, f));
+// Audio is recorded at a fixed rate (see encode.ts); it counts toward the
+// target size, so the video bitrate is what remains after it.
+export const AUDIO_KBPS = 96;
+
+// Total (video+audio) kbit/s that lands on the target: MB = kbps * s / 8000.
+export function totalKbpsForTarget(targetMb: number, seconds: number): number {
+  if (!(seconds > 0) || !(targetMb > 0)) return 0;
+  return (targetMb * 8000) / seconds;
 }
 
-// Estimated output size in MB: min(target, bitrate × seconds / 8 × factor).
-// bitrate is kbit/s, so kbit/s × s / 8 = kB; /1000 → MB.
+// The video bitrate for a job: the lowest of (a) what the target size
+// allows, (b) the visitor's Quality slider, and (c) the source's own
+// bitrate, so a generous target never inflates a small file. All kbit/s.
+export function videoKbpsForJob(opts: {
+  targetMb: number;
+  qualityKbps: number;
+  seconds: number;
+  sourceBytes: number;
+  hasAudio: boolean;
+}): number {
+  const audio = opts.hasAudio ? AUDIO_KBPS : 0;
+  const caps = [totalKbpsForTarget(opts.targetMb, opts.seconds)];
+  if (opts.qualityKbps > 0) caps.push(opts.qualityKbps + audio);
+  if (opts.sourceBytes > 0 && opts.seconds > 0) caps.push((opts.sourceBytes * 8) / opts.seconds / 1000);
+  const total = Math.min(...caps.filter((c) => c > 0));
+  return Math.max(100, Math.min(20000, Math.round(total - audio)));
+}
+
+// Estimated output size in MB, from the same caps the encoder uses.
 export function estimateMb(opts: {
   targetMb: number;
   bitrateKbps: number;
   seconds: number;
-  width: number;
-  height: number;
+  sourceBytes?: number;
+  hasAudio?: boolean;
 }): number {
-  const { targetMb, bitrateKbps, seconds, width, height } = opts;
+  const { targetMb, bitrateKbps, seconds } = opts;
   if (!(seconds > 0) || !(bitrateKbps > 0)) return targetMb;
-  const raw = (bitrateKbps * seconds) / 8000 * resolutionFactor(width, height);
-  return Math.min(targetMb, raw);
-}
-
-// The encoder's bitrate for a target: pick the highest ladder rung whose
-// estimate still fits under the target, so the output aims at the target.
-const LADDER_MAX = 20000;
-export function bitrateForTarget(opts: {
-  targetMb: number;
-  seconds: number;
-  width: number;
-  height: number;
-}): number {
-  const { targetMb, seconds } = opts;
-  if (!(seconds > 0)) return 800;
-  // bitrate (kbps) that lands exactly on target: target MB = b × s / 8000 × f
-  const factor = resolutionFactor(opts.width, opts.height);
-  const exact = (targetMb * 8000) / (seconds * Math.max(0.05, factor));
-  return Math.max(100, Math.min(LADDER_MAX, Math.round(exact / 50) * 50));
+  const videoKbps = videoKbpsForJob({
+    targetMb,
+    qualityKbps: bitrateKbps,
+    seconds,
+    sourceBytes: opts.sourceBytes ?? 0,
+    hasAudio: opts.hasAudio ?? true,
+  });
+  const audio = (opts.hasAudio ?? true) ? AUDIO_KBPS : 0;
+  return Math.min(targetMb, ((videoKbps + audio) * seconds) / 8000);
 }
 
 export const TARGET_MIN_MB = 0.1;
