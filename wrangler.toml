@@ -66,7 +66,6 @@ database_id = "00000000-0000-0000-0000-000000000000"
 [env.preview.vars]
 WAFFO_ENVIRONMENT = "test"
 WAFFO_TEST_STORE_ID = "STO_6wcV66qB4GrgiFlQTQkrER"
-WAFFO_MERCHANT_ID = "MER_1FmIzFuGH5GGo16tUZn9sS"
 GOOGLE_CLIENT_ID = "1001028322938-93b5ggqu88quavh7da7mo4akqsq36ceb.apps.googleusercontent.com"
 NEXT_PUBLIC_SITE_URL = "https://prj-34a959dd-619-video-compresso.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
