@@ -2320,6 +2320,8 @@
   "plausible": {
    "src": "https://plausible.shipsolo.io/js/script.js",
    "domain": "videocompressor.cc"
-  }
+  },
+  "ga4": "G-3H23J5K34Y",
+  "clarity": "zsthgfkzvx"
  }
 }
