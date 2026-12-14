@@ -61,7 +61,7 @@
     {
       "id": "limitations",
       "title": "What the free plan does not do",
-      "body": "The free plan completes the whole job. It compresses a video without watermarks or ads. The result meets your target size. It does not guarantee speed. It also excludes long, high-resolution footage.",
+      "body": "The free plan completes the whole job with no ads. Free output carries a small watermark; upgrading to Pro removes it. The result meets your target size. It does not guarantee speed. It also excludes long, high-resolution footage.",
       "items": [
         {
           "title": "5 compressions a month",
