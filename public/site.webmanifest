@@ -1,7 +1,7 @@
 {
   "name": "Video Compressor",
   "short_name": "Video Compressor",
-  "description": "Compress video in your browser to any target size — no upload, no sign-up, no watermark. Free to use; upgrade for the hardware fast lane, 4K and batch runs.",
+  "description": "Compress video in your browser to a preset target size — no upload, no sign-up. Free output carries a small watermark; upgrade to Pro for no watermark, exact target sizes, 4K and batch runs.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#e8ecf1",
