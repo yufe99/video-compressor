@@ -1,120 +1,149 @@
 {
   "title": "MP4 Compressor — Compress MP4 Files to Any Size, Free",
-  "description": "A dedicated MP4 compressor page: what the MP4 container holds, how to hit an exact target size, and the codecs the browser uses. Nothing uploaded, no signup.",
+  "description": "Compress an MP4 video in your browser to an exact target size. Learn how MP4 tracks, bitrate, resolution, and browser H.264/AAC encoding affect the output.",
   "h1": "MP4 Compressor — shrink any MP4 to an exact size",
-  "heroText": "The MP4 compressor takes an MP4 video and brings it down to the size you ask for, in your browser, without uploading anything. This page goes deeper on the MP4 format than the home page does.",
+  "heroText": "Choose an MP4, set its target size, and compress it locally in your browser. The output is an MP4 with H.264 video and AAC audio; your source file is never uploaded.",
   "ctas": [
     {
-      "label": "Compress a video free",
-      "href": "/",
+      "label": "Compress an MP4 now",
+      "href": "/#tool",
       "primary": true
-    },
-    {
-      "label": "Voice Recorder — record audio in your browser",
-      "href": "/voice-recorder/",
-      "primary": false
     }
   ],
   "sections": [
     {
-      "id": "what-it-does",
-      "title": "What the MP4 compressor does",
-      "body": "One job: take an MP4 video and bring it down to a target size you set, keeping it playable everywhere.",
-      "items": [
+      "id": "mp4-tool",
+      "title": "MP4 compressor",
+      "body": "Select an MP4 file, enter the maximum size you need, choose a resolution and bitrate, then start the browser-based encoder. The tool reads and processes the file on your device, shows the resulting size, and lets you download the compressed MP4.",
+      "steps": [
         {
-          "title": "A target size, not a quality guess",
-          "body": "Set the size in MB and the tool keeps compressing until the file fits — the same workflow as the compressor on the home page."
+          "title": "Choose your MP4",
+          "body": "Select an MP4 from your phone or computer. The original file stays untouched, and its contents are not sent to a server."
         },
         {
-          "title": "Platform presets",
-          "body": "Discord 20 MB, WhatsApp Status 16 MB, email 25 MB and WeChat 25 MB presets start you at the limit each app asks for."
+          "title": "Set the target and quality",
+          "body": "Enter a target size in MB, select a resolution, and adjust the bitrate when more control is needed. The estimate updates before encoding begins."
         },
         {
-          "title": "Stays an MP4",
-          "body": "The result keeps the MP4 container with H.264 video and AAC audio, so it plays in every player and uploads to every platform."
+          "title": "Encode and download",
+          "body": "Run the compression, wait for the browser encoder to finish, check the output size, and download the new MP4."
         }
       ]
     },
     {
       "id": "the-mp4-format",
-      "title": "What is inside an MP4",
-      "body": "MP4 is a container, not a codec — the size of a file is decided by what is inside it.",
+      "title": "What is inside an MP4 container?",
+      "body": "MP4 is a container: a structured package that holds one or more media tracks and supporting metadata. The container format and the codecs inside it are different things.",
       "items": [
         {
           "title": "Video track",
-          "body": "H.264 video carries the picture. It is the part that decides most of the file size, and the part compression works on."
+          "body": "The video track stores the moving images, usually as H.264 or HEVC. Resolution, frame rate, and video bitrate determine how many bits are needed for each part of the clip."
         },
         {
           "title": "Audio track",
-          "body": "AAC audio carries the soundtrack. It is already small, so compression leaves it almost untouched."
+          "body": "The audio track stores sound, commonly as AAC. It usually takes much less space than the video track, although its share can grow in clips with little visual movement or high-quality audio."
         },
         {
-          "title": "Metadata",
-          "body": "Cover art, chapter marks and edit lists add a little. A 200 MB video is almost always the video track."
+          "title": "Metadata and supporting data",
+          "body": "The container can also hold cover art, chapter information, timestamps, edit lists, track descriptions, and other synchronization data. These are normally much smaller than the picture and soundtrack."
+        }
+      ]
+    },
+    {
+      "id": "why-video-dominates",
+      "title": "Why a 200MB MP4 is mostly video",
+      "body": "For a typical 200MB MP4, the video track accounts for nearly all of the file size. Audio and metadata are present, but they are usually small beside the encoded frames. This is why a compressor reduces visual bitrate first: cutting resolution, frame rate, or video bitrate removes far more data than trimming AAC audio.",
+      "items": [
+        {
+          "title": "Video is the main storage cost",
+          "body": "A minute of high-resolution footage contains many frames, and every frame needs bits to preserve movement, texture, edges, and color. Those visual details account for the bulk of a typical MP4."
+        },
+        {
+          "title": "Audio needs much less room",
+          "body": "Sound needs far fewer bits than the moving image. Lowering audio quality can save some space, but it cannot usually turn a 200MB video into a 20MB file on its own."
         }
       ]
     },
     {
       "id": "how-it-works",
-      "title": "How to hit an exact size",
-      "body": "The compressor re-encodes the video track until the whole file fits the target you set.",
+      "title": "How to compress an MP4 to an exact size",
+      "body": "An exact size is reached by budgeting the whole file first, then allocating that budget between video and audio. The tool estimates the output from the target, duration, resolution, and bitrate, re-encodes the media in your browser, and checks the finished MP4 against the selected limit.",
       "steps": [
         {
-          "title": "Pick the file and the target",
-          "body": "Choose an MP4 video and set the target size — or start from a platform preset such as WeChat 25 MB."
+          "title": "Set a safe target",
+          "body": "Enter the maximum size the destination accepts. If a service measures MB differently, leave a small margin rather than aiming exactly at the limit."
         },
         {
-          "title": "Read the estimate",
-          "body": "The tool shows the output size it expects before it runs, so you know the result will fit."
+          "title": "Balance resolution and duration",
+          "body": "A longer clip needs more total bitrate than a short one at the same target size. If the estimate is too high, shorten the clip first or choose a lower resolution before sacrificing every visible detail."
         },
         {
-          "title": "Run it in your browser",
-          "body": "The video never leaves your device. The finished file downloads when the re-encode is done."
+          "title": "Encode and verify the download",
+          "body": "Start the local encoder, wait for the result, and check the downloaded file's actual size and playback. Container overhead and encoder behavior mean the displayed estimate is a guide, while the completed file is authoritative."
         }
       ]
     },
     {
       "id": "codecs-and-licence",
-      "title": "Codecs and licence",
-      "body": "Encoding happens through the browser's own encoder — no GPL components such as libx264 are used anywhere in the tool.",
+      "title": "Browser encoders and licensing",
+      "body": "The browser encodes the output using its built-in media stack, producing an H.264 video track and AAC audio track in an MP4 container. The tool does not bundle GPL-licensed encoding components such as libx264.",
       "items": [
         {
-          "title": "H.264 video, AAC audio",
-          "body": "The output keeps the codecs every platform already accepts, so a compressed MP4 uploads wherever the original did."
+          "title": "H.264 video and AAC audio",
+          "body": "H.264 and AAC are widely supported by phones, browsers, social apps, and video players. Keeping the output in the MP4 container makes it practical to share and upload."
         },
         {
-          "title": "No GPL components",
-          "body": "The tool avoids GPL-licensed encoders such as libx264; the encoding runs through the browser's own media stack."
+          "title": "No GPL components in the tool",
+          "body": "Encoding runs through the browser's own media capabilities. The tool does not include GPL components such as libx264; browser-provided codecs remain subject to the terms of the browser and operating system you use."
         },
         {
-          "title": "Your file, your licence",
-          "body": "Compressing a file does not change who owns it or what licence it carries; this site makes no claim on your footage."
+          "title": "Local processing",
+          "body": "The source video is read and encoded on your device. It is not uploaded for conversion, and compressing it does not change your ownership of the footage."
         }
       ]
     },
     {
-      "id": "sister-site",
-      "title": "The sister site",
-      "body": "This site shrinks video. Its sister site, videotoaudio.site, does the opposite job: it extracts the audio track from a video when you want the soundtrack instead of the picture. Use this page to make a file smaller, and videotoaudio.site when you want the sound out of it.",
-      "items": [
-        {
-          "title": "videotoaudio.site",
-          "body": "Pull the audio out of a video in your browser — the same way, nothing uploaded and no signup.",
-          "url": "https://videotoaudio.site/"
-        }
-      ]
+      "id": "faq",
+      "title": "Frequently Asked Questions"
     },
     {
-      "id": "back-home",
-      "title": "Back to the compressor",
-      "body": "The compressor itself lives on the home page, ready the moment you have a file.",
-      "items": [
-        {
-          "title": "Compress my video now",
-          "body": "Open the home page and set a target size — the tool is the first thing you see.",
-          "url": "/"
-        }
-      ]
+      "id": "start-now",
+      "title": "Compress your MP4",
+      "body": "Choose the file, set the maximum output size, and let your browser create a smaller MP4 without uploading the source."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What is an MP4 compressor?",
+      "answer": "An MP4 compressor re-encodes the video and audio inside an MP4 container with lower bitrates, a smaller resolution, or both. The result remains an MP4, but it has a smaller file size and may contain less visual detail than the source."
+    },
+    {
+      "question": "Does the MP4 compressor upload my file?",
+      "answer": "No. The browser reads the source and performs the compression on your device. The source file is not sent to a server for conversion."
+    },
+    {
+      "question": "Why does a 200MB video become much smaller after compression?",
+      "answer": "A typical 200MB MP4 is dominated by its video track. Re-encoding the frames at a lower bitrate or resolution removes most of that visual data, while the audio track and metadata usually account for a small share of the original."
+    },
+    {
+      "question": "Will the compressed MP4 be exactly 20MB?",
+      "answer": "The target is a maximum. The estimate is calculated from the target, duration, resolution, and bitrate, but the final container also contains audio and metadata. Check the completed download's actual size before uploading it; lower the target or resolution if it exceeds your limit."
+    },
+    {
+      "question": "Which codecs are used in the output?",
+      "answer": "The browser encodes the result with H.264 video and AAC audio inside an MP4 container. These formats are widely supported and remain suitable for common phones, browsers, and video platforms."
+    },
+    {
+      "question": "Does the tool include libx264 or other GPL software?",
+      "answer": "No. The compression tool does not bundle GPL-licensed encoders such as libx264. It uses the browser's built-in media stack; the browser and operating system that perform the encoding are responsible for the licenses of their own codecs."
+    },
+    {
+      "question": "Will compression reduce the video's quality?",
+      "answer": "It can. A smaller target requires fewer bits, so fine texture and sharp motion may become softer or show compression artifacts. Keeping more resolution helps when the clip is short, while shortening the clip often preserves quality better at a very small target."
+    },
+    {
+      "question": "Does compressing an MP4 change the original file?",
+      "answer": "No. The original remains unchanged. The tool creates a separate download, so you can compare both files or keep the original as a backup."
     }
   ],
   "schema": {
