@@ -28,7 +28,7 @@ function PlanCard({
 }) {
   return (
     <article className={`tier${recommended ? " recommended" : ""}`} data-shipsite-plan={tierId}>
-      {recommended ? <p className="tier-flag">Best value — save 35%</p> : null}
+      {recommended ? <p className="tier-flag">Best value — save 17%</p> : null}
       {children}
     </article>
   );
@@ -132,9 +132,9 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                 </PlanCard>
 
                 <PlanCard tierId={TIER_PRO} recommended={false}>
-                  <h3>Pro Monthly</h3>
+                  <h3>Pro</h3>
                   <p className="price">
-                    $4.99
+                    $9
                     <span className="per"> / month</span>
                   </p>
                   <p className="tier-note">For people sending clips every week</p>
@@ -147,18 +147,18 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>Priority email support</li>
                   </ul>
                   <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentPlan === "pro"} onClick={() => upgrade("monthly")}>
-                    {currentTier === "monthly" ? "Current plan: Pro Monthly" : currentTier === "yearly" ? "Current plan: Pro Yearly" : payReady ? (payTest ? "Test checkout — $4.99/mo" : "Upgrade to Pro — $4.99/mo") : s.pricingComingSoon}
+                    {currentTier === "monthly" ? "Current plan: Pro Monthly" : currentTier === "yearly" ? "Current plan: Pro Yearly" : payReady ? (payTest ? "Test checkout — $9/mo" : "Upgrade to Pro — $9/mo") : s.pricingComingSoon}
                   </button>
                 </PlanCard>
 
                 <PlanCard tierId={TIER_PRO_ANNUAL} recommended>
-                  <h3>Pro Yearly</h3>
+                  <h3>Pro</h3>
                   <p className="price">
-                    $39
+                    $90
                     <span className="per"> / year</span>
                   </p>
                   <p className="tier-note">
-                    {s.pricingBilledYearly} — works out at $3.25 a month (
+                    {s.pricingBilledYearly} — works out at $7.50 a month (
                     {s.pricingSave})
                   </p>
                   <p className="tier-note">For people who will use it all year</p>
@@ -171,7 +171,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>Priority email support</li>
                   </ul>
                   <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentTier === "yearly"} onClick={() => upgrade("yearly")}>
-                    {currentTier === "yearly" ? "Current plan: Pro Yearly" : payReady ? (payTest ? "Test checkout — $39/yr" : "Upgrade to Pro — $39/yr") : s.pricingComingSoon}
+                    {currentTier === "yearly" ? "Current plan: Pro Yearly" : payReady ? (payTest ? "Test checkout — $90/yr" : "Upgrade to Pro — $90/yr") : s.pricingComingSoon}
                   </button>
                 </PlanCard>
 
