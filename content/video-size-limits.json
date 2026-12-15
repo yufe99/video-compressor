@@ -133,6 +133,11 @@
           "title": "Compress my video now",
           "body": "Open the home page and set a target size — the tool is the first thing you see.",
           "url": "/"
+        },
+        {
+          "title": "mp4 compressor",
+          "body": "Use the MP4 compressor to understand container tracks and compress a video to a target size.",
+          "url": "/mp4-compressor/"
         }
       ]
     }
