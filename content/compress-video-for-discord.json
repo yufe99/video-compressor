@@ -63,7 +63,7 @@
     {
       "id": "phone-videos",
       "title": "How to handle long videos recorded on a phone",
-      "body": "A long phone recording cannot keep its original resolution and detail in a small upload. Cutting the useful portion first gives the remaining video more of the bitrate budget. After trimming, choose 720p for a longer clip or lower the resolution further if the 20MB result is still too large.",
+      "body": "A long phone recording cannot keep its original resolution and detail in a small upload. Cutting the useful portion first gives the remaining video more of the bitrate budget. After trimming, choose 720p for a longer clip or lower the resolution further if the 20MB result is still too large. You can also compress video to a target size with the retained target-size tool.",
       "steps": [
         {
           "title": "Remove pauses and unrelated footage",
@@ -86,7 +86,8 @@
       "steps": [
         {
           "title": "Choose your video",
-          "body": "Select an MP4, MOV, or WebM clip from your phone or computer."
+          "body": "Select an MP4, MOV, or WebM clip from your phone or computer. If you prefer the retained guide, compress video to a target size.",
+          "url": "/compress-video-to-10mb/"
         },
         {
           "title": "Use the Discord preset",

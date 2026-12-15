@@ -179,7 +179,7 @@
           "body": "Prepare a shorter video for WhatsApp Status and its file-size target."
         },
         {
-          "title": "Compress video to 10MB",
+          "title": "compress video to a target size",
           "url": "/compress-video-to-10mb/",
           "body": "Compare 10MB, 16MB, and 20MB targets before choosing the right output size."
         },
