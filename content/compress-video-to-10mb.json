@@ -1,8 +1,8 @@
 {
- "title": "Compress Video to 10MB — Free Online, No Upload",
- "description": "Compress any video to 10MB or smaller in your browser. Target preset to 9.5MB for a safety margin; MP4 output, nothing uploaded.",
- "h1": "Compress Video to 10MB",
- "heroText": "Set the ceiling once and the compressor re-encodes until the file fits. This page presets the target to 9.5MB — just under 10MB — and runs entirely in your browser.",
+ "title": "Compress Video to 10MB, 16MB or 20MB — Free Online, No Upload",
+ "description": "Compress video to 10MB, 16MB or 20MB in your browser. Switch between 9.5MB, 15.5MB and 19.5MB targets and download the compressed MP4 locally.",
+ "h1": "Compress Video to 10MB, 16MB or 20MB",
+ "heroText": "Choose a 10MB, 16MB or 20MB target and compress the video in your browser. The tool supports 9.5MB, 15.5MB and 19.5MB safety-margin presets, estimates the output, and downloads an MP4 without uploading the source.",
  "ctas": [
   {
    "label": "Compress a video free",
@@ -21,53 +21,54 @@
      "body": "Pick an MP4, MOV or WebM file. Nothing is uploaded; compression runs locally."
     },
     {
-     "title": "Target is preset to 9.5MB",
-     "body": "Adjust the target size or resolution if you want a different trade-off."
+     "title": "Choose a target and quality",
+     "body": "Switch between the 9.5MB, 15.5MB and 19.5MB targets, then adjust the resolution or bitrate to trade size for detail."
     },
     {
      "title": "Download and send",
-     "body": "Download the compressed MP4 and attach it where you need it."
+     "body": "The tool estimates the output, encodes it in your browser and lets you download the compressed MP4."
     }
    ]
   },
   {
-   "id": "bitrate-table",
-   "title": "What fits in 10MB",
-   "body": "File size is bitrate times duration. Rough total bitrates (video + audio) that land at this size:",
+   "id": "size-comparison",
+   "title": "10MB vs 16MB vs 20MB",
+   "body": "These are approximate total bitrates for common clip lengths. Choose the smallest limit that still gives you enough duration and quality.",
    "table": {
-    "caption": "Bitrate by duration for 10MB",
+    "caption": "10MB, 16MB and 20MB targets compared",
     "columns": [
-     "Video length",
-     "Total bitrate",
-     "Typical look"
+     "Target",
+     "30 seconds",
+     "1 minute",
+     "2 minutes",
+     "5 minutes"
     ],
     "rows": [
      {
       "cells": [
-       "30 seconds",
-       "~2.5 Mbps",
-       "Crisp 720p / soft 1080p"
+       "10MB (9.5MB preset)",
+       "Crisp 720p / soft 1080p (~2.5 Mbps)",
+       "Good 720p (~1.3 Mbps)",
+       "Watchable 480–720p (~650 kbps)",
+       "Low; trim or split (~260 kbps)"
       ]
      },
      {
       "cells": [
-       "1 minute",
-       "~1.3 Mbps",
-       "Good 720p"
+       "16MB (15.5MB preset)",
+       "Sharp 1080p (~4.1 Mbps)",
+       "Good 1080p / crisp 720p (~2.1 Mbps)",
+       "Good 720p (~1.0 Mbps)",
+       "Soft; consider 480p (~420 kbps)"
       ]
      },
      {
       "cells": [
-       "2 minutes",
-       "~650 kbps",
-       "Watchable 480–720p"
-      ]
-     },
-     {
-      "cells": [
-       "5 minutes",
-       "~260 kbps",
-       "Low; trim or split"
+       "20MB (19.5MB preset)",
+       "Sharp 1080p (~5.2 Mbps)",
+       "Good 1080p (~2.6 Mbps)",
+       "Crisp 720p (~1.3 Mbps)",
+       "Watchable 720p (~520 kbps)"
       ]
      }
     ]
@@ -75,45 +76,67 @@
   },
   {
    "id": "quality-tips",
-   "title": "Getting the best quality at this size",
-   "body": "Resolution and duration trade against each other at a fixed size.",
+   "title": "Resolution and duration trade-offs",
+   "body": "File size is roughly total bitrate multiplied by duration, so resolution, duration and bitrate cannot all be maximized at once.",
    "items": [
     {
      "title": "Match resolution to length",
-     "body": "Short clips can stay 1080p; longer ones look better at 720p than starved 1080p."
+     "body": "Short clips can retain 1080p; longer clips usually look better at 720p than a starved 1080p image."
     },
     {
-     "title": "Trim first",
-     "body": "Cutting intros and dead air gives the remaining seconds more bitrate."
+     "title": "Trim before compressing",
+     "body": "Remove intros, pauses and dead air first. The remaining seconds get more of the available bitrate."
     },
     {
-     "title": "Audio is cheap",
-     "body": "AAC audio is a small share of the file, so it stays clear even at tight targets."
+     "title": "Audio uses a small share",
+     "body": "AAC audio is usually a small part of the file, so dialogue can remain clear even when the video track is compressed."
+    },
+    {
+     "title": "Use a safety margin",
+     "body": "The 9.5MB, 15.5MB and 19.5MB presets leave room below the advertised 10MB, 16MB and 20MB limits."
     }
    ]
   },
   {
    "id": "free-and-pro",
-   "title": "Free and Pro limits",
-   "body": "Free plan: 5 compressions a month, 720p output with a small watermark, preset sizes, up to 5 minutes per video. Pro Monthly ($4.99/month) adds 200 compressions a month, 4K, 15-minute videos, batch of 5, exact target sizes and no watermark; Pro Yearly ($39/year) is unlimited with 30-minute videos and batch of 10. See /pricing/ for details."
+   "title": "Free and Pro differences",
+   "body": "The Free plan uses preset target sizes, 720p output and limited monthly usage. Pro adds custom exact targets, higher output resolutions, longer videos, batches and no watermark. Pricing and current plan terms are shown on the Pricing page; this page does not set a price or add an upgrade offer.",
+   "items": [
+    {
+     "title": "Free",
+     "body": "Preset 10MB, 16MB and 20MB targets with a local browser compression workflow."
+    },
+    {
+     "title": "Pro",
+     "body": "Custom targets and the additional capabilities listed in the site's current plan contract."
+    }
+   ]
   }
  ],
  "faq": [
   {
-   "question": "Will the result be exactly 10MB?",
-   "answer": "It will be at or below the 9.5MB preset target, so safely under 10MB. Raise the target if you want to use the full allowance."
+   "question": "Can I compress a video to 10MB, 16MB or 20MB?",
+   "answer": "Yes. Use the tool's target control to choose 9.5MB, 15.5MB or 19.5MB, each with a safety margin below the corresponding limit. The site estimates the output and encodes an MP4 in your browser for download."
+  },
+  {
+   "question": "Will the result be exactly the selected size?",
+   "answer": "The output is designed to stay at or below the selected target. The safety-margin presets avoid crossing the common 10MB, 16MB or 20MB limit, but the final size can vary slightly with the source."
   },
   {
    "question": "Does compressing hurt quality?",
-   "answer": "Some, by design — the tool spends the bitrate budget where it shows least. Shorter clips and 720p usually look near-original."
+   "answer": "Some quality loss is unavoidable when a fixed size budget is applied to a long video. Trim the clip first, use 720p for longer recordings and compare the preview before sending it."
   },
   {
    "question": "Is my video uploaded to a server?",
-   "answer": "No, compression runs locally in your browser."
+   "answer": "No. The browser reads the selected file and performs the compression locally, then provides the resulting MP4 for download."
   },
   {
-   "question": "Where is a 10MB limit common?",
-   "answer": "Older chat limits, some forums and strict corporate email. For Discord's current 20MB free limit, the Discord page presets 19MB."
+   "question": "What is the difference between the 10MB, 16MB and 20MB presets?",
+   "answer": "The target controls how much total bitrate is available. A larger target can retain more detail or duration, while a smaller target is useful for stricter upload limits."
+  },
+  {
+   "question": "Where is a 16MB limit common?",
+   "answer": "WhatsApp media and Status commonly use a 16MB limit. The 15.5MB preset leaves a safety margin for that use case."
   }
  ]
 }
