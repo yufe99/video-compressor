@@ -25,9 +25,10 @@
      "body": "Adjust the target size or resolution if you want a different trade-off."
     },
     {
-     "title": "Download and send",
-     "body": "Download the compressed MP4 and attach it where you need it."
-    }
+      "title": "Download and send",
+      "body": "Download the compressed MP4 and attach it where you need it. To choose another limit, compress video to a target size.",
+      "url": "/compress-video-to-10mb/"
+     }
    ]
   },
   {
