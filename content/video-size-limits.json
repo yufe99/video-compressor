@@ -127,12 +127,12 @@
     {
       "id": "back-home",
       "title": "Back to the compressor",
-      "body": "The tool that does this lives on the home page.",
+      "body": "Use the site's video compressor to reach a target size without uploading your source.",
       "items": [
         {
-          "title": "Compress my video now",
-          "body": "Open the home page and set a target size — the tool is the first thing you see.",
-          "url": "/"
+          "title": "compress video to a target size",
+          "body": "Open the retained target-size compressor and choose the platform preset that matches where you plan to upload.",
+          "url": "/compress-video-to-10mb/"
         },
         {
           "title": "mp4 compressor",
