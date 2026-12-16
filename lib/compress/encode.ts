@@ -48,6 +48,30 @@ type EngineOpts = {
 
 const STALL_MS = 25000;
 
+// The container table is only read to have a duration before the element
+// reports one; past this size (a camera MOV can be far larger) the whole file
+// is not held in memory just for that, and the element's metadata is used.
+const DEMUX_MAX_BYTES = 256 * 1024 * 1024;
+
+// QuickTime files often reach the picker with no MIME type, or a generic one.
+// A typed Blob lets the <video> element pick its demuxer instead of refusing
+// the file outright.
+const MIME_BY_EXT: Record<string, string> = {
+  mov: "video/quicktime",
+  qt: "video/quicktime",
+  mp4: "video/mp4",
+  m4v: "video/mp4",
+  webm: "video/webm",
+};
+
+function playableSource(file: File): Blob {
+  if (file.type && file.type.startsWith("video/")) return file;
+  const dot = file.name.lastIndexOf(".");
+  const ext = dot >= 0 ? file.name.slice(dot + 1).toLowerCase() : "";
+  const type = MIME_BY_EXT[ext];
+  return type ? new Blob([file], { type }) : file;
+}
+
 // Free-plan watermark: small semi-transparent site name, bottom-right,
 // drawn on the encode canvas so it is baked into every output frame.
 // Pro plans never pass watermark:true.
@@ -75,11 +99,10 @@ export async function encodeClip(opts: EngineOpts): Promise<EncodeResult> {
   onProgress({ stage: "reading", percent: 8, secondsLeft: null });
   let durationSec = 0;
   try {
-    const buf = new Uint8Array(await file.arrayBuffer());
-    const d = demux(buf);
-    durationSec = d.durationUs / 1_000_000;
-    if (wantAudio && !d.audio?.samples.length) {
-      // honest: no audio we can keep
+    if (file.size <= DEMUX_MAX_BYTES) {
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const d = demux(buf);
+      durationSec = d.durationUs / 1_000_000;
     }
   } catch (err) {
     if (err instanceof DemuxError && err.code === "format-unsupported") {
@@ -96,7 +119,8 @@ export async function encodeClip(opts: EngineOpts): Promise<EncodeResult> {
 
   // --- set up the player -------------------------------------------------
   const video = document.createElement("video");
-  video.src = URL.createObjectURL(file);
+  const sourceUrl = URL.createObjectURL(playableSource(file));
+  video.src = sourceUrl;
   video.muted = false;
   video.playsInline = true;
   video.preload = "auto";
@@ -283,6 +307,7 @@ export async function encodeClip(opts: EngineOpts): Promise<EncodeResult> {
     video.onended = null;
     video.onerror = null;
     video.remove();
+    URL.revokeObjectURL(sourceUrl);
     if (recorder && recorder.state !== "inactive") {
       try {
         recorder.stop();
