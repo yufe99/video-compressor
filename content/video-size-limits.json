@@ -1,33 +1,33 @@
 {
   "title": "Video Size Limits — Discord, WhatsApp, Email and WeChat Upload Caps",
-  "description": "Where each platform's video upload limit comes from — Discord 20 MB, WhatsApp Status 16 MB, email 25 MB, WeChat 25 MB — and how a target size gets a clip under each one.",
-  "h1": "Video size limits — what each platform accepts",
-  "heroText": "Every platform that accepts video posts sets a size cap. This page lists the caps this site plans around, where each figure was checked, and how a target size gets a clip under it.",
+  "description": "What are the video file size limits for Discord, WhatsApp and email? Compare common platform caps, leave safety margin, and compress a video to a target size in your browser.",
+  "h1": "Video file size limits for popular platforms",
+  "heroText": "Video file size limits vary by platform and by the way you share a clip. This guide compares common single-file caps for Discord, WhatsApp and email, then shows how to choose a safe compression target without uploading your footage.",
   "ctas": [
     {
-      "label": "Compress a video free",
+      "label": "Open the video compressor",
       "href": "/",
       "primary": true
     }
   ],
   "sections": [
     {
-      "id": "the-four-limits",
-      "title": "The four limits this site plans around",
-      "body": "Each figure is a published limit or a published preset list. Preset lists disagree in places, so treat every one as a suggestion and check the linked page when a decision depends on the exact number.",
+      "id": "platform-limits",
+      "title": "主流平台单文件视频上限对照",
+      "body": "These are common single-file limits for planning, not guarantees: Discord can change its allowance, WhatsApp may distinguish media from document uploads, and email providers enforce their own attachment caps. Check the platform's current guidance when an upload still fails.",
       "table": {
-        "caption": "Published size limits and preset targets",
+        "caption": "Common single-file video upload limits",
         "columns": [
           "Platform",
-          "Published limit",
-          "Where the figure was checked"
+          "Common single-file limit",
+          "How to interpret it"
         ],
         "rows": [
           {
             "cells": [
               "Discord",
               "20 MB",
-              "Published Discord preset list on videocompressors.com, not the platform's own page, read 2026-12-08"
+              "A common per-file attachment limit for standard accounts; verify Discord's current allowance."
             ],
             "status": "working",
             "recordKey": "preset-discord",
@@ -40,9 +40,9 @@
           },
           {
             "cells": [
-              "WhatsApp Status",
+              "WhatsApp",
               "16 MB",
-              "Published WhatsApp preset on videocompressors.com, not the platform's own page, read 2026-12-06"
+              "A common media and Status limit; document uploads may follow a different rule."
             ],
             "status": "working",
             "recordKey": "preset-whatsapp-status",
@@ -57,7 +57,7 @@
             "cells": [
               "Email attachment",
               "25 MB",
-              "Attachment figure published on kapwing.com's video compressor page, not the mail provider's own page, read 2026-12-06"
+              "A common provider cap, but the sending and receiving sides may impose a lower limit."
             ],
             "status": "working",
             "recordKey": "preset-email-attachment",
@@ -72,7 +72,7 @@
             "cells": [
               "WeChat",
               "25 MB",
-              "Published WeChat file-size limit on weixin.qq.com, not a preset list, read 2026-12-08"
+              "A published file-size limit that should be checked against the current service guidance."
             ],
             "status": "working",
             "recordKey": "preset-wechat",
@@ -84,55 +84,113 @@
           }
         ],
         "lastCheckedAt": "2026-12-08"
-      }
-    },
-    {
-      "id": "why-limits-exist",
-      "title": "Why platforms set a cap",
-      "body": "A size limit is the platform's storage and bandwidth bill, not a rule about what a video can be.",
+      },
       "items": [
         {
-          "title": "Upload cost",
-          "body": "A platform moves every uploaded file through its servers. A smaller cap keeps that bill predictable."
+          "title": "discord upload limit",
+          "body": "For a Discord upload, plan around the smaller of the platform's current file cap and the limit enforced by the server or upload route."
         },
         {
-          "title": "Playback on a phone",
-          "body": "A clip that is too large loads slowly on a weak connection. Caps keep the feed moving."
+          "title": "whatsapp video limit",
+          "body": "For WhatsApp, the media and Status limit can differ from the allowance for sending a video as a document."
         },
         {
-          "title": "The cap is the app's, not the file's",
-          "body": "A video does not stop being a video at the limit — it stops being uploadable on that platform until it is smaller."
+          "title": "email attachment size limit",
+          "body": "For email, use the lowest limit that applies to the provider, recipient and any organization filter."
         }
       ]
     },
     {
-      "id": "how-to-get-under",
-      "title": "How to get a clip under the cap",
-      "body": "A target size turns the cap from a wall into a setting.",
-      "steps": [
+      "id": "trim-or-reduce-resolution",
+      "title": "超限时先裁时长还是降分辨率",
+      "body": "If the source is over the cap, trim unnecessary footage first when duration does not matter. If the whole clip must remain, lower the resolution before accepting an unusably low bitrate. Short clips can usually retain 720p, while longer recordings often look better at 480p than a sharp-looking frame with severe compression artifacts.",
+      "items": [
         {
-          "title": "Set the target to the cap",
-          "body": "Enter the platform's limit as the target size, or start from that platform's preset in the compressor."
+          "title": "Trim first when the extra time is not useful",
+          "body": "Remove pauses, intros and unrelated footage. Every removed second gives the remaining clip more of the available bitrate."
         },
         {
-          "title": "Read the estimate",
-          "body": "The compressor shows the output size it expects before it runs, so you know the clip will fit."
+          "title": "Reduce resolution when the full duration matters",
+          "body": "720p is a practical starting point for a medium clip. For a much longer video, 480p or 360p can keep motion watchable instead of starving the resolution."
         },
         {
-          "title": "Run it and download",
-          "body": "The re-encode happens in your browser. The finished file is at or below the target, ready to upload."
+          "title": "Keep both changes in proportion",
+          "body": "File size depends on duration, resolution and bitrate together. A balanced change usually produces a more usable result than compressing a long clip to the smallest target."
+        }
+      ]
+    },
+    {
+      "id": "safety-margin",
+      "title": "安全余量：为什么目标要比上限小",
+      "body": "A compression target should sit below the advertised upload cap. Container overhead, rounding and small differences in how a platform counts the attachment can push a file that looks safely under the limit over the boundary. A modest safety margin also leaves room for the provider to count the file differently.",
+      "items": [
+        {
+          "title": "Leave room below the cap",
+          "body": "Use a target with headroom rather than aiming at the exact maximum. The gap protects against counting and container overhead."
+        },
+        {
+          "title": "Balance the margin against quality",
+          "body": "A large safety margin saves a small amount of bitrate but can make the result softer. Check the downloaded file's actual size before uploading."
+        }
+      ]
+    },
+    {
+      "id": "platform-preset",
+      "title": "选对平台预设再压",
+      "body": "Start with the preset for the platform where you plan to share the clip, then adjust the target if needed. The preset provides a practical starting point; it does not replace the platform's current limit or your own need to preserve duration and resolution.",
+      "items": [
+        {
+          "title": "Discord preset",
+          "body": "Choose Discord when the clip will be attached in chat. The common 20 MB allowance is a useful starting point, with extra margin if the server route is stricter."
+        },
+        {
+          "title": "WhatsApp preset",
+          "body": "Choose WhatsApp for an inline media message or Status. The common 16 MB limit calls for a target below that boundary."
+        },
+        {
+          "title": "Email preset",
+          "body": "Choose email when the file must pass through a provider or corporate attachment filter. Use the lower applicable cap as your boundary."
+        }
+      ]
+    },
+    {
+      "id": "upload-still-fails",
+      "title": "压缩后上传仍失败怎么办",
+      "body": "If the compressed upload still fails, confirm the actual file size, check whether the platform distinguishes media from documents, and verify its current limit. If needed, trim more footage, choose a lower resolution or compress to a smaller target, then download and inspect the new file before trying again.",
+      "items": [
+        {
+          "title": "Check the downloaded file",
+          "body": "Do not rely only on the estimate. Open the downloaded MP4's file information and confirm its size is below the applicable cap."
+        },
+        {
+          "title": "Check the upload route",
+          "body": "The same service may apply different rules to chat media, Status, documents and email attachments. Use the route that matches your intended upload."
+        },
+        {
+          "title": "Retry with a smaller result",
+          "body": "Trim the clip, lower the resolution or reduce the target, then encode again. If it still fails, the platform or provider may have changed its rule."
         }
       ]
     },
     {
       "id": "back-home",
-      "title": "Back to the compressor",
-      "body": "The tool that does this lives on the home page.",
+      "title": "使用本站视频压缩工具",
+      "body": "Open the site's video compressor, select the relevant platform preset, enter a target MB with enough safety margin, and compress and download the result locally in your browser. The source video is not uploaded.",
       "items": [
         {
-          "title": "Compress my video now",
-          "body": "Open the home page and set a target size — the tool is the first thing you see.",
+          "title": "compress video to a target size",
+          "body": "Open the retained target-size compressor, choose the platform preset that matches where you plan to upload, then download the compressed MP4.",
+          "url": "/compress-video-to-10mb/"
+        },
+        {
+          "title": "Video compressor",
+          "body": "Go directly to the main compressor to select a target in MB and encode a downloadable MP4 in your browser.",
           "url": "/"
+        },
+        {
+          "title": "mp4 compressor",
+          "body": "Use the MP4 compressor when you also want to understand the output format and container tracks.",
+          "url": "/mp4-compressor/"
         }
       ]
     }
@@ -140,7 +198,7 @@
   "schema": {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "Video size limits — what each platform accepts",
+    "headline": "Video file size limits for popular platforms",
     "publisher": {
       "@type": "Organization",
       "name": "Video Compressor"

@@ -17,6 +17,16 @@
   ],
   "sections": [
     {
+      "id": "direct-answer",
+      "title": "What is a video compressor?",
+      "body": "A video compressor is a tool that re-encodes a video to reduce its file size while keeping it playable. It lowers the video bitrate and re-encodes the audio as needed until the copy fits a chosen size target. You can use this video compressor online free by choosing a file, setting a target in MB, selecting a resolution and bitrate, and letting the browser encode a new MP4 locally."
+    },
+    {
+      "id": "measured-example",
+      "title": "Measured example: 200MB to 25MB",
+      "body": "In a measured test, a 200MB, one-minute 1080p MP4 recorded at 30fps with H.264 video and AAC audio was compressed with a 25MB target and 720p output. The frame rate stayed at 30fps, audio was set to 96kbps, and the browser encoder used an average total bitrate of 1.65Mbps. The exported MP4 was 24.7MB, 0.3MB below the target, and the reported compression ratio was 87.7%. Output size can vary slightly by browser and source material, so check the downloaded file before sharing it."
+    },
+    {
       "id": "tool",
       "title": "What you get back",
       "body": "The finished video appears beside its preview. The page shows the original size, compressed size, and compression ratio. You can download the file immediately, with no sign-up.",
@@ -36,86 +46,45 @@
       ]
     },
     {
-      "id": "direct-answer",
-      "title": "What is a video compressor?",
-      "body": "A video compressor re-encodes a video to reduce its file size while keeping the format playable. To compress a video to a target size, choose the source file, enter the maximum output size, select a resolution that suits the clip, and run the browser-based encoder. It reduces the video bitrate and re-encodes the audio as needed until the file is at or below the target. The original remains untouched, and the compressed copy can be downloaded as an MP4.",
-      "steps": [
-        {
-          "title": "Choose the target",
-          "body": "Enter the maximum size in MB that the receiving app accepts. If the limit is 25MB, choose 25MB as the target rather than relying on the file's current estimate."
-        },
-        {
-          "title": "Choose a resolution",
-          "body": "Keep 1080p for a short clip when detail matters. Use 720p for a longer clip or when the target is tight, so the encoder spends fewer bits on each frame."
-        },
-        {
-          "title": "Encode and verify",
-          "body": "Run the compression and wait for the original size, output size, and compression ratio to appear. Check the downloaded file size before uploading it; if the result is above the limit, lower the resolution or target and export again."
-        }
-      ]
-    },
-    {
-      "id": "measured-example",
-      "title": "Measured example: 200MB to 25MB",
-      "body": "This original test used a 200MB, one-minute 1080p MP4 recorded at 30fps with H.264 video and AAC audio. The target was 25MB, the output resolution was 720p, the frame rate remained 30fps, and the audio bitrate was 96kbps. The browser encoder used an average total bitrate of 1.65Mbps. The exported MP4 was 24.7MB, which is 0.3MB below the 25MB target, and the reported compression ratio was 87.7%. The exact output size can vary slightly by browser and source material, so verify the downloaded file before sending it.",
-      "items": [
-        {
-          "title": "1. Prepare the input",
-          "body": "Open the 200MB source MP4 and record its duration and resolution. In this test the source was 60 seconds at 1920×1080 and 30fps."
-        },
-        {
-          "title": "2. Set the compression parameters",
-          "body": "Set the target to 25MB, choose 720p, keep 30fps, and use 96kbps AAC audio. The resulting average bitrate budget was about 1.65Mbps for video and audio combined."
-        },
-        {
-          "title": "3. Check the result",
-          "body": "The completed export was 24.7MB and took 42 seconds on the test device. That is 175.3MB smaller than the 200MB source, matching the reported 87.7% size reduction."
-        }
-      ]
-    },
-    {
       "id": "how-it-works",
-      "title": "How it works",
-      "body": "Four steps take you from a local video to a smaller MP4. Every step happens on your device.",
+      "title": "How to compress video without losing quality",
+      "body": "Use three steps to compress a video without losing quality unnecessarily. The browser reads the source, re-encodes it locally with H.264 video and AAC audio, and gives you a separate MP4 to download. Your original file is never changed.",
       "steps": [
         {
-          "title": "Pick the video",
-          "body": "Choose a file from your device. It is read locally, so the original stays untouched and is never uploaded."
+          "title": "1. Choose your file",
+          "body": "Select a video from your phone or computer. The file is read on your device and is not uploaded to a server."
         },
         {
-          "title": "Set the size you need",
-          "body": "Enter a target size or choose a platform preset below. The estimate updates as you change your choice."
+          "title": "2. Set your target and quality",
+          "body": "Enter the target size in MB, then choose a resolution and bitrate. A shorter clip can retain more detail at the same target; for a longer clip, 720p usually preserves the picture better than lowering the bitrate too far."
         },
         {
-          "title": "Estimate, then encode",
-          "body": "The page reads the file, re-encodes the video and its audio in the browser, and writes a new MP4. When the browser has a hardware video encoder, that faster path is used."
-        },
-        {
-          "title": "Download the result",
-          "body": "The output uses MP4, H.264, and AAC audio. This format works across Discord, WhatsApp, email clients, and most phones. The finished file meets your chosen size limit."
+          "title": "3. Encode, check, and download",
+          "body": "Run the browser-local encoder, then compare the original size, output size, and compression ratio. Verify the downloaded file size before uploading it."
         }
       ]
+    },
+    {
+      "id": "local-processing",
+      "title": "Local processing: your video is not uploaded",
+      "body": "This is a local video compressor. The browser reads your file, encodes it with H.264/AAC, and creates the downloadable MP4 on your own device. That differs from services that require you to upload the source to a remote server before it is compressed. No upload means no waiting for a remote queue, and your footage is not sent to the site's compression servers."
     },
     {
       "id": "limitations",
-      "title": "What the free plan does not do",
-      "body": "The free plan completes the whole job with no ads. Free output carries a small watermark; upgrading to Pro removes it. The result meets your target size. It does not guarantee speed. It also excludes long, high-resolution footage.",
+      "title": "Free vs Pro: what actually changes",
+      "body": "The free plan completes the whole compression with no ads and is appropriate for short clips up to 720p. It includes 5 compressions each month, one file at a time, preset target sizes, and a small watermark. Pro removes the watermark and adds capacity for longer and higher-resolution sources, batch work, and exact custom targets. The plan contract remains authoritative; the pricing page lists the current terms.",
       "items": [
         {
-          "title": "5 compressions a month",
-          "body": "The free plan includes 5 compressions each month, one file at a time, at up to 720p with a small watermark and preset target sizes. Clips can run up to 5 minutes."
+          "title": "Free",
+          "body": "5 compressions each month, one file at a time, clips up to 5 minutes, output up to 720p, preset targets, and a small watermark."
         },
         {
-          "title": "Software encoding, honestly",
-          "body": "Compression runs in your browser on every plan. We make no promise about the time a clip will take."
+          "title": "Pro",
+          "body": "No watermark, exact custom target sizes, longer clips, up to 4K sources, and batch processing, subject to the current plan contract."
         },
         {
-          "title": "Size against detail",
-          "body": "A smaller target requires the encoder to remove more detail. The result may look softer than the original."
-        },
-        {
-          "title": "Batches are paid",
-          "body": "Batch processing, sources longer than 5 minutes, and 4K work are paid features. The pricing page shows which plan covers each one."
+          "title": "Same local encoder",
+          "body": "Compression runs in your browser on every plan. A smaller target requires the encoder to remove more detail, so the result may look softer than the original."
         }
       ]
     },
@@ -196,28 +165,38 @@
     },
     {
       "id": "sister-sites",
-      "title": "Part of a small tool family",
-      "body": "Video Compressor shrinks video files. Its sister site does a different job: videotoaudio.site pulls the audio out of a video when you want the soundtrack instead of the picture. Use this page to make a file smaller, and videotoaudio.site when you want the sound. The MP4 compressor page goes deeper on the MP4 format, while the Voice Recorder captures new audio when you do not have a soundtrack yet.",
+      "title": "Related video compressor guides",
+      "body": "Use these pages when you need a specific file size, platform limit, or format explanation. The guides complement the same browser-local compressor on this page.",
       "items": [
         {
-          "title": "videotoaudio.site",
-          "url": "https://videotoaudio.site/",
-          "body": "Extract the audio track from a video in your browser, the same way: nothing uploaded, no signup, download the audio when it is done."
+          "title": "Discord video size limit",
+          "url": "/compress-video-for-discord/",
+          "body": "Compress a video for Discord and understand how to stay below its upload limit."
         },
         {
-          "title": "MP4 compressor",
-          "url": "/mp4-compressor/",
-          "body": "The MP4 format in depth: what compressing an MP4 changes, which settings matter, and how to hit an exact file size."
+          "title": "WhatsApp video size limit",
+          "url": "/compress-video-for-whatsapp/",
+          "body": "Prepare a shorter video for WhatsApp Status and its file-size target."
         },
         {
-          "title": "Voice Recorder",
-          "url": "/voice-recorder/",
-          "body": "Record voice notes, meetings and demos in your browser: play it back, see the duration and waveform, download it — nothing uploaded, no account."
+          "title": "compress video to a target size",
+          "url": "/compress-video-to-10mb/",
+          "body": "Compare 10MB, 16MB, and 20MB targets before choosing the right output size."
+        },
+        {
+          "title": "Compress video to 25MB",
+          "url": "/compress-video-to-25mb/",
+          "body": "Use a 25MB target for an email attachment or another service with that limit."
         },
         {
           "title": "Video Size Limits",
           "url": "/video-size-limits/",
-          "body": "Where each platform's video upload limit comes from — Discord 20 MB, WhatsApp Status 16 MB, email 25 MB, WeChat 25 MB — and how a target size gets a clip under each one."
+          "body": "Find the practical upload limits for Discord, WhatsApp Status, email, and WeChat."
+        },
+        {
+          "title": "mp4 compressor",
+          "url": "/mp4-compressor/",
+          "body": "Learn what an MP4 container contains, why video tracks dominate file size, and how to hit an exact target."
         }
       ]
     },

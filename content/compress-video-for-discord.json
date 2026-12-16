@@ -1,126 +1,134 @@
 {
- "title": "Compress Video for Discord — Under the 20MB Limit, Free Online",
- "description": "Compress a video for Discord in your browser: preset target 19MB, safely under Discord's 20MB free upload limit. No upload; free output has a small watermark, Pro removes it.",
- "h1": "Compress Video for Discord",
- "heroText": "Discord free accounts can upload files up to 20MB each (raised from 10MB in August 2026). This page presets the compressor to 19MB at 720p so your clip fits with room to spare — no Nitro needed, and the file never leaves your browser.",
- "ctas": [
-  {
-   "label": "Compress a video free",
-   "href": "#tool",
-   "primary": true
-  }
- ],
- "sections": [
-  {
-   "id": "how-it-works",
-   "title": "How it works",
-   "body": "Three steps, all in your browser — the file never leaves your device.",
-   "steps": [
+  "title": "Compress Video for Discord — Under the 20MB Limit, Free Online",
+  "description": "Compress a video for Discord in your browser with the 20MB preset selected. Learn Discord's upload limit, compare 10MB and 20MB targets, and prepare long phone videos without uploading your footage.",
+  "h1": "Compress Video for Discord",
+  "heroText": "Use the compressor below to make a clip fit Discord's 20MB upload limit. The Discord preset starts at 20MB with 720p output, and encoding happens locally in your browser.",
+  "ctas": [
     {
-     "title": "Drop your video",
-     "body": "Pick an MP4, MOV or WebM file. Nothing is uploaded; compression runs locally."
-    },
-    {
-     "title": "Target is preset to 19MB",
-     "body": "Adjust the target size or resolution if you want a different trade-off."
-    },
-    {
-     "title": "Download and send",
-     "body": "Download the compressed MP4 and attach it where you need it."
+      "label": "Compress a video free",
+      "href": "#tool",
+      "primary": true
     }
-   ]
-  },
-  {
-   "id": "discord-limits",
-   "title": "Discord upload limits",
-   "body": "Per-file limits by account and server boost level. Always check Discord's current help pages, as limits can change.",
-   "table": {
-    "caption": "Discord file size limits",
-    "columns": [
-     "Account / server",
-     "Max file size",
-     "Suggested target here"
-    ],
-    "rows": [
-     {
-      "cells": [
-       "Free account",
-       "20 MB",
-       "19 MB (preset on this page)"
-      ]
-     },
-     {
-      "cells": [
-       "Nitro Basic",
-       "50 MB",
-       "48 MB"
-      ]
-     },
-     {
-      "cells": [
-       "Nitro",
-       "1 GB",
-       "No compression usually needed"
-      ]
-     },
-     {
-      "cells": [
-       "Boosted server Level 2",
-       "50 MB for everyone",
-       "48 MB"
-      ]
-     },
-     {
-      "cells": [
-       "Boosted server Level 3",
-       "100 MB for everyone",
-       "96 MB"
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "quality-tips",
-   "title": "Keeping a Discord clip looking good",
-   "body": "Game clips and screen recordings compress best with a few choices.",
-   "items": [
+  ],
+  "sections": [
     {
-     "title": "720p is the sweet spot",
-     "body": "At 19MB, a 1–2 minute clip at 720p stays sharp in Discord's player; 1080p at the same size often looks softer."
+      "id": "tool",
+      "title": "Discord video compressor",
+      "body": "Choose a video, check the 20MB Discord preset, and encode it locally as an MP4. Your source stays on your device."
     },
     {
-     "title": "Shorter beats smaller",
-     "body": "Trim dead air before compressing — every second you cut is bitrate the rest can keep."
+      "id": "discord-limits",
+      "title": "What is Discord's actual video upload limit?",
+      "body": "For a standard free Discord account, the practical per-file upload allowance is 20MB. That limit applies to each attachment, so posting a shorter clip is the reliable way to avoid a rejected upload. The site's Discord preset targets 20MB and selects 720p output; if the completed file is close to the limit, use a target with a little extra headroom. Discord can change its limits, so verify the current allowance in Discord when an upload still fails."
     },
     {
-     "title": "H.264 MP4 output",
-     "body": "The result is an MP4 with H.264 video and AAC audio, which Discord previews inline."
+      "id": "ten-vs-twenty",
+      "title": "10MB or 20MB: which target should you choose?",
+      "body": "Both targets can fit the same Discord limit, but they spend the available space differently. Use 10MB when you want a smaller attachment and a short clip; use 20MB when preserving more motion and detail matters more than the attachment size.",
+      "table": {
+        "caption": "Choosing between 10MB and 20MB for Discord",
+        "columns": [
+          "Target",
+          "Best for",
+          "Trade-off"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "10MB",
+              "Short clips, quick shares, and servers with tight upload or bandwidth limits",
+              "Less room for fine detail, motion, and longer footage"
+            ]
+          },
+          {
+            "cells": [
+              "20MB",
+              "Gameplay, screen recordings, and clips where visual detail matters",
+              "A larger attachment and a tighter size boundary"
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "title": "Keep the 20MB preset for the best balance",
+          "body": "The page starts with Discord's 20MB preset at 720p. This usually gives short and medium clips a clearer picture than forcing the same duration into 10MB."
+        },
+        {
+          "title": "Choose 10MB when sharing is constrained",
+          "body": "A 10MB result is easier to upload on a phone or weak connection and leaves room if another part of the message or attachment adds size."
+        }
+      ]
+    },
+    {
+      "id": "phone-videos",
+      "title": "How to handle long videos recorded on a phone",
+      "body": "A long phone recording cannot keep its original resolution and detail in a small upload. Cutting the useful portion first gives the remaining video more of the bitrate budget. After trimming, choose 720p for a longer clip or lower the resolution further if the 20MB result is still too large. You can also compress video to a target size with the retained target-size tool.",
+      "steps": [
+        {
+          "title": "Remove pauses and unrelated footage",
+          "body": "Keep only the action you need to share. Every removed second makes the same file target easier to reach."
+        },
+        {
+          "title": "Prefer 720p for medium-length clips",
+          "body": "At 20MB, 720p is a practical starting point. For a much longer recording, 480p may remain more watchable than 720p with an excessively low bitrate."
+        },
+        {
+          "title": "Check the finished file before uploading",
+          "body": "Download the compressed MP4 and confirm its actual size. If it sits exactly at the boundary, re-encode to a smaller target before sharing."
+        }
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "title": "How the browser-local compression works",
+      "body": "The browser reads the selected file and re-encodes it on your device using H.264 video and AAC audio. The downloaded MP4 is a separate copy; the original remains untouched. Unlike an upload-based service, this workflow does not send your footage to the site's compression server.",
+      "steps": [
+        {
+          "title": "Choose your video",
+          "body": "Select an MP4, MOV, or WebM clip from your phone or computer. If you prefer the retained guide, compress video to a target size.",
+          "url": "/compress-video-to-10mb/"
+        },
+        {
+          "title": "Use the Discord preset",
+          "body": "The page opens the tool with the 20MB Discord target and 720p output selected. Compare a 10MB target if you prefer a smaller upload."
+        },
+        {
+          "title": "Encode, check, and download",
+          "body": "Run the local encoder, verify the downloaded size, and attach the MP4 to Discord."
+        }
+      ]
+    },
+    {
+      "id": "free-and-pro",
+      "title": "Free and Pro: what actually changes",
+      "body": "Both plans use the same browser-local encoder. Free provides a small monthly allowance, 720p output, preset target sizes, and a watermark. Pro removes the watermark and provides capacity for longer sources, higher resolutions, batch work, and exact custom targets. The current plan contract is authoritative."
     }
-   ]
-  },
-  {
-   "id": "free-and-pro",
-   "title": "Free and Pro limits",
-   "body": "Free plan: 5 compressions a month, 720p output with a small watermark, preset sizes, up to 5 minutes per video. Pro Monthly ($4.99/month) adds 200 compressions a month, 4K, 15-minute videos, batch of 5, exact target sizes and no watermark; Pro Yearly ($39/year) is unlimited with 30-minute videos and batch of 10. See /pricing/ for details."
-  }
- ],
- "faq": [
-  {
-   "question": "What is Discord's file size limit without Nitro?",
-   "answer": "20MB per file for free accounts, raised from 10MB in August 2026. This page targets 19MB so the upload clears the limit with margin."
-  },
-  {
-   "question": "Why preset 19MB instead of exactly 20MB?",
-   "answer": "A small safety margin avoids borderline rejections from rounding and container overhead. The finished file is at or below the target you set."
-  },
-  {
-   "question": "Is my video uploaded to a server?",
-   "answer": "No. Compression runs entirely in your browser; the file stays on your device."
-  },
-  {
-   "question": "What if my clip is longer than a few minutes?",
-   "answer": "Longer clips need a lower resolution to stay watchable at 19MB. Free covers videos up to 5 minutes at 720p; Pro Monthly extends that to 15 minutes and Pro Yearly to 30 minutes, both up to 4K with no watermark."
-  }
- ]
+  ],
+  "faq": [
+    {
+      "question": "What is Discord's file size limit without Nitro?",
+      "answer": "The practical allowance used by this page is 20MB per file for a standard free Discord account. Discord may change its limits, so check its current guidance if an upload is rejected."
+    },
+    {
+      "question": "Should I compress to 10MB or 20MB for Discord?",
+      "answer": "Use 20MB for a clearer, more detailed short clip. Use 10MB when you want a smaller attachment, have a slow connection, or need extra room within another upload constraint. For long footage, trimming first usually matters more than choosing either target."
+    },
+    {
+      "question": "Will the Discord preset produce a file under 20MB?",
+      "answer": "The preset starts at the 20MB target. Container overhead and rounding can make the displayed boundary significant, so check the downloaded file and use a slightly smaller target if necessary."
+    },
+    {
+      "question": "How do I compress a long video recorded on my phone?",
+      "answer": "Trim pauses and unwanted footage first, then compress the useful section. Use 720p for a medium-length clip and consider 480p for a much longer recording so motion remains watchable."
+    },
+    {
+      "question": "Is my video uploaded to a server?",
+      "answer": "No. The source is read and encoded in your browser, and the resulting MP4 is downloaded directly to your device."
+    },
+    {
+      "question": "Which video format should I upload to Discord?",
+      "answer": "The compressor produces an MP4 with H.264 video and AAC audio, which is broadly compatible with Discord's in-app player and preview."
+    }
+  ]
 }
