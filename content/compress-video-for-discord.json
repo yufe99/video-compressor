@@ -100,6 +100,18 @@
       ]
     },
     {
+      "id": "mov-source",
+      "title": "Recorded on a phone or camera as MOV?",
+      "body": "Recordings from phones and cameras are often saved as MOV. The MOV compressor shrinks those files to a target size in your browser and exports an MP4 that is ready to attach to a message.",
+      "items": [
+        {
+          "title": "MOV compressor",
+          "url": "/mov-compressor/",
+          "body": "Compress a MOV to a target size on your device and download a ready-to-send MP4."
+        }
+      ]
+    },
+    {
       "id": "free-and-pro",
       "title": "Free and Pro: what actually changes",
       "body": "Both plans use the same browser-local encoder. Free provides a small monthly allowance, 720p output, preset target sizes, and a watermark. Pro removes the watermark and provides capacity for longer sources, higher resolutions, batch work, and exact custom targets. The current plan contract is authoritative."

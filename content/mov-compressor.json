@@ -1,0 +1,133 @@
+{
+  "title": "MOV Compressor Online — Compress MOV to MP4 in Browser, No Upload",
+  "description": "Compress MOV videos from your phone or camera to a target size in your browser. Local encoding, MOV input, MP4 output, no upload.",
+  "h1": "MOV Compressor — shrink a MOV to a target size, export MP4",
+  "heroText": "Pick a MOV recorded on your phone or camera, set the size you need, and compress it on your device. Nothing is uploaded, and you get an MP4 you can send straight away.",
+  "ctas": [
+    {
+      "label": "Compress a MOV now",
+      "href": "#tool",
+      "primary": true
+    },
+    {
+      "label": "Back to the main compressor",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "mov-tool",
+      "title": "MOV compressor",
+      "body": "This page is the tool itself: choose a MOV file, enter the maximum size you need, and let the browser encode a new MP4 on your device. The result appears beside its preview with the original size, the compressed size, and the compression ratio, ready to download.",
+      "steps": [
+        {
+          "title": "Choose your MOV",
+          "body": "Select a MOV from your phone, camera, or computer. The file is read on your device and is not sent to a server."
+        },
+        {
+          "title": "Set the target and quality",
+          "body": "Enter the maximum output size in MB, then choose a resolution and bitrate. The estimated size updates before encoding starts."
+        },
+        {
+          "title": "Encode and download",
+          "body": "Run the browser-local encoder, wait for it to finish, check the actual size of the result, and download the new MP4."
+        }
+      ]
+    },
+    {
+      "id": "what-you-get",
+      "title": "What you get back",
+      "body": "Every run produces a separate MP4 with H.264 video and AAC audio, the combination most messaging apps, mail clients, and social platforms accept. The original MOV stays exactly where it was.",
+      "items": [
+        {
+          "title": "An MP4 that is ready to send",
+          "body": "The export is an MP4, so the compressed clip can be attached or shared without another conversion step."
+        },
+        {
+          "title": "A size you can plan around",
+          "body": "You set the target, and the page shows an estimate before encoding begins. The finished file is the final result, so check it before you send it."
+        },
+        {
+          "title": "Nothing leaves your device",
+          "body": "The browser reads and re-encodes the MOV locally. Your footage is not uploaded to a compression server, and there is no remote queue to wait in."
+        }
+      ]
+    },
+    {
+      "id": "mov-sources",
+      "title": "Which MOV files work here",
+      "body": "MOV is the container many phones and cameras use for their recordings, and those files are often large because they keep a high bitrate. The tool reads any MOV your browser can decode, re-encodes it on your device, and writes the result as an MP4. If a clip will not open, your browser cannot decode that file.",
+      "items": [
+        {
+          "title": "Phone recordings",
+          "body": "Clips saved as MOV from a phone's camera roll can be selected directly; no separate conversion is needed first."
+        },
+        {
+          "title": "Camera clips",
+          "body": "MOV files from a camera or an editing app work the same way, as long as the browser can decode the video and audio tracks inside them."
+        },
+        {
+          "title": "Other formats too",
+          "body": "The same tool also accepts MP4 and WebM sources. Use the MP4 compressor page when you want the MP4 format explained alongside the tool."
+        }
+      ]
+    },
+    {
+      "id": "related-tools",
+      "title": "More ways to compress a video",
+      "body": "The same browser-local encoder powers the other compressor pages on this site.",
+      "items": [
+        {
+          "title": "Video Compressor home",
+          "url": "/",
+          "body": "Compress any video your browser can decode to a target size, with no upload."
+        },
+        {
+          "title": "MP4 compressor",
+          "url": "/mp4-compressor/",
+          "body": "Compress an MP4 to an exact size and read what the container holds."
+        },
+        {
+          "title": "Compress video for Discord",
+          "url": "/compress-video-for-discord/",
+          "body": "Start from the 20MB Discord preset when the clip is going into a channel or a direct message."
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "Frequently Asked Questions"
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does the MOV compressor upload my file?",
+      "answer": "No. The browser reads the MOV and encodes the new MP4 on your device. The source file is not sent to a server for conversion."
+    },
+    {
+      "question": "What format is the compressed file?",
+      "answer": "The output is an MP4 with H.264 video and AAC audio, which is widely supported by phones, browsers, messaging apps, and video players."
+    },
+    {
+      "question": "Will the result be exactly the size I entered?",
+      "answer": "The number you enter is a maximum. The page estimates the output from the target, duration, resolution, and bitrate, and the finished file is the final result. Check the downloaded file before sending it, and lower the target or resolution if it is still too large."
+    },
+    {
+      "question": "Does compressing a MOV change the original file?",
+      "answer": "No. The original MOV is left untouched, and the tool creates a separate MP4 you can download, compare, or delete."
+    },
+    {
+      "question": "Can I use this page for MP4 or WebM files?",
+      "answer": "Yes. The tool accepts any video your browser can decode, including MP4 and WebM. For an MP4 source, the MP4 compressor page explains the format next to the same encoder."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "MOV Compressor",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any modern desktop or mobile browser",
+    "description": "Compress a MOV file to a target size in the browser and export an MP4, with no upload."
+  }
+}
