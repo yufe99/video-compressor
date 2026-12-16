@@ -160,6 +160,13 @@ export function pickRecorderMime(): string | null {
   const candidates = [
     "video/mp4",
     "video/mp4;codecs=avc1.42E01E",
+    // More MP4 spellings, so a browser that records H.264 MP4 only under a
+    // specific codec string still exports MP4 instead of falling back to
+    // WebM; a MOV source has to come out as MP4 through the same recorder.
+    "video/mp4;codecs=avc1.640028,mp4a.40.2",
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4;codecs=avc1,mp4a.40.2",
+    "video/mp4;codecs=avc1",
     "video/webm;codecs=vp9",
     "video/webm;codecs=vp8",
   ];
