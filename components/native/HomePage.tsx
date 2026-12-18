@@ -111,6 +111,19 @@ export default function HomePage({ content, config, route }: NativeRouteProps) {
                 </section>
               );
             }
+            if (section.id === "video-to-audio") {
+              return (
+                <section className="band" key={section.id} id="video-to-audio">
+                  <h2>{section.title}</h2>
+                  <p className="lead">{renderCopy(section.body)}</p>
+                  <p>
+                    <a href="https://videotoaudio.site/" target="_blank" rel="noopener noreferrer">
+                      视频转音频：videotoaudio.site
+                    </a>
+                  </p>
+                </section>
+              );
+            }
             const figure = FIGURES[section.id];
             return (
               <section className="band" key={section.id}>
