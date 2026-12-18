@@ -8,14 +8,15 @@ import { track } from "../../lib/shipsite-events";
 import type { NativeRouteProps } from "./registry";
 
 // The pricing page's job: a visitor who has hit the free allowance reads what
-// the paid plans add, in the contract's own numbers. The site launches free
-// first — no sign-in and no checkout exist yet — so every paid card carries a
-// "Coming soon" until Waffo setup is ready (/api/pay/status), then the
-// buttons POST /api/waffo/checkout (sign-in required) and go to Waffo.
+// the paid plans add, in the contract's own numbers. Checkout is live
+// (Waffo production since 2026-12-14): the paid buttons always carry the real
+// purchase price, stay disabled until /api/pay/status confirms readiness,
+// then POST /api/waffo/checkout (sign-in required) and go to Waffo.
 
-// The prices below are the ones content/pricing.json publishes and its
-// schema.org offers repeat: Pro $9 a month, $90 a year ($7.50 a month).
-// Change them in both places together.
+// The prices below are the ones content/pricing.json publishes, its
+// schema.org offers repeat, and the Waffo products charge: Pro Monthly
+// $4.99 a month, Pro Yearly $39 a year (about $3.25 a month).
+// Change them in all places together.
 const TIER_FREE = "free";
 const TIER_PRO = "pro";
 const TIER_PRO_ANNUAL = "pro-annual";
@@ -31,7 +32,7 @@ function PlanCard({
 }) {
   return (
     <article className={`tier${recommended ? " recommended" : ""}`} data-shipsite-plan={tierId}>
-      {recommended ? <p className="tier-flag">Best value — billed yearly</p> : null}
+      {recommended ? <p className="tier-flag">Best value — save 35%</p> : null}
       {children}
     </article>
   );
@@ -134,30 +135,47 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   </a>
                 </PlanCard>
 
-                <PlanCard tierId={TIER_PRO} recommended>
-                  <h3>Pro</h3>
+                <PlanCard tierId={TIER_PRO} recommended={false}>
+                  <h3>Pro Monthly</h3>
                   <p className="price">
-                    $9
+                    $4.99
                     <span className="per"> / month</span>
-                  </p>
-                  <p className="tier-note">
-                    {s.pricingBilledYearly} — $90 a year, works out at $7.50 a month (
-                    {s.pricingSave})
                   </p>
                   <p className="tier-note">For people sending clips every week</p>
                   <ul>
-                    <li>200 compressions a month, unlimited on yearly billing</li>
-                    <li>Up to 5 videos in one run, up to 10 on yearly billing</li>
-                    <li>Sources up to 4K and 15 minutes, 30 minutes on yearly billing</li>
+                    <li>200 compressions a month</li>
+                    <li>Up to 5 videos in one run</li>
+                    <li>Sources up to 4K and 15 minutes</li>
                     <li>Exact custom target size</li>
                     <li>No watermark</li>
                     <li>Priority email support</li>
                   </ul>
                   <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentPlan === "pro"} onClick={() => upgrade("monthly")}>
-                    {currentTier === "monthly" ? "Current plan: Pro Monthly" : currentTier === "yearly" ? "Current plan: Pro Yearly" : payReady ? (payTest ? "Test checkout — $9/mo" : "Upgrade to Pro — $9/mo") : s.pricingComingSoon}
+                    {currentTier === "monthly" ? "Current plan: Pro Monthly" : currentTier === "yearly" ? "Current plan: Pro Yearly" : payTest ? "Test checkout — $4.99/mo" : "Upgrade to Pro — $4.99/mo"}
                   </button>
+                </PlanCard>
+
+                <PlanCard tierId={TIER_PRO_ANNUAL} recommended>
+                  <h3>Pro Yearly</h3>
+                  <p className="price">
+                    $39
+                    <span className="per"> / year</span>
+                  </p>
+                  <p className="tier-note">
+                    {s.pricingBilledYearly} — works out at $3.25 a month (
+                    {s.pricingSave})
+                  </p>
+                  <p className="tier-note">For people who will use it all year</p>
+                  <ul>
+                    <li>Unlimited compressions</li>
+                    <li>Up to 10 videos in one run</li>
+                    <li>Sources up to 4K and 30 minutes</li>
+                    <li>Exact custom target size</li>
+                    <li>No watermark</li>
+                    <li>Priority email support</li>
+                  </ul>
                   <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentTier === "yearly"} onClick={() => upgrade("yearly")}>
-                    {currentTier === "yearly" ? "Current plan: Pro Yearly" : payReady ? (payTest ? "Test checkout — $90/yr" : "Upgrade to Pro — $90/yr") : s.pricingComingSoon}
+                    {currentTier === "yearly" ? "Current plan: Pro Yearly" : payTest ? "Test checkout — $39/yr" : "Upgrade to Pro — $39/yr"}
                   </button>
                 </PlanCard>
 
