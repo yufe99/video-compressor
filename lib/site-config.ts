@@ -201,6 +201,19 @@ export type SiteConfig = {
   contactEmail?: string | null;
   /** Search Console HTML-meta content. The home page emits it; absent when the site has none. */
   googleSiteVerification?: string | null;
+  /** The owner's analytics ids (Shipsite's settings, stored here once).
+   * components/AnalyticsTags.tsx loads them on the production build only;
+   * each is absent when that vendor is not configured. */
+  analyticsTags?: AnalyticsTags;
+};
+
+/** One id per vendor; Plausible's src is read from here, never written in code. */
+export type AnalyticsTags = {
+  ga4?: string;
+  clarity?: string;
+  gtm?: string;
+  cloudflare?: string;
+  plausible?: { src?: string; domain?: string };
 };
 
 export const siteConfig = rawSiteConfig as unknown as SiteConfig;
