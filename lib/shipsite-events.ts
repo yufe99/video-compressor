@@ -3,7 +3,8 @@
 // 「所有的数据上报有效性和准确性，看看是否需要优化成机制」: every site re-wrote this helper from prose, and each drifted (a
 // wrong body, no page_view, task_start on load, aliases, double fires, no paywall event). The kit reports what the
 // platform can see itself, so a site cannot forget it:
-//   - page_view on every page (entrance, referrer host and utm_source on a visit's first page);
+//   - page_view on every page (entrance, referrer host, and a visit's first page's validated utm_source, utm_medium,
+//     utm_campaign and placement utm_content, never the address or its query);
 //   - task_start / task_complete / task_error from the tool's state (ToolFrame's `state`, data-state);
 //   - export on a press of a download link (a[download]) or anything marked data-shipsite-export;
 //   - paywall_shown and cta_click from the selling funnel's marks (lib/shipsite-funnel.js).
@@ -11,7 +12,9 @@
 // same step at the same moment keeps its report; the kit's is dropped, so nothing counts twice. The kit sees that
 // report wherever it went: window.__shipsiteEvents, or a fetch / sendBeacon to /api/_site/events (an older site's
 // helper posts there itself). In "aggregate" mode a browser sending Do Not Track or Global Privacy Control is not
-// counted, as the site's privacy page says. An automated browser's events are marked probe: 1 (automated()).
+// counted, as the site's privacy page says, and in "session" mode nothing leaves before consent. An automated browser's
+// events, and those of a page served for x-shipsite-probe: 1, are marked probe: 1 (automated(), probeRequest()), and no
+// props value carries an address, a query string or a visitor identifier (safeProps()).
 import measurementMode from "./shipsite-measure-mode";
 
 type Props = Record<string, string | number | boolean>;
@@ -36,11 +39,24 @@ export function attemptId(): string {
   return attempt;
 }
 
-/** The site's consent control calls this once the visitor agrees (measurement mode "session"). */
-export function allowMeasurement(): void {
+/** The site's consent control calls this once the visitor agrees, or withdraws with false: "session" only sends while it is true. */
+export function allowMeasurement(allow = true): void {
   const w = win();
-  if (w) w.__shipsiteConsent = true;
+  if (w) w.__shipsiteConsent = allow === true;
 }
+
+/** A site's consent control may also dispatch CustomEvent("shipsite:analytics-consent", { detail: true | false }). */
+function listenForConsent(): void {
+  const w = win();
+  if (!w || w.__shipsiteConsentListener) return;
+  w.__shipsiteConsentListener = true;
+  try {
+    w.addEventListener("shipsite:analytics-consent", (event: Event) => {
+      w.__shipsiteConsent = (event as CustomEvent)?.detail === true;
+    });
+  } catch { /* the page keeps working */ }
+}
+listenForConsent();
 
 /** Do Not Track or Global Privacy Control: the aggregate mode's privacy page promises these browsers are not counted. */
 export function privacySignal(nav: any = win()?.navigator): boolean {
@@ -51,24 +67,50 @@ export function privacySignal(nav: any = win()?.navigator): boolean {
   }
 }
 
+/** Globals only a browser driven by a test or agent tool leaves behind. */
+const AUTOMATION_GLOBALS = ["__playwright", "__puppeteer_evaluation_script__", "__nightmare", "callPhantom", "_phantom", "domAutomation", "domAutomationController"];
+
 /**
  * A page run by automation (navigator.webdriver: every browser Shipsite drives, its QA, live and outcome checks and its
  * agents' browser, and any bot that runs the page) is nobody's visit: its events carry probe: 1, which Shipsite's copy
  * of the record never counts (app/lib/site-event-sync.ts). Its in-page record and preview rows stay for QA to read.
  */
 export function automated(nav: any = win()?.navigator): boolean {
+  const w = win();
   try {
-    return nav?.webdriver === true;
+    if (nav?.webdriver === true) return true;
+    if (/headlesschrome|shipsite/i.test(String(nav?.userAgent ?? ""))) return true;
+    if (AUTOMATION_GLOBALS.some((key) => Boolean(w?.[key]))) return true;
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+/**
+ * A page served for a request that carried x-shipsite-probe: 1 or x-shipsite-qa-visit: 1. A browser script cannot read
+ * request headers, so the serving layer leaves the marker on the document: a shipsite_probe=1 cookie, a
+ * <meta name="x-shipsite-probe" content="1"> tag, data-shipsite-probe="1" on <html>, or window.__shipsiteProbe.
+ */
+export function probeRequest(): boolean {
+  const w = win();
+  try {
+    if (w?.__shipsiteProbe === true || w?.__shipsiteQaVisit === true) return true;
+    const doc = w?.document;
+    if (doc?.documentElement?.getAttribute?.("data-shipsite-probe") === "1") return true;
+    if (doc?.querySelector?.('meta[name="x-shipsite-probe"][content="1"], meta[name="x-shipsite-qa-visit"][content="1"]')) return true;
+    return /(?:^|;\s*)shipsite_probe=1(?:;|$)/.test(String(doc?.cookie ?? ""));
   } catch {
     return false;
   }
 }
 
-/** Whether events may leave the page: never in "none", only after consent in "session", never with a privacy signal in "aggregate". */
+/** Whether events may leave the page: never in "none", never for a visitor opted out through DNT or GPC, in "session" only after consent. */
 function mayReport(): boolean {
   if (measurementMode === "none") return false;
+  if (privacySignal()) return false;
   if (measurementMode === "session") return win()?.__shipsiteConsent === true;
-  return !privacySignal();
+  return true;
 }
 
 /** The visit's id, only in "session" after consent: 16 hex in sessionStorage, renewed after 30 idle minutes. */
@@ -129,14 +171,45 @@ function watchOwnReports(): void {
 }
 watchOwnReports();
 
+/** Props keys a visitor's own data would travel under (an address, a session, a user, an agent): dropped, never sent. */
+const UNSAFE_KEY = /(?:^|_)(?:url|uri|href|link|query|search|qs|fragment|hash|email|e_mail|mail|phone|address|ip|ua|user_?agent|cookie|token|password|secret|session|sid|uid|user|visitor|fingerprint)(?:$|_)/i;
+const KEY = /^[a-z][a-z0-9_]{0,39}$/i;
+
+/** A value that would carry an address, a query string or an identifier: dropped. */
+function unsafeValue(value: string): boolean {
+  if (value.length > 120) return true;
+  if (/^(?:[a-z][a-z0-9+.-]*:\/\/|mailto:|tel:|data:|javascript:)/i.test(value)) return true;
+  if (/^\/\//.test(value)) return true;
+  if (value.includes("?")) return true;
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return true;
+  return false;
+}
+
+/** The props an event may carry: a few short scalars, never the address the page was on or who visited it. */
+function safeProps(props: Props): Props {
+  const out: Props = {};
+  for (const [key, value] of Object.entries(props ?? {})) {
+    if (!KEY.test(key) || UNSAFE_KEY.test(key)) continue;
+    if (typeof value === "string") {
+      const text = value.trim();
+      if (text && !unsafeValue(text)) out[key] = text;
+    } else if (typeof value === "number") {
+      if (Number.isFinite(value)) out[key] = value;
+    } else if (typeof value === "boolean") {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
 /** Report one event: the in-page record, every analytics platform the page loads (production), and the site's own record. */
 export function track(name: string, props: Props = {}, options: { kit?: boolean } = {}): void {
   const w = win();
   if (!w || !NAME.test(name)) return;
   const path = w.location.pathname || "/";
-  const body: Props = { ...props };
+  const body = safeProps(props);
   if (/^task_/.test(name) && !body.attempt_id) body.attempt_id = attemptId();
-  if (automated()) body.probe = 1;
+  if (probeRequest() || automated()) body.probe = 1;
   const key = `${name}|${path}|${String(body.attempt_id ?? "")}`;
   const now = Date.now();
   if (now - (last.get(key) ?? 0) < REPEAT_MS) return;
@@ -179,21 +252,39 @@ export function trackSeen(name: string, props: Props = {}): void {
   }, OWN_HELPER_MS);
 }
 
-/** page_view for the page now shown; the visit's first page says where it came from (a host and utm_source, never a URL). */
+/** A campaign label is a short plain slug (utm_source, utm_medium, utm_campaign) or a placement code (utm_content). */
+const CAMPAIGN = /^[a-z0-9][a-z0-9_.-]{0,39}$/i;
+
+/** One utm value from the page's own address: a short slug, or nothing; never the address itself. */
+function utm(params: URLSearchParams, key: string): string {
+  const value = (params.get(key) ?? "").trim().toLowerCase();
+  return CAMPAIGN.test(value) ? value : "";
+}
+
+/** page_view for the page now shown; a visit's first page says where it came from (a host and validated campaign labels, never an address). */
 export function pageView(): void {
   const w = win();
   if (!w) return;
   const props: Props = {};
   let host = "";
-  try { host = w.document.referrer ? new URL(w.document.referrer).hostname : ""; } catch { host = ""; }
+  try { host = w.document.referrer ? new URL(w.document.referrer).hostname.toLowerCase() : ""; } catch { host = ""; }
+  if (host && !/^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$/.test(host)) host = "";
   const navigation = w.performance?.getEntriesByType?.("navigation")?.[0] as { type?: string } | undefined;
   const first = !(w.__shipsitePageViews > 0);
   w.__shipsitePageViews = (w.__shipsitePageViews || 0) + 1;
   if (first && host !== w.location.hostname && navigation?.type !== "reload") {
     props.entrance = true;
     if (host) props.referrer = host;
-    const utm = new URLSearchParams(w.location.search).get("utm_source");
-    if (utm && /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(utm)) props.utm_source = utm.toLowerCase();
+    let params: URLSearchParams;
+    try { params = new URLSearchParams(w.location.search); } catch { params = new URLSearchParams(); }
+    const source = utm(params, "utm_source");
+    if (source) props.utm_source = source;
+    const medium = utm(params, "utm_medium");
+    if (medium) props.utm_medium = medium;
+    const campaign = utm(params, "utm_campaign");
+    if (campaign) props.utm_campaign = campaign;
+    const content = utm(params, "utm_content");
+    if (content) props.utm_content = content;
   }
   trackSeen("page_view", props);
 }

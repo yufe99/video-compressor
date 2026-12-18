@@ -41,9 +41,9 @@ binding = "CF_VERSION_METADATA"
 # Contact messages are stored as one JSON object per message in this R2
 # bucket: the account's D1 limit was already reached when this site was
 # built, so the stores the Worker writes are R2. The events route
-# (/api/_site/events) writes shipsite_events rows once a D1 is bound; until
-# then it records one JSON object per event in the events bucket below
-# (migrations/0002_shipsite_events.sql applies to that D1 when one is bound).
+# (/api/_site/events) writes shipsite_events rows into the D1 bound as DB
+# below (migrations/0002_shipsite_events.sql); an environment that binds no
+# D1 records one JSON object per event in the events bucket below instead.
 [[env.preview.r2_buckets]]
 binding = "CONTACT_BUCKET"
 bucket_name = "video-compressor-contact"
@@ -53,6 +53,18 @@ bucket_name = "video-compressor-contact"
 [[env.preview.r2_buckets]]
 binding = "EVENTS_BUCKET"
 bucket_name = "video-compressor-events"
+
+# The site's event store: /api/_site/events keeps every reported event in the
+# shipsite_events table of this D1 (migrations/0002_shipsite_events.sql, and
+# the later add-only migrations beside it). The all-zero id is a placeholder
+# the deploy agent resolves to the account's database named
+# video-compressor-events (finding it first, else creating it); there is never
+# a second database id.
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "video-compressor-events"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
 
 [env.preview.vars]
 WAFFO_ENVIRONMENT = "test"
@@ -85,6 +97,15 @@ bucket_name = "video-compressor-contact"
 [[env.production.r2_buckets]]
 binding = "EVENTS_BUCKET"
 bucket_name = "video-compressor-events-production"
+
+# The production event store, same binding and table as preview; the all-zero
+# id is the deploy agent's placeholder for the database named
+# video-compressor-events in the owner's account.
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "video-compressor-events"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
 
 [env.production.vars]
 WAFFO_ENVIRONMENT = "prod"
