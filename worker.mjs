@@ -134,6 +134,204 @@ export function cacheControlFor(pathname, status) {
   return (status === 200 || status === 304) && (pathname.startsWith("/_next/static/") || pathname.startsWith("/__shipsite/static/")) ? "public, max-age=31536000, immutable" : null;
 }
 
+// --- POST /api/_site/events: the site's own measurement --------------------
+// The measurement kit (lib/shipsite-events.ts) reports one event as
+// {name, path, props, sid} with sendBeacon or a keepalive fetch. This route
+// keeps it in the D1 bound as DB, table shipsite_events
+// (migrations/0002_shipsite_events.sql and the add-only migrations beside it),
+// one row per event, in exactly the contract's columns:
+//   id           "evt_" and 16 lowercase hex characters (never "evt_" from a
+//                checkout: the Worker's own writes use "evs_")
+//   name         ^[a-z][a-z0-9_]{1,39}$ — one of the plan's steps
+//   path         the page's path, never an address, a query string or a fragment
+//   props        JSON text of a few short scalars, never what the visitor typed
+//                or uploaded, never an address, a query string or an identifier
+//   occurred_at  this Worker's ISO time, not the page's clock
+//   sid          the visit's id, only when the page sent a well-formed one (the
+//                "session" mode after consent; empty otherwise)
+// purchase, refund, paid_task, checkout_started, checkout_completed,
+// checkout_expired and payment_failed are refused with 400 and nothing is
+// stored: only the Worker's own code writes them, straight into the table, and
+// a payment a page reported is no payment (run_qa_checks posts
+// checkout_completed and expects that 400). A body that does not fit the
+// contract is refused before anything is written.
+// When the Worker binds no D1, this route returns null and falls through to
+// backend/api.mjs, whose EVENTS_BUCKET path keeps the event as one JSON object,
+// so no event is lost.
+const SITE_EVENTS_PATH = "/api/_site/events";
+const EVENT_NAME = /^[a-z][a-z0-9_]{1,39}$/;
+const EVENT_SID = /^[0-9a-f]{16}$/;
+const EVENT_PROP_KEY = /^[a-z][a-z0-9_]{0,39}$/i;
+// A prop key a visitor's own data would travel under (an address, a query, a
+// session, an agent, a checkout reference): dropped, never stored.
+const EVENT_UNSAFE_KEY = /(?:^|_)(?:url|uri|href|link|query|search|qs|fragment|hash|email|e_mail|mail|phone|address|ip|ua|user_?agent|cookie|token|password|secret|session|sid|uid|user|visitor|fingerprint|attempt|ref)(?:$|_)/i;
+const EVENT_BODY_LIMIT = 8 * 1024;
+const EVENT_PROPS_LIMIT = 1_024;
+const EVENT_PROP_COUNT = 20;
+const EVENT_PATH_LIMIT = 512;
+const EVENT_WINDOW_MS = 60_000;
+const EVENT_MAX_PER_WINDOW = 240;
+// Names only the Worker's own code writes (a provider checkout, a verified
+// payment, a paid task's transitions): a browser can send anything.
+const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "paid_task", "checkout_started", "checkout_completed", "checkout_expired", "payment_failed"]);
+
+/** One row's id: "evt_" and 16 lowercase hex characters. */
+function eventId() {
+  return "evt_" + Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function eventJson(status, body) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+/** The page's path only: an address, a query string or a fragment never reaches the row. */
+function eventPath(value) {
+  if (typeof value !== "string") return "";
+  const text = value.trim();
+  if (!text.startsWith("/") || text.startsWith("//")) return "";
+  const cut = text.search(/[?#]/);
+  const path = (cut === -1 ? text : text.slice(0, cut)).replace(/[\u0000-\u001f\u007f]/g, "");
+  return path.length > EVENT_PATH_LIMIT ? "" : path;
+}
+
+/** A prop value that would carry an address, a query string or an identifier. */
+function unsafePropValue(value) {
+  if (value.length > 120) return true;
+  if (/^(?:[a-z][a-z0-9+.-]*:\/\/|mailto:|tel:|data:|javascript:)/i.test(value)) return true;
+  if (value.startsWith("//") || value.includes("?")) return true;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+/** The props a row may keep: a few short scalars, never what the visitor gave. */
+function eventProps(value) {
+  let source = value;
+  if (typeof source === "string") {
+    try { source = JSON.parse(source); } catch { return {}; }
+  }
+  if (!source || typeof source !== "object" || Array.isArray(source)) return {};
+  const props = {};
+  let count = 0;
+  for (const [key, raw] of Object.entries(source)) {
+    if (count >= EVENT_PROP_COUNT) break;
+    if (!EVENT_PROP_KEY.test(key) || EVENT_UNSAFE_KEY.test(key)) continue;
+    let kept;
+    if (typeof raw === "string") {
+      const text = raw.trim();
+      if (!text || unsafePropValue(text)) continue;
+      kept = text;
+    } else if (typeof raw === "number") {
+      if (!Number.isFinite(raw)) continue;
+      kept = raw;
+    } else if (typeof raw === "boolean") {
+      kept = raw;
+    } else {
+      continue;
+    }
+    props[key] = kept;
+    count += 1;
+    if (JSON.stringify(props).length > EVENT_PROPS_LIMIT) {
+      delete props[key];
+      break;
+    }
+  }
+  return props;
+}
+
+/** The event body, up to EVENT_BODY_LIMIT bytes; null when it is larger. */
+async function readEventBody(request) {
+  const declared = Number(request.headers.get("content-length") ?? "");
+  if (Number.isFinite(declared) && declared > EVENT_BODY_LIMIT) return null;
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > EVENT_BODY_LIMIT) {
+      try { await reader.cancel(); } catch { /* the client already left */ }
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+// Per-visitor rate limit, kept in this isolate's memory only: nothing about the
+// visitor is written, and the key is a hash, not the address. A shared address
+// is one visitor here, so the limit is generous; a burst over it is a script,
+// not a page.
+const eventRates = new Map();
+
+function visitorKey(request) {
+  const address = request.headers.get("cf-connecting-ip") ?? "";
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < address.length; index += 1) {
+    hash ^= address.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16);
+}
+
+function rateLimited(key, now) {
+  if (eventRates.size > 4096) eventRates.clear();
+  const seen = eventRates.get(key);
+  if (!seen || now - seen.start >= EVENT_WINDOW_MS) {
+    eventRates.set(key, { start: now, count: 1 });
+    return false;
+  }
+  seen.count += 1;
+  return seen.count > EVENT_MAX_PER_WINDOW;
+}
+
+/** POST /api/_site/events on D1, or null when this Worker binds no D1 (backend/api.mjs keeps the EVENTS_BUCKET path then). */
+async function handleSiteEvents(request, env) {
+  if (!env.DB) return null;
+  if (request.method !== "POST") return eventJson(405, { ok: false, error: "method_not_allowed" });
+  const now = Date.now();
+  if (rateLimited(visitorKey(request), now)) return eventJson(429, { ok: false, error: "rate_limited" });
+  const text = await readEventBody(request);
+  if (text === null) return eventJson(413, { ok: false, error: "payload_too_large" });
+  let body;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return eventJson(400, { ok: false, error: "invalid_json" });
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return eventJson(400, { ok: false, error: "invalid_event" });
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (!EVENT_NAME.test(name)) return eventJson(400, { ok: false, error: "invalid_name" });
+  if (SERVER_ONLY_EVENTS.has(name)) return eventJson(400, { ok: false, error: "server_only_event" });
+  const path = eventPath(body.path);
+  if (!path) return eventJson(400, { ok: false, error: "invalid_path" });
+  const props = eventProps(body.props);
+  // An automated browser's request carries the probe marker: the row says so,
+  // and Shipsite's copy of the record never counts it.
+  if (request.headers.get("x-shipsite-probe") === "1" || request.headers.get("x-shipsite-qa-visit") === "1") props.probe = 1;
+  const sid = typeof body.sid === "string" && EVENT_SID.test(body.sid.trim()) ? body.sid.trim() : "";
+  const id = eventId();
+  const occurredAt = new Date(now).toISOString();
+  try {
+    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(id, name, path, JSON.stringify(props), occurredAt, sid)
+      .run();
+  } catch (error) {
+    console.error(`site-events-insert-failed:${error?.name ?? "Error"}`);
+    return eventJson(503, { ok: false, error: "storage_unavailable" });
+  }
+  return eventJson(200, { ok: true, id });
+}
+
 export default {
   async fetch(request, env) {
     const secureUrl = httpsRedirectFor(request.url);
@@ -149,7 +347,8 @@ export default {
       return new Response(null, { status: 301, headers: { Location: target.pathname + target.search, "Cache-Control": "public, max-age=31536000, immutable" } });
     }
     if (url.pathname.startsWith("/api/")) {
-      const apiResponse = await handleApi(request, env);
+      const siteEvents = url.pathname.replace(/\/+$/, "") === SITE_EVENTS_PATH ? await handleSiteEvents(request, env) : null;
+      const apiResponse = siteEvents ?? (await handleApi(request, env));
       const apiHeaders = new Headers(apiResponse.headers);
       if (env.SHIPSITE_ENVIRONMENT === "preview") apiHeaders.set("X-Robots-Tag", "noindex, nofollow");
       return new Response(apiResponse.body, { status: apiResponse.status, headers: apiHeaders });

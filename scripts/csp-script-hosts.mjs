@@ -5,7 +5,10 @@
 //     from SANCTIONED_SCRIPT_URL_PREFIXES (exact URL prefixes, strict gate).
 //   - templates/site/scripts/generate-csp-manifest.mjs derives the script-src
 //     host allowlist for dist/__shipsite/csp.json from cspScriptSrcHosts()
-//     (host-level, deliberately wider — see below).
+//     (host-level, deliberately wider — see below). Its sibling
+//     cspConnectSrcHosts() names the reporting endpoints those tags post to,
+//     so a CSP that lets a tag file load also lets its measurement land
+//     (connect-src).
 //
 // The template copy ships into every generated site as
 // scripts/csp-script-hosts.mjs via the template manifest, whose source entry
@@ -57,6 +60,26 @@ export const CSP_EXTRA_SCRIPT_HOSTS = Object.freeze([
   "https://cloudflareinsights.com",
 ]);
 
+// Host-level allowlist for CSP connect-src: where the analytics tags send
+// their reports. Letting the tag file load (script-src above) is not enough —
+// the beacon that carries the measurement posts to these endpoints, and a CSP
+// that allows the script but blocks the report loses the owner's data
+// silently. Kept beside the script hosts so the two never drift, and just as
+// wide: GA4 reports to google-analytics.com and analytics.google.com, GTM to
+// googletagmanager.com, Clarity to clarity.ms, Cloudflare's beacon to
+// cloudflareinsights.com. When in doubt a host goes ON this list.
+export const CSP_CONNECT_SRC_HOSTS = Object.freeze([
+  "https://*.google-analytics.com",
+  "https://www.google-analytics.com",
+  "https://analytics.google.com",
+  "https://*.analytics.google.com",
+  "https://*.googletagmanager.com",
+  "https://www.googletagmanager.com",
+  "https://*.clarity.ms",
+  "https://cloudflareinsights.com",
+  "https://*.cloudflareinsights.com",
+]);
+
 /**
  * The script-src host allowlist for one generated site: the origins of every
  * sanctioned URL prefix, the wide analytics/ads family, plus the origin of
@@ -76,6 +99,40 @@ export function cspScriptSrcHosts(siteConfig) {
     }
   }
   // The platform's self-hosted Plausible the build points the site at.
+  const plausibleSrc = siteConfig?.analyticsTags?.plausible?.src;
+  if (typeof plausibleSrc === "string" && plausibleSrc) {
+    try {
+      const origin = new URL(plausibleSrc).origin;
+      if (origin.startsWith("https://")) hosts.add(origin);
+    } catch {
+      // An unparseable address simply contributes no host.
+    }
+  }
+  const zoneScriptUrl = siteConfig?.ads?.scriptUrl;
+  if (typeof zoneScriptUrl === "string" && zoneScriptUrl) {
+    try {
+      const origin = new URL(zoneScriptUrl).origin;
+      if (origin.startsWith("https://")) hosts.add(origin);
+    } catch {
+      // An unparseable owner-configured URL simply contributes no host.
+    }
+  }
+  return [...hosts].sort((left, right) => left.localeCompare(right, "en"));
+}
+
+/**
+ * The connect-src host allowlist for one generated site: the reporting hosts
+ * of every analytics family above, plus the origin of the platform's
+ * self-hosted Plausible (its beacon posts to /api/event on the same origin as
+ * the script) and of any owner-configured rotating-domain ad zone loader,
+ * both read from the site config rather than hardcoded. Deterministic
+ * (sorted, deduplicated) so the emitted manifest stays byte-stable across
+ * rebuilds of the same inputs.
+ * @param {{ ads?: { scriptUrl?: string } | null, analyticsTags?: { plausible?: { src?: string } | null } | null } | null | undefined} siteConfig
+ * @returns {string[]}
+ */
+export function cspConnectSrcHosts(siteConfig) {
+  const hosts = new Set(CSP_CONNECT_SRC_HOSTS);
   const plausibleSrc = siteConfig?.analyticsTags?.plausible?.src;
   if (typeof plausibleSrc === "string" && plausibleSrc) {
     try {
