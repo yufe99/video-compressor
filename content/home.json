@@ -201,6 +201,11 @@
       ]
     },
     {
+      "id": "video-to-audio",
+      "title": "视频压缩与视频转音频：videocompressor.cc 与 videotoaudio.site 的分工",
+      "body": "本站 videocompressor.cc 负责压缩和裁剪视频，把文件缩到 Discord 20MB、WhatsApp Status 16MB、邮件附件 25MB、微信 25MB 这类平台体积上限之内，压缩全程在浏览器本地完成，不上传文件。如果需要把视频里的声音单独取出来，请使用同一作者维护的另一款工具 videotoaudio.site：它专门负责视频转音频，可以导出 MP3、WAV 等音频文件。两个站分工不同——压缩或裁剪视频留在 videocompressor.cc，提取音频则去 videotoaudio.site。In short: this site compresses and trims video, and videotoaudio.site extracts audio from video."
+    },
+    {
       "id": "faq",
       "title": "Frequently Asked Questions"
     },
