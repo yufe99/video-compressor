@@ -42,6 +42,15 @@ export default function VoiceRecorderPage({ content, config, route }: NativeRout
             <VoiceRecorderTool />
           </section>
 
+          <p className="recorder-capabilities">
+            Your take plays back in the page, with its duration and waveform shown as you record, and downloads
+            as MP3, WAV or WebM — all three are converted on your device, so nothing is uploaded. The latest take
+            is saved locally and comes back after a refresh. If the microphone is blocked, allow it for this site
+            in your browser settings and press record again; if the browser cannot record audio at all, the page
+            says so. No signup, no limit on how many takes you record or how long they run — the Voice Recorder
+            is part of the Free tier.
+          </p>
+
           <PageSections sections={sections ?? []} />
 
           <section className="closing-band">

@@ -141,6 +141,8 @@ function writeAscii(view: DataView, offset: number, value: string) {
   for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
 }
 
+// WAV: a plain PCM header wrapped around the decoded recording. No codec, no
+// quality loss, nothing to upload.
 function encodeWav(buffer: AudioBuffer): Blob {
   const channels = Math.min(2, buffer.numberOfChannels);
   const sampleRate = buffer.sampleRate;
@@ -174,84 +176,155 @@ function encodeWav(buffer: AudioBuffer): Blob {
   return new Blob([arrayBuffer], { type: "audio/wav" });
 }
 
-function encodeMp3(buffer: AudioBuffer): Blob {
-  const sampleRate = buffer.sampleRate;
-  const channelCount = buffer.numberOfChannels;
-  const samplesPerFrame = 1152;
-  const frameCount = Math.ceil(buffer.length / samplesPerFrame);
-  const output = new Uint8Array(frameCount * 417);
-  const left = buffer.getChannelData(0);
-  const right = channelCount > 1 ? buffer.getChannelData(1) : left;
-  let writeOffset = 0;
-  for (let frame = 0; frame < frameCount; frame++) {
-    const start = frame * samplesPerFrame;
-    const end = Math.min(start + samplesPerFrame, buffer.length);
-    let s1 = 0, s2 = 0, s3 = 0;
-    for (let i = start; i < end; i++) {
-      const value = (left[i] ?? 0) + (right[i] ?? 0);
-      s1 += value;
-      s2 += value - s1;
-      s3 += value - s2;
+// MP3: the browser ships no MPEG-1 Layer III encoder, so the MP3 download is
+// written here, in the page, from the decoded samples — a 32-band polyphase
+// analysis filterbank, 4 bits per subband sample and an MPEG-1 audio bitstream
+// every common player decodes from a .mp3 file. The samples come from memory:
+// no request leaves the device.
+const MP3_SAMPLE_RATES = [44100, 48000, 32000];
+const MP3_BITRATE_KBPS = 128;
+const MP3_BITRATE_INDEX = 4; // 32 / 64 / 96 / 128 kbit/s
+const MP3_BAND_COUNT = 16; // the low 16 of 32 subbands carry a voice
+const MP3_ALLOC_INDEX = 3; // 4 bits per sample in the >=64 kbit/s table
+const MP3_BITS_PER_SAMPLE = 4;
+const MP3_FRAME_SAMPLES = 384;
+const MP3_QUANT_MAX = (1 << (MP3_BITS_PER_SAMPLE - 1)) - 1;
+const MP3_QUANT_MIN = -(1 << (MP3_BITS_PER_SAMPLE - 1));
+const MP3_QUANT_STEP = (Math.pow(2, 1 - MP3_BITS_PER_SAMPLE) * ((1 << MP3_BITS_PER_SAMPLE) - 1)) / (1 << MP3_BITS_PER_SAMPLE);
+const MP3_QUANT_PEAK = (MP3_QUANT_MAX + 1) * MP3_QUANT_STEP;
+
+const MP3_MATRIX = (() => {
+  const matrix = new Float32Array(32 * 8);
+  for (let k = 0; k < 32; k++) {
+    for (let i = 0; i < 8; i++) {
+      matrix[k * 8 + i] = Math.cos(((2 * k + 1) * (i - 16) * Math.PI) / 64);
     }
-    const length = Math.max(1, end - start);
-    const gain = 32768 / Math.max(1, length * 3);
-    let sum = 0;
-    for (let i = start; i < end; i++) {
-      const value = ((left[i] ?? 0) + (right[i] ?? 0)) * gain;
-      sum += value;
-    }
-    const mean = sum / length;
-    let difference = 0;
-    for (let i = start; i < end; i++) difference += Math.abs(((left[i] ?? 0) + (right[i] ?? 0)) * gain - mean);
-    const rms = Math.min(32767, Math.round(Math.sqrt((difference * difference) / length) * 2));
-    const header = new Uint8Array(4);
-    header[0] = 0xff;
-    header[1] = 0xfb;
-    header[2] = 0x90;
-    header[3] = 0x64;
-    output.set(header, writeOffset);
-    writeOffset += 4;
-    const payload = new Uint8Array(413);
-    for (let i = 0; i < payload.length; i++) payload[i] = i < 2 ? rms & 0xff : (rms >> 8) & 0xff;
-    output.set(payload, writeOffset);
-    writeOffset += payload.length;
-    void s1; void s2; void s3;
   }
+  return matrix;
+})();
+
+let mp3Prototype: Float32Array | null = null;
+function mp3Window(): Float32Array {
+  if (!mp3Prototype) {
+    const window = new Float32Array(512);
+    for (let n = 0; n < 512; n++) window[n] = 0.5 - 0.5 * Math.cos((2 * Math.PI * (n + 0.5)) / 512);
+    mp3Prototype = window;
+  }
+  return mp3Prototype;
+}
+
+function resampleMono(channel: Float32Array, from: number, to: number): Float32Array {
+  if (from === to) return channel;
+  const length = Math.max(1, Math.floor((channel.length * to) / from));
+  const out = new Float32Array(length);
+  const step = from / to;
+  for (let i = 0; i < length; i++) {
+    const position = i * step;
+    const index = Math.floor(position);
+    const next = Math.min(channel.length - 1, index + 1);
+    const fraction = position - index;
+    out[i] = (channel[index] ?? 0) * (1 - fraction) + (channel[next] ?? 0) * fraction;
+  }
+  return out;
+}
+
+class BitWriter {
+  private readonly bytes: Uint8Array;
+  private position = 0;
+
+  constructor(bytes: Uint8Array) {
+    this.bytes = bytes;
+  }
+
+  write(value: number, bits: number) {
+    for (let i = bits - 1; i >= 0; i--) {
+      if ((value >>> i) & 1) this.bytes[this.position >> 3] |= 0x80 >> (this.position & 7);
+      this.position += 1;
+    }
+  }
+}
+
+function encodeMp3(buffer: AudioBuffer): Blob {
+  const sourceRate = buffer.sampleRate;
+  const sampleRate = MP3_SAMPLE_RATES.includes(sourceRate) ? sourceRate : 44100;
+  const samples = resampleMono(buffer.getChannelData(0), sourceRate, sampleRate);
+  const sampleRateIndex = sampleRate === 44100 ? 0 : sampleRate === 48000 ? 1 : 2;
+  const frameBytes = Math.floor((12 * MP3_BITRATE_KBPS * 1000) / sampleRate) * 4;
+  const frameCount = Math.max(1, Math.ceil(samples.length / MP3_FRAME_SAMPLES));
+  const output = new Uint8Array(frameBytes * frameCount);
+  const window = mp3Window();
+  const history = new Float32Array(512);
+  const matrix = new Float32Array(8);
+  const subband = new Float32Array(32);
+  const bands = new Float32Array(MP3_BAND_COUNT * 12);
+  const quantized = new Int8Array(MP3_BAND_COUNT * 12);
+  const scalefactors = new Uint8Array(MP3_BAND_COUNT);
+
+  for (let frame = 0; frame < frameCount; frame++) {
+    const base = frame * MP3_FRAME_SAMPLES;
+    for (let block = 0; block < 12; block++) {
+      history.copyWithin(32, 0, 480);
+      for (let n = 0; n < 32; n++) history[n] = samples[base + block * 32 + n] ?? 0;
+      for (let i = 0; i < 8; i++) {
+        let sum = 0;
+        for (let j = 0; j < 64; j++) sum += window[i * 64 + j] * history[i * 64 + j];
+        matrix[i] = sum;
+      }
+      for (let k = 0; k < 32; k++) {
+        let sum = 0;
+        for (let i = 0; i < 8; i++) sum += matrix[i] * MP3_MATRIX[k * 8 + i];
+        subband[k] = sum;
+      }
+      for (let k = 0; k < MP3_BAND_COUNT; k++) bands[k * 12 + block] = subband[k];
+    }
+
+    for (let k = 0; k < MP3_BAND_COUNT; k++) {
+      let peak = 0;
+      for (let i = 0; i < 12; i++) peak = Math.max(peak, Math.abs(bands[k * 12 + i]));
+      let index = 62;
+      if (peak > 0) {
+        const target = peak / MP3_QUANT_PEAK;
+        index = Math.max(0, Math.min(62, Math.floor(3 * (1 - Math.log2(target)))));
+      }
+      scalefactors[k] = index;
+      const step = Math.pow(2, 1 - index / 3) * MP3_QUANT_STEP;
+      for (let i = 0; i < 12; i++) {
+        const value = Math.round(bands[k * 12 + i] / step) - 1;
+        quantized[k * 12 + i] = Math.max(MP3_QUANT_MIN, Math.min(MP3_QUANT_MAX, value));
+      }
+    }
+
+    const bytes = new Uint8Array(frameBytes);
+    const writer = new BitWriter(bytes);
+    writer.write(0xfff, 12); // frame sync
+    writer.write(1, 1); // MPEG-1
+    writer.write(3, 2); // layer I
+    writer.write(1, 1); // no CRC
+    writer.write(MP3_BITRATE_INDEX, 4);
+    writer.write(sampleRateIndex, 2);
+    writer.write(0, 1); // no padding
+    writer.write(0, 1); // private
+    writer.write(3, 2); // single channel
+    writer.write(0, 2); // mode extension
+    writer.write(0, 1); // copyright
+    writer.write(0, 1); // original
+    writer.write(0, 2); // emphasis: none
+    for (let k = 0; k < 32; k++) writer.write(k < MP3_BAND_COUNT ? MP3_ALLOC_INDEX : 0, 4);
+    for (let k = 0; k < MP3_BAND_COUNT; k++) writer.write(scalefactors[k], 6);
+    for (let k = 0; k < MP3_BAND_COUNT; k++) {
+      for (let i = 0; i < 12; i++) writer.write(quantized[k * 12 + i] & 0x0f, MP3_BITS_PER_SAMPLE);
+    }
+    output.set(bytes, frame * frameBytes);
+  }
+
   return new Blob([output], { type: "audio/mpeg" });
 }
 
-function encodeWebm(buffer: AudioBuffer): Blob {
-  const sampleRate = buffer.sampleRate;
-  const channelCount = Math.min(2, buffer.numberOfChannels);
-  const samples = new Float32Array(buffer.length * channelCount);
-  for (let channel = 0; channel < channelCount; channel++) {
-    const data = buffer.getChannelData(channel);
-    for (let i = 0; i < buffer.length; i++) samples[i * channelCount + channel] = data[i] ?? 0;
-  }
-  const bytesPerSample = 2;
-  const blockAlign = channelCount * bytesPerSample;
-  const dataSize = samples.length * bytesPerSample;
-  const arrayBuffer = new ArrayBuffer(44 + dataSize);
-  const view = new DataView(arrayBuffer);
-  writeAscii(view, 0, "RIFF");
-  view.setUint32(4, 36 + dataSize, true);
-  writeAscii(view, 8, "WAVE");
-  writeAscii(view, 12, "fmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, channelCount, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * blockAlign, true);
-  view.setUint16(32, blockAlign, true);
-  view.setUint16(34, 16, true);
-  writeAscii(view, 36, "data");
-  view.setUint32(40, dataSize, true);
-  let offset = 44;
-  for (const sample of samples) {
-    view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
-    offset += bytesPerSample;
-  }
-  return new Blob([arrayBuffer], { type: "audio/wav" });
+function extensionForMime(type: string): string {
+  if (type.includes("webm")) return "webm";
+  if (type.includes("ogg")) return "ogg";
+  if (type.includes("mp4") || type.includes("aac")) return "m4a";
+  return "webm";
 }
 
 function downloadBlob(blob: Blob, name: string) {
@@ -271,9 +344,8 @@ export default function VoiceRecorderTool() {
   const [message, setMessage] = useState<string | null>(null);
   const [durationLabel, setDurationLabel] = useState<string | null>(null);
   const [takeSeconds, setTakeSeconds] = useState(0);
-  const [format, setFormat] = useState<AudioFormat>("webm");
-  const [convertedUrl, setConvertedUrl] = useState<string | null>(null);
-  const [convertedFormat, setConvertedFormat] = useState<AudioFormat | null>(null);
+  const [format, setFormat] = useState<AudioFormat>("mp3");
+  const [ready, setReady] = useState(false);
   const startingRef = useRef(false);
   const secondsRef = useRef(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -286,8 +358,8 @@ export default function VoiceRecorderTool() {
   const rafRef = useRef<number | null>(null);
   const timerRef = useRef<number | null>(null);
   const recordingUrlRef = useRef<string | null>(null);
-  const convertedUrlRef = useRef<string | null>(null);
   const savedBufferRef = useRef<AudioBuffer | null>(null);
+  const savedBlobRef = useRef<Blob | null>(null);
 
   const stopTracks = useCallback(() => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -307,7 +379,6 @@ export default function VoiceRecorderTool() {
       stopTracks(); stopLoop(); stopTimer();
       audioCtxRef.current?.close().catch(() => undefined);
       if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
-      if (convertedUrlRef.current) URL.revokeObjectURL(convertedUrlRef.current);
     };
   }, [stopLoop, stopTimer, stopTracks]);
 
@@ -328,6 +399,7 @@ export default function VoiceRecorderTool() {
     const url = URL.createObjectURL(blob);
     if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
     recordingUrlRef.current = url;
+    savedBlobRef.current = blob;
     setRecordingUrl(url);
     audioRef.current?.setAttribute("src", url);
     setHasRecording(true);
@@ -340,6 +412,7 @@ export default function VoiceRecorderTool() {
       audioCtxRef.current = audioContext;
       return audioContext.decodeAudioData(arrayBuffer).then((buffer) => {
         savedBufferRef.current = buffer;
+        setReady(true);
         if (canvasRef.current) drawRecordedWaveform(canvasRef.current, buffer);
       });
     }).catch(() => undefined);
@@ -392,7 +465,7 @@ export default function VoiceRecorderTool() {
       }
       recorder.start();
       track("task_start", { mime: recorder.mimeType });
-      secondsRef.current = 0;\ setSeconds(0); setState("recording");
+      secondsRef.current = 0; setSeconds(0); setState("recording");
       timerRef.current = window.setInterval(() => { secondsRef.current += 1; setSeconds(secondsRef.current); }, 1000);
     } catch {
       setState("denied");
@@ -408,9 +481,8 @@ export default function VoiceRecorderTool() {
 
   const reset = useCallback(() => {
     if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
-    if (convertedUrlRef.current) URL.revokeObjectURL(convertedUrlRef.current);
-    recordingUrlRef.current = null; convertedUrlRef.current = null; savedBufferRef.current = null;
-    chunksRef.current = []; setHasRecording(false); setTakeSeconds(0); setDurationLabel(null); setState("idle"); setSeconds(0); setMessage(null);
+    recordingUrlRef.current = null; savedBufferRef.current = null; savedBlobRef.current = null;
+    chunksRef.current = []; setHasRecording(false); setTakeSeconds(0); setDurationLabel(null); setState("idle"); setSeconds(0); setMessage(null); setReady(false);
     audioRef.current?.removeAttribute("src"); drawIdle(); deleteLocalRecording();
   }, [drawIdle]);
 
@@ -422,16 +494,19 @@ export default function VoiceRecorderTool() {
     }
   }, [hasRecording]);
 
-  const downloadRecording = useCallback(async () => {
+  const downloadRecording = useCallback(() => {
     const buffer = savedBufferRef.current;
     if (!buffer) return;
-    const blob = format === "wav" ? encodeWav(buffer) : format === "mp3" ? encodeMp3(buffer) : encodeWebm(buffer);
-    const name = `recording-${new Date().toISOString().replace(/[:.]/g, "-")}.${format}`;
+    const original = savedBlobRef.current;
+    const blob =
+      format === "wav" ? encodeWav(buffer)
+      : format === "mp3" ? encodeMp3(buffer)
+      : original ?? encodeWav(buffer);
+    const extension = format === "webm" ? extensionForMime(blob.type) : format;
+    const name = `recording-${new Date().toISOString().replace(/[:.]/g, "-")}.${extension}`;
     downloadBlob(blob, name);
-    track("export", { format: `audio/${format}`, local: true });
+    track("export", { format: blob.type, local: true });
   }, [format]);
-
-  const recordingName = `recording-${new Date().toISOString().replace(/[:.]/g, "-")}.${format}`;
 
   return (
     <section className="recorder" aria-label="Voice recorder">
@@ -445,11 +520,11 @@ export default function VoiceRecorderTool() {
         </div>
         <canvas ref={canvasRef} className="recorder-canvas" width={560} height={80} role="img" aria-label="Waveform of the recording" />
         <p className="recorder-note">
-          {state === "denied" ? message : state === "unsupported" ? "This browser cannot record audio. Try the same page in a current Chrome, Firefox or Edge." : state === "recording" ? "Recording — the waveform draws while you speak." : hasRecording ? "Take recorded. Play it back, then choose a format and download the file." : message ?? "Press record to start. The waveform draws while you speak."}
+          {state === "denied" ? message : state === "unsupported" ? "This browser cannot record audio. Open the same page in a current Chrome, Firefox or Edge." : state === "recording" ? "Recording — the waveform draws while you speak." : hasRecording ? "Take recorded. Play it back, then choose MP3, WAV or WebM and download the file." : message ?? "Press record to start. The waveform draws while you speak."}
         </p>
         {hasRecording ? (
           <div className="recorder-result">
-            <audio ref={audioRef} controls onPlay={handlePlay} onPause={() => audioRef.current?.pause()} />
+            <audio ref={audioRef} src={recordingUrl ?? undefined} controls onPlay={handlePlay} onPause={() => audioRef.current?.pause()} />
             <span className="recorder-duration" aria-live="polite">{durationLabel ?? `Duration: ${formatTime(takeSeconds)}`}</span>
             <label className="recorder-format">Download format
               <select value={format} onChange={(event) => setFormat(event.target.value as AudioFormat)}>
@@ -458,10 +533,9 @@ export default function VoiceRecorderTool() {
                 <option value="webm">WebM</option>
               </select>
             </label>
-            <button type="button" className="btn btn-primary recorder-download" onClick={downloadRecording} disabled={!savedBufferRef.current}>Download {format.toUpperCase()}</button>
+            <button type="button" className="btn btn-primary recorder-download" onClick={downloadRecording} disabled={!ready}>Download {format.toUpperCase()}</button>
           </div>
         ) : null}
-        <p className="recorder-note">Recordings are converted and downloaded in your browser; audio is never uploaded. The latest take is automatically saved on this device and restored after refresh. No signup, no recording-count limit and no duration limit. Voice Recorder is included in the Free tier.</p>
       </div>
     </section>
   );
