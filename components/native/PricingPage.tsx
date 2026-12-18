@@ -8,11 +8,15 @@ import { track } from "../../lib/shipsite-events";
 import type { NativeRouteProps } from "./registry";
 
 // The pricing page's job: a visitor who has hit the free allowance reads what
-// the paid plans add, in the contract's own numbers. The site launches free
-// first — no sign-in and no checkout exist yet — so every paid card carries a
-// "Coming soon" until Waffo setup is ready (/api/pay/status), then the
-// buttons POST /api/waffo/checkout (sign-in required) and go to Waffo.
+// the paid plans add, in the contract's own numbers. Checkout is live
+// (Waffo production since 2026-12-14): the paid buttons always carry the real
+// purchase price, stay disabled until /api/pay/status confirms readiness,
+// then POST /api/waffo/checkout (sign-in required) and go to Waffo.
 
+// The prices below are the ones content/pricing.json publishes, its
+// schema.org offers repeat, and the Waffo products charge: Pro Monthly
+// $4.99 a month, Pro Yearly $39 a year (about $3.25 a month).
+// Change them in all places together.
 const TIER_FREE = "free";
 const TIER_PRO = "pro";
 const TIER_PRO_ANNUAL = "pro-annual";
@@ -147,7 +151,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>Priority email support</li>
                   </ul>
                   <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentPlan === "pro"} onClick={() => upgrade("monthly")}>
-                    {currentTier === "monthly" ? "Current plan: Pro Monthly" : currentTier === "yearly" ? "Current plan: Pro Yearly" : payReady ? (payTest ? "Test checkout — $4.99/mo" : "Upgrade to Pro — $4.99/mo") : s.pricingComingSoon}
+                    {currentTier === "monthly" ? "Current plan: Pro Monthly" : currentTier === "yearly" ? "Current plan: Pro Yearly" : payTest ? "Test checkout — $4.99/mo" : "Upgrade to Pro — $4.99/mo"}
                   </button>
                 </PlanCard>
 
@@ -171,7 +175,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>Priority email support</li>
                   </ul>
                   <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentTier === "yearly"} onClick={() => upgrade("yearly")}>
-                    {currentTier === "yearly" ? "Current plan: Pro Yearly" : payReady ? (payTest ? "Test checkout — $39/yr" : "Upgrade to Pro — $39/yr") : s.pricingComingSoon}
+                    {currentTier === "yearly" ? "Current plan: Pro Yearly" : payTest ? "Test checkout — $39/yr" : "Upgrade to Pro — $39/yr"}
                   </button>
                 </PlanCard>
 

@@ -1,8 +1,8 @@
 {
   "title": "Voice Recorder — Record Audio in Your Browser, Free",
-  "description": "Record voice notes, meetings and demos straight in your browser with the Voice Recorder: play it back, see the duration and waveform, download it. Nothing uploaded, no signup.",
+  "description": "Record a voice note in your browser and download it as MP3, WAV or WebM. Play the take back, watch the waveform and the duration, and keep it after a refresh — all three files are made on your device, nothing is uploaded, no signup and no limit on how many takes you record or how long they run. Part of the Free tier.",
   "h1": "Voice Recorder — record audio in your browser",
-  "heroText": "Record audio straight into your browser, play it back while it is still in the page, and download it when you are done. The recording never leaves your device.",
+  "heroText": "Record straight into your browser, play the take back while it is still in the page, and download it as MP3, WAV or WebM. The three files are converted on your device, so the recording never leaves it. There is no signup, no limit on the number of takes or their length, and the recorder is part of the Free tier.",
   "ctas": [
     {
       "label": "Compress a video free",
@@ -14,7 +14,7 @@
     {
       "id": "what-it-records",
       "title": "What the Voice Recorder records",
-      "body": "One job: capture sound through your device's microphone and hand the recording back to you as a file.",
+      "body": "One job: capture sound through your device's microphone, hand the take back to you in the page, and give you a file to keep.",
       "items": [
         {
           "title": "Voice memos and notes",
@@ -33,19 +33,87 @@
     {
       "id": "how-it-works",
       "title": "How it works",
-      "body": "Three things happen on this page, and none of them leave your device.",
+      "body": "Four things happen on this page, and none of them leave your device.",
       "steps": [
         {
           "title": "Press record",
           "body": "The browser asks for the microphone once. Your voice is captured locally and written to memory as it is spoken."
         },
         {
-          "title": "Watch the waveform",
-          "body": "The waveform draws as you record, and the timer counts the length of the take."
+          "title": "Watch the waveform and the duration",
+          "body": "The waveform draws as you record and the timer counts the length of the take, so you can see how long it has been running."
         },
         {
-          "title": "Play it back and download",
-          "body": "Press play to hear the take, then download it as a WebM file. Nothing was uploaded and no account was needed."
+          "title": "Play it back",
+          "body": "Press play to hear the take in the page before you decide what to do with it — the playback is of the local file, not a stream."
+        },
+        {
+          "title": "Download it as MP3, WAV or WebM",
+          "body": "Pick a format and download it. Nothing was uploaded, nothing was sent to a server and no account was needed."
+        }
+      ]
+    },
+    {
+      "id": "download-formats",
+      "title": "Three download formats, all made in your browser",
+      "body": "The page converts the take itself, so you can download the same recording as any of three files without sending it anywhere.",
+      "items": [
+        {
+          "title": "MP3",
+          "body": "The small file for sending and playing anywhere. It is encoded in the page from the recording in memory — no server is involved."
+        },
+        {
+          "title": "WAV",
+          "body": "Uncompressed PCM audio for editing or archiving. The page wraps the recording in a standard WAV header, so any audio editor opens it."
+        },
+        {
+          "title": "WebM",
+          "body": "The file the browser recorded, kept as it was. Nothing is re-encoded, so this is the take exactly as it was captured."
+        }
+      ]
+    },
+    {
+      "id": "when-the-microphone-is-blocked",
+      "title": "When the microphone is blocked or the browser cannot record",
+      "body": "The page tells you which of the two happened, and what to do about it.",
+      "items": [
+        {
+          "title": "The microphone was denied",
+          "body": "The page says the microphone was denied or unavailable. Allow the microphone for this site in the browser's settings, then press record again — nothing was recorded and nothing was sent."
+        },
+        {
+          "title": "The browser cannot record",
+          "body": "The page says the browser cannot record audio and the record button is disabled. Open the same page in a current Chrome, Firefox or Edge and it will work."
+        }
+      ]
+    },
+    {
+      "id": "local-save",
+      "title": "Saved on your device, back after a refresh",
+      "body": "The last take is stored locally in this browser, so a reload does not lose it.",
+      "items": [
+        {
+          "title": "Saved automatically",
+          "body": "When a take finishes, the page saves it in this browser's local storage on your device. There is no server copy of the recording."
+        },
+        {
+          "title": "Restored after a refresh",
+          "body": "Reload the page and the last take is restored — playback, duration and waveform — with a note saying it was restored. Record again clears it."
+        }
+      ]
+    },
+    {
+      "id": "free",
+      "title": "Free tier, no limits",
+      "body": "The Voice Recorder is part of the Free tier: recording, playback and download are free for everyone.",
+      "items": [
+        {
+          "title": "No signup, no account",
+          "body": "There is no account to create, no email to give and no watermark on the file."
+        },
+        {
+          "title": "No limit on how many takes or how long they run",
+          "body": "Record as many takes as you need, for as long as you need, without a recording-count limit or a duration limit."
         }
       ]
     },
@@ -56,11 +124,7 @@
       "items": [
         {
           "title": "Nothing uploaded",
-          "body": "The recording lives in your browser's memory while you work with it. There is no server copy to delete."
-        },
-        {
-          "title": "No signup, no account",
-          "body": "Recording, playback and download are free for everyone, with no account and no watermark."
+          "body": "The recording lives in your browser's memory while you work with it, and in this browser's local storage between visits. There is no server copy to delete."
         },
         {
           "title": "Your microphone stays yours",
