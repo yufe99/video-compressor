@@ -207,8 +207,8 @@
     },
     {
       "id": "video-to-audio",
-      "title": "视频压缩与视频转音频：videocompressor.cc 与 videotoaudio.site 的分工",
-      "body": "本站 videocompressor.cc 负责压缩和裁剪视频，把文件缩到 Discord 20MB、WhatsApp Status 16MB、邮件附件 25MB、微信 25MB 这类平台体积上限之内，压缩全程在浏览器本地完成，不上传文件。如果需要把视频里的声音单独取出来，请使用同一作者维护的另一款工具 videotoaudio.site：它专门负责视频转音频，可以导出 MP3、WAV 等音频文件。两个站分工不同——压缩或裁剪视频留在 videocompressor.cc，提取音频则去 videotoaudio.site。In short: this site compresses and trims video, and videotoaudio.site extracts audio from video."
+      "title": "Compress video here, extract audio at videotoaudio.site",
+      "body": "This site and its sister site do two different jobs, and they link to each other on purpose. videocompressor.cc — this page — compresses and trims video files: choose a clip, set a target size such as Discord 20MB, WhatsApp Status 16MB, an email attachment 25MB or WeChat 25MB, and the browser re-encodes it locally, so nothing is uploaded. videotoaudio.site extracts the audio track from a video instead: it takes a clip and gives back an MP3 or WAV file. Need a smaller video? Stay here. Need the sound on its own? Use the sister site. 本站 videocompressor.cc 负责压缩和裁剪视频，把文件缩到 Discord 20MB、WhatsApp Status 16MB、邮件附件 25MB、微信 25MB 这类平台体积上限之内，压缩全程在浏览器本地完成，不上传文件；需要把视频里的声音单独取出来，请使用同一作者维护的 videotoaudio.site，它专门负责视频转音频，可以导出 MP3、WAV 等音频文件。"
     },
     {
       "id": "faq",
