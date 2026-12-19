@@ -58,7 +58,16 @@ const PRESETS: Record<PresetKey, { mb: number; resolution: ResolutionChoice; lab
   wechat: { mb: 25, resolution: "720", label: "WeChat — 25 MB", href: "https://weixin.qq.com/", date: "2026-12-08" },
 };
 
-const ACCEPTED = ["video/mp4", "video/quicktime", "video/webm"];
+// QuickTime files reach the picker under several MIME spellings
+// (video/quicktime from macOS/iOS, video/x-quicktime or video/mov from some
+// recorders, video/m4v for the M4V variant) and just as often with no type
+// at all — the extension check below catches those.
+const ACCEPTED = ["video/mp4", "video/quicktime", "video/x-quicktime", "video/mov", "video/m4v", "video/webm"];
+const ACCEPTED_EXT = /\.(mp4|mov|qt|m4v|webm)$/;
+// Shared by the picker and the drop zone, so MOV/QuickTime is offered by name
+// in the file dialog as well as accepted when it is dragged in.
+const ACCEPTED_ATTR =
+  "video/mp4,video/quicktime,video/x-quicktime,video/mov,video/m4v,video/webm,.mp4,.mov,.qt,.m4v,.webm";
 
 function errorText(code: string, s: UIStrings): string {
   switch (code) {
@@ -271,8 +280,7 @@ export default function CompressTool({
         return;
       }
       const name = f.name.toLowerCase();
-      const okType =
-        ACCEPTED.includes(f.type) || /\.(mp4|mov|webm)$/.test(name);
+      const okType = ACCEPTED.includes(f.type) || ACCEPTED_EXT.test(name);
       if (!okType) {
         setFile(null);
         setMeta(null);
@@ -545,7 +553,7 @@ export default function CompressTool({
             name="source"
             data-tool-input="source"
             type="file"
-            accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
+            accept={ACCEPTED_ATTR}
             className="bench-file-input"
             aria-label={strings.chooseFile}
             onChange={(e) => void onPickFile(e.target.files?.[0] ?? null)}
@@ -563,6 +571,10 @@ export default function CompressTool({
                 </svg>
                 <p className="bench-drop-title">{strings.chooseFile}</p>
                 <p className="bench-drop-formats">{strings.acceptedFormats}</p>
+                <p className="bench-drop-formats" data-drop-formats>
+                  MOV / QuickTime (.mov, .qt), MP4, M4V and WebM are accepted — the file stays on this
+                  device and comes back as an MP4.
+                </p>
               </>
             )}
             {fileError ? (
@@ -693,7 +705,7 @@ export default function CompressTool({
               name="source-2"
               type="file"
               multiple
-              accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm"
+              accept={ACCEPTED_ATTR}
               className="bench-file-input"
               onChange={(e) => void onPickExtraFiles(e.target.files)}
             />

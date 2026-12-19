@@ -37,6 +37,7 @@ import PrivacyPage from "./PrivacyPage";
 import TermsPage from "./TermsPage";
 import RefundsPage from "./RefundsPage";
 import Mp4CompressorPage from "./Mp4CompressorPage";
+import MovCompressorPage from "./MovCompressorPage";
 import VoiceRecorderPage from "./VoiceRecorderPage";
 import VideoSizeLimitsPage from "./VideoSizeLimitsPage";
 import CompressLandingPage from "./CompressLandingPage";
@@ -49,6 +50,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/terms/": TermsPage,
   "/refunds/": RefundsPage,
   "/mp4-compressor/": Mp4CompressorPage,
+  "/mov-compressor/": MovCompressorPage,
   "/voice-recorder/": VoiceRecorderPage,
   "/video-size-limits/": VideoSizeLimitsPage,
   "/compress-video-for-discord/": CompressLandingPage,
