@@ -8,11 +8,14 @@ import { track } from "../../lib/shipsite-events";
 import type { NativeRouteProps } from "./registry";
 
 // The pricing page's job: a visitor who has hit the free allowance reads what
-// the paid plans add, in the contract's own numbers. The site launches free
-// first — no sign-in and no checkout exist yet — so every paid card carries a
-// "Coming soon" until Waffo setup is ready (/api/pay/status), then the
-// buttons POST /api/waffo/checkout (sign-in required) and go to Waffo.
+// the paid plans add, in the contract's own numbers. Checkout is live: each
+// on-sale tier links straight to /api/pay/checkout?plan=<tier>, which signs
+// the visitor in (if needed) and starts payment.
 
+// The prices below are the ones content/pricing.json publishes, its
+// schema.org offers repeat, and the Waffo products charge: Pro Monthly
+// $4.99 a month, Pro Yearly $39 a year (about $3.25 a month).
+// Change them in all places together.
 const TIER_FREE = "free";
 const TIER_PRO = "pro";
 const TIER_PRO_ANNUAL = "pro-annual";
@@ -40,15 +43,11 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
   const plans = sections.find((sec) => sec.id === "plans");
   const comparison = sections.find((sec) => sec.id === "comparison");
   const faq = content.faq ?? [];
-  const [payReady, setPayReady] = useState(false);
-  const [payTest, setPayTest] = useState(false);
-  const [busy, setBusy] = useState("");
   const [currentPlan, setCurrentPlan] = useState("");
   const [currentTier, setCurrentTier] = useState("");
   const [proUntil, setProUntil] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
   useEffect(() => {
-    fetch("/api/pay/status").then((r) => r.json()).then((d) => { setPayReady(Boolean(d.ready)); setPayTest(Boolean(d.test_mode)); }).catch(() => {});
     (async () => {
       if (new URLSearchParams(window.location.search).has("waffo_success")) {
         setNotice("Payment received — activating your Pro plan…");
@@ -59,18 +58,6 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
       else if (new URLSearchParams(window.location.search).has("waffo_success")) setNotice("Payment received. If Pro does not appear in a minute, refresh this page.");
     })();
   }, []);
-  async function upgrade(plan: string) {
-    setBusy(plan);
-    try {
-      const r = await fetch("/api/waffo/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plan }) });
-      const d = await r.json().catch(() => ({}));
-      if (r.status === 401) { window.location.href = "/api/auth/google/start?returnTo=/pricing/"; return; }
-      if (d.checkout_url) { window.location.href = d.checkout_url; return; }
-      setNotice("Payments are being activated — please try again soon.");
-    } catch { setNotice("Payments are being activated — please try again soon."); }
-    setBusy("");
-  }
-
   // price_view at the moment the visitor actually sees the plans: when the
   // pricing section enters view, never on page load.
   const plansSectionRef = useRef<HTMLElement | null>(null);
@@ -146,9 +133,9 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>No watermark</li>
                     <li>Priority email support</li>
                   </ul>
-                  <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentPlan === "pro"} onClick={() => upgrade("monthly")}>
-                    {currentTier === "monthly" ? "Current plan: Pro Monthly" : currentTier === "yearly" ? "Current plan: Pro Yearly" : payReady ? (payTest ? "Test checkout — $4.99/mo" : "Upgrade to Pro — $4.99/mo") : s.pricingComingSoon}
-                  </button>
+                  <a className="btn btn-primary" href="/api/pay/checkout?plan=monthly" data-shipsite-checkout data-product="monthly">
+                    Upgrade to Pro — $4.99/mo
+                  </a>
                 </PlanCard>
 
                 <PlanCard tierId={TIER_PRO_ANNUAL} recommended>
@@ -170,9 +157,9 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>No watermark</li>
                     <li>Priority email support</li>
                   </ul>
-                  <button type="button" className="btn btn-primary" disabled={!payReady || busy !== "" || currentTier === "yearly"} onClick={() => upgrade("yearly")}>
-                    {currentTier === "yearly" ? "Current plan: Pro Yearly" : payReady ? (payTest ? "Test checkout — $39/yr" : "Upgrade to Pro — $39/yr") : s.pricingComingSoon}
-                  </button>
+                  <a className="btn btn-primary" href="/api/pay/checkout?plan=annual" data-shipsite-checkout data-product="annual">
+                    Upgrade to Pro — $39/yr
+                  </a>
                 </PlanCard>
 
               </div>

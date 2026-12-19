@@ -203,14 +203,14 @@ const en: UIStrings = {
 
   pricingMonthly: "Monthly",
   pricingYearly: "Yearly",
-  pricingSave: "Yearly saves two months",
+  pricingSave: "save 35%",
   pricingBilledYearly: "billed yearly",
   pricingFreeCta: "Compress free",
   pricingProCta: "See what Pro adds",
   pricingComparable: "The plans compared",
   pricingAnchorNote: "Anchor prices read from FreeConvert, Clideo and VEED on 2026-12-08.",
-  pricingComingSoon: "Coming soon",
-  paymentsNotConnected: "Checkout is not connected on this build yet; the prices above are what a connected checkout will charge.",
+  pricingComingSoon: "Upgrade to Pro",
+  paymentsNotConnected: "Payments are being activated — please try again soon.",
   marketComparisonTitle: "How the price compares",
   readTheirPricing: "Read their pricing",
 
