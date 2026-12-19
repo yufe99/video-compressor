@@ -117,8 +117,10 @@ export default function HomePage({ content, config, route }: NativeRouteProps) {
                   <h2>{section.title}</h2>
                   <p className="lead">{renderCopy(section.body)}</p>
                   <p>
-                    <a href="https://videotoaudio.site/" target="_blank" rel="noopener noreferrer">
-                      视频转音频：videotoaudio.site
+                    <a href="#tool">Compress or trim a video here</a>
+                    {" · "}
+                    <a href="https://videotoaudio.site" target="_blank" rel="noopener noreferrer">
+                      videotoaudio.site — 视频转音频 / extract the audio track from a video
                     </a>
                   </p>
                 </section>
