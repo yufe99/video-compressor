@@ -1,8 +1,8 @@
 {
   "title": "Video Compressor Refunds and Cancellation Policy",
-  "description": "Video Compressor refunds and cancellation: Free is $0, Pro Monthly is $4.99 a month and Pro Yearly is $39 a year. Cancel Pro any time and keep access to the end of the paid period.",
+  "description": "Video Compressor refunds and cancellation: Free is $0, and Pro is $9 a month or $90 a year. Cancel Pro any time and keep access to the end of the paid period.",
   "h1": "Video Compressor refunds and cancellation",
-  "heroText": "Video Compressor has three plans: Free at $0, Pro Monthly at $4.99 a month, and Pro Yearly at $39 a year. Pro can be cancelled at any time from your account, and you keep what you have paid for until the end of the period you paid for. This page explains how Pro renewal and cancellation work, and how to ask for a refund.",
+  "heroText": "Video Compressor has two plans: Free at $0, and Pro at $9 a month or $90 a year. Pro can be cancelled at any time from your account, and you keep what you have paid for until the end of the period you paid for. This page explains how Pro renewal and cancellation work, and how to ask for a refund.",
   "ctas": [],
   "sections": [
     {
@@ -11,12 +11,12 @@
       "body": "Cancellation stops the next Pro renewal and leaves the period you already paid for in place. Free costs $0, never renews, and needs no cancellation.",
       "items": [
         {
-          "title": "Pro Monthly — $4.99 a month",
-          "body": "Pro Monthly renews every month at $4.99. Cancel and the paid features run to the last day of the month you paid for; nothing renews afterwards."
+          "title": "Pro monthly — $9 a month",
+          "body": "Pro renews every month at $9. Cancel and the paid features run to the last day of the month you paid for; nothing renews afterwards."
         },
         {
-          "title": "Pro Yearly — $39 a year",
-          "body": "Pro Yearly renews once a year at $39. Cancel and the paid features run to the end of the paid year; nothing renews afterwards."
+          "title": "Pro yearly — $90 a year",
+          "body": "Pro renews once a year at $90. Cancel and the paid features run to the end of the paid year; nothing renews afterwards."
         },
         {
           "title": "Free — $0",

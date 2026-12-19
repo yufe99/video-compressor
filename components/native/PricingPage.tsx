@@ -13,12 +13,10 @@ import type { NativeRouteProps } from "./registry";
 // the visitor in (if needed) and starts payment.
 
 // The prices below are the ones content/pricing.json publishes, its
-// schema.org offers repeat, and the Waffo products charge: Pro Monthly
-// $4.99 a month, Pro Yearly $39 a year (about $3.25 a month).
-// Change them in all places together.
+// schema.org offers repeat, and the Waffo products charge: Free at $0, Pro
+// at $9 a month or $90 a year. Change them in all places together.
 const TIER_FREE = "free";
 const TIER_PRO = "pro";
-const TIER_PRO_ANNUAL = "pro-annual";
 
 function PlanCard({
   tierId,
@@ -30,8 +28,7 @@ function PlanCard({
   children: React.ReactNode;
 }) {
   return (
-    <article className={`tier${recommended ? " recommended" : ""}`} data-shipsite-plan={tierId}>
-      {recommended ? <p className="tier-flag">Best value — save 35%</p> : null}
+    <article className={`tier${recommended ? " recommended" : ""}`} id={tierId} data-shipsite-plan={tierId}>
       {children}
     </article>
   );
@@ -68,7 +65,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
-        track("price_view", { tiers: `${TIER_FREE},${TIER_PRO},${TIER_PRO_ANNUAL}` });
+        track("price_view", { tiers: `${TIER_FREE},${TIER_PRO}` });
       },
       { threshold: 0.25 }
     );
@@ -118,47 +115,27 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   </a>
                 </PlanCard>
 
-                <PlanCard tierId={TIER_PRO} recommended={false}>
-                  <h3>Pro Monthly</h3>
+                <PlanCard tierId={TIER_PRO} recommended>
+                  <h3>Pro</h3>
                   <p className="price">
-                    $4.99
+                    $9
                     <span className="per"> / month</span>
                   </p>
+                  <p className="tier-note">Or $90/year, billed once a year</p>
                   <p className="tier-note">For people sending clips every week</p>
                   <ul>
-                    <li>200 compressions a month</li>
-                    <li>Up to 5 videos in one run</li>
-                    <li>Sources up to 4K and 15 minutes</li>
+                    <li>200 compressions a month, unlimited on the yearly plan</li>
+                    <li>Up to 5 videos in one run (10 on the yearly plan)</li>
+                    <li>Sources up to 4K and 15 minutes (30 on the yearly plan)</li>
                     <li>Exact custom target size</li>
                     <li>No watermark</li>
                     <li>Priority email support</li>
                   </ul>
                   <a className="btn btn-primary" href="/api/pay/checkout?plan=monthly" data-shipsite-checkout data-product="monthly">
-                    Upgrade to Pro — $4.99/mo
+                    Upgrade to Pro — $9/month
                   </a>
-                </PlanCard>
-
-                <PlanCard tierId={TIER_PRO_ANNUAL} recommended>
-                  <h3>Pro Yearly</h3>
-                  <p className="price">
-                    $39
-                    <span className="per"> / year</span>
-                  </p>
-                  <p className="tier-note">
-                    {s.pricingBilledYearly} — works out at $3.25 a month (
-                    {s.pricingSave})
-                  </p>
-                  <p className="tier-note">For people who will use it all year</p>
-                  <ul>
-                    <li>Unlimited compressions</li>
-                    <li>Up to 10 videos in one run</li>
-                    <li>Sources up to 4K and 30 minutes</li>
-                    <li>Exact custom target size</li>
-                    <li>No watermark</li>
-                    <li>Priority email support</li>
-                  </ul>
-                  <a className="btn btn-primary" href="/api/pay/checkout?plan=annual" data-shipsite-checkout data-product="annual">
-                    Upgrade to Pro — $39/yr
+                  <a className="btn btn-secondary" href="/api/pay/checkout?plan=annual" data-shipsite-checkout data-product="annual">
+                    Upgrade to Pro — $90/year
                   </a>
                 </PlanCard>
 
