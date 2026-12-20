@@ -21,6 +21,66 @@ type Props = Record<string, string | number | boolean>;
 type Recorded = { name: string; path: string; at: string; props?: Props; kit?: boolean };
 
 const NAME = /^[a-z][a-z0-9_]{1,39}$/;
+
+/** The site's event contract: exactly these seven names are stored. */
+export const EVENT_NAMES = ["page_view", "task_start", "task_complete", "paywall_shown", "cta_click", "checkout_start", "purchase"] as const;
+export type EventName = (typeof EVENT_NAMES)[number];
+export type EventErrorCode = "invalid_event" | "unknown_event" | "invalid_path" | "invalid_ts" | "invalid_session";
+export type NormalizedEvent = { name: EventName; ts: string; path: string; session: string; props: Props };
+export type EventResult = { ok: true; event: NormalizedEvent } | { ok: false; code: EventErrorCode; error: string };
+
+const EVENT_NAME_SET: ReadonlySet<string> = new Set<string>(EVENT_NAMES);
+/** What the page itself may report: the seven contract names plus the plan's own kit steps. */
+const TRACKABLE: ReadonlySet<string> = new Set<string>([...EVENT_NAMES, "export", "task_error", "tool_job"]);
+const EVENT_SESSION = /^[0-9a-f]{16}$/;
+const EVENT_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+const EVENT_PATH_LIMIT = 512;
+
+export function isEventName(name: unknown): name is EventName {
+  return typeof name === "string" && EVENT_NAME_SET.has(name);
+}
+
+/** The page's path only: an address, a query string or a fragment never reaches the row. */
+function eventPath(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const text = value.trim();
+  if (!text.startsWith("/") || text.startsWith("//")) return "";
+  const cut = text.search(/[?#]/);
+  const path = (cut === -1 ? text : text.slice(0, cut)).replace(/[\u0000-\u001f\u007f]/g, "");
+  return path.length > EVENT_PATH_LIMIT ? "" : path;
+}
+
+function eventTs(value: unknown, now: number): string {
+  if (value === undefined || value === null || value === "") return new Date(now).toISOString();
+  if (typeof value !== "string" || !EVENT_ISO.test(value)) return "";
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : "";
+}
+
+function eventSession(value: unknown): string | null {
+  if (value === undefined || value === null || value === "") return "";
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  return EVENT_SESSION.test(text) ? text : null;
+}
+
+/** One event body as the contract defines it: the seven names only, a path, a time, a visit and safe props. */
+export function normalizeEvent(input: unknown, now: number = Date.now()): EventResult {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return { ok: false, code: "invalid_event", error: "invalid_event" };
+  const raw = input as Record<string, unknown>;
+  const name = typeof raw.name === "string" ? raw.name.trim() : "";
+  if (!isEventName(name)) return { ok: false, code: "unknown_event", error: `unknown_event:${name || "missing"}` };
+  const path = eventPath(raw.path);
+  if (!path) return { ok: false, code: "invalid_path", error: "invalid_path" };
+  const ts = eventTs(raw.ts ?? raw.at, now);
+  if (!ts) return { ok: false, code: "invalid_ts", error: "invalid_ts" };
+  const session = eventSession(raw.session ?? raw.sid);
+  if (session === null) return { ok: false, code: "invalid_session", error: "invalid_session" };
+  return { ok: true, event: { name, ts, path, session, props: safeProps((raw.props as Props) ?? {}) } };
+}
+
+export const validateEvent = normalizeEvent;
+
 const ROUTE = "/api/_site/events";
 /** The same step of the same attempt on the same page within this long is one step. */
 const REPEAT_MS = 1_000;
@@ -203,29 +263,32 @@ function safeProps(props: Props): Props {
 }
 
 /** Report one event: the in-page record, every analytics platform the page loads (production), and the site's own record. */
-export function track(name: string, props: Props = {}, options: { kit?: boolean } = {}): void {
+export function track(name: string, props: Props = {}, options: { kit?: boolean } = {}): { ok: true; event: Recorded } | { ok: false; code: EventErrorCode; error: string } {
   const w = win();
-  if (!w || !NAME.test(name)) return;
+  const cleanName = typeof name === "string" ? name.trim() : "";
+  if (!w) return { ok: false, code: "invalid_event", error: "invalid_event:no_window" };
+  if (!TRACKABLE.has(cleanName)) return { ok: false, code: "unknown_event", error: `unknown_event:${cleanName || "missing"}` };
   const path = w.location.pathname || "/";
   const body = safeProps(props);
-  if (/^task_/.test(name) && !body.attempt_id) body.attempt_id = attemptId();
+  if (/^task_/.test(cleanName) && !body.attempt_id) body.attempt_id = attemptId();
   if (probeRequest() || automated()) body.probe = 1;
-  const key = `${name}|${path}|${String(body.attempt_id ?? "")}`;
+  const key = `${cleanName}|${path}|${String(body.attempt_id ?? "")}`;
   const now = Date.now();
-  if (now - (last.get(key) ?? 0) < REPEAT_MS) return;
+  const recorded: Recorded = { name: cleanName, path, at: new Date(now).toISOString(), props: body, ...(options.kit ? { kit: true } : {}) };
+  if (now - (last.get(key) ?? 0) < REPEAT_MS) return { ok: true, event: recorded };
   last.set(key, now);
-  (w.__shipsiteEvents ||= []).push({ name, path, at: new Date(now).toISOString(), props: body, ...(options.kit ? { kit: true } : {}) } satisfies Recorded);
-  if (!mayReport()) return;
+  (w.__shipsiteEvents ||= []).push(recorded);
+  if (!mayReport()) return { ok: true, event: recorded };
   if (process.env.NEXT_PUBLIC_BUILD_ENV === "production") {
-    try { w.gtag?.("event", name, body); } catch { /* a vendor's failure is never the page's */ }
-    try { w.plausible?.(name, { props: body }); } catch { /* idem */ }
-    try { w.clarity?.("event", name); w.clarity?.("set", "funnel_step", name); } catch { /* idem */ }
+    try { w.gtag?.("event", cleanName, body); } catch { /* a vendor's failure is never the page's */ }
+    try { w.plausible?.(cleanName, { props: body }); } catch { /* idem */ }
+    try { w.clarity?.("event", cleanName); w.clarity?.("set", "funnel_step", cleanName); } catch { /* idem */ }
   }
-  const payload = JSON.stringify({ name, path, props: body, sid: visitId() });
+  const payload = JSON.stringify({ name: cleanName, path, props: body, sid: visitId(), ts: new Date(now).toISOString() });
   kitSending = true;
   try {
     try {
-      if (w.navigator?.sendBeacon?.(ROUTE, new Blob([payload], { type: "application/json" }))) return;
+      if (w.navigator?.sendBeacon?.(ROUTE, new Blob([payload], { type: "application/json" }))) return { ok: true, event: recorded };
     } catch { /* falls through to fetch */ }
     // A keepalive fetch whose answer is never read stays open, and the page never goes idle: its body is cancelled.
     w.fetch(ROUTE, { method: "POST", body: payload, keepalive: true, headers: { "content-type": "application/json" } })
@@ -233,6 +296,7 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean 
   } finally {
     kitSending = false;
   }
+  return { ok: true, event: recorded };
 }
 
 /**
