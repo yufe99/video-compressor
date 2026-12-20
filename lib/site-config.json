@@ -470,6 +470,34 @@
    "verdict": "not_applicable",
    "publicExposure": true,
    "lastModified": "2026-12-13"
+  },
+  {
+   "path": "/compress-video-to-8mb/",
+   "contentKey": "compress-video-to-8mb",
+   "title": "Compress Video to 8MB — Free Online, No Upload",
+   "description": "Compress video to 8MB or smaller in your browser. The preset targets 7.5MB for a safety margin; MP4 output, nothing uploaded.",
+   "index": true,
+   "canonical": "/compress-video-to-8mb/",
+   "navLabel": "To 8MB",
+   "role": "tool",
+   "routeArchetype": "article_guide",
+   "indexPolicy": "index",
+   "routeCompositionRequired": true,
+   "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
+   "coverageMode": "inherited_template",
+   "representativeScreenId": null,
+   "designIrHash": null,
+   "requiredStates": [
+    "ready"
+   ],
+   "requiredActions": [
+    "navigate_context",
+    "follow_contextual_cta"
+   ],
+   "copyContractRef": null,
+   "verdict": "not_applicable",
+   "publicExposure": true,
+   "lastModified": "2026-12-20"
   }
  ],
  "nav": [
