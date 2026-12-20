@@ -35,7 +35,7 @@ export const FREE_LIMITS: PlanLimits = {
   exactTarget: false,
 };
 
-// Pro monthly ($9): 200 compressions a month, up to 4K, 15 minutes,
+// Pro monthly ($4.99): 200 compressions a month, up to 4K, 15 minutes,
 // batch of 5, exact custom target size, no watermark.
 export const MONTHLY_LIMITS: PlanLimits = {
   maxPixels: 3840 * 2160,
@@ -47,7 +47,7 @@ export const MONTHLY_LIMITS: PlanLimits = {
   exactTarget: true,
 };
 
-// Pro yearly ($90): unlimited compressions, up to 4K, 30 minutes,
+// Pro yearly ($39): unlimited compressions, up to 4K, 30 minutes,
 // batch of 10, exact custom target size, no watermark.
 export const YEARLY_LIMITS: PlanLimits = {
   maxPixels: 3840 * 2160,
