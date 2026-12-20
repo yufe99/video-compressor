@@ -233,23 +233,59 @@ export function findRoute(path: string): Route | undefined {
   return siteConfig.routes.find((route) => normalizeRoutePath(route.path) === target);
 }
 
+/** The site's production origin. lib/site-config.json still records the
+ *  build's preview hostname in `domain`, and a preview build's
+ *  NEXT_PUBLIC_SITE_URL names one too; neither may become a canonical, so the
+ *  live domain is stated here once and every URL helper falls back to it. */
+export const PRODUCTION_SITE_ORIGIN = "https://videocompressor.cc";
+
+/** Hostnames that only ever serve a preview or a local dev server, never the
+ *  public site: a canonical, sitemap entry or og:url built on one of these
+ *  points at a host that is either blocked from search or gone. */
+export function isPreviewHostname(hostname: string): boolean {
+  const host = (hostname || "").trim().toLowerCase();
+  if (!host) return true;
+  if (host === "localhost" || host.endsWith(".localhost")) return true;
+  if (/^[\d.]+$/.test(host) || host.startsWith("[")) return true;
+  return (
+    host === "workers.dev" ||
+    host.endsWith(".workers.dev") ||
+    host.endsWith(".shipsite-preview.dev") ||
+    host.endsWith(".pages.dev")
+  );
+}
+
+/** The site's public origin: a real build-time override wins, a preview
+ *  hostname never does, and the production domain answers otherwise. Every
+ *  canonical, sitemap URL and og:url is built from this. */
 export function siteOrigin(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (configured) {
     try {
-      return new URL(configured).origin;
+      const url = new URL(configured);
+      if (!isPreviewHostname(url.hostname)) return url.origin;
     } catch {
-      // Fall through to the contract domain when the build-time override is invalid.
+      // An invalid override falls through to the contract domain below.
     }
   }
-  return `https://${siteConfig.domain}`;
+  const contractDomain = (siteConfig.domain || "").trim();
+  if (contractDomain && !isPreviewHostname(contractDomain)) return `https://${contractDomain}`;
+  return PRODUCTION_SITE_ORIGIN;
 }
 
-/** Preview workers.dev builds must never look indexable. Production is the
- *  workflow's explicit NEXT_PUBLIC_BUILD_ENV=production compile, not a
- *  contract-domain heuristic. */
+/** Whether this build serves a preview, so its pages must not look indexable.
+ *  Production is the default: only an explicit preview/development build flag
+ *  (or the dev server) says otherwise, because a flag that was never set must
+ *  not silently noindex the live site — the observed production /pricing/ HTML
+ *  carried noindex,nofollow for exactly that reason. Preview hosts are still
+ *  kept out of search at runtime by the Worker's X-Robots-Tag (worker.mjs),
+ *  which is conditioned on the preview environment alone and never on a
+ *  guess about the build's domain. */
 export function isPreviewDeployment(): boolean {
-  return process.env.NEXT_PUBLIC_BUILD_ENV !== "production";
+  const flag = (process.env.NEXT_PUBLIC_BUILD_ENV ?? process.env.SHIPSITE_ENVIRONMENT ?? "").trim().toLowerCase();
+  if (flag === "production" || flag === "prod") return false;
+  if (flag === "preview" || flag === "development" || flag === "dev") return true;
+  return process.env.NODE_ENV === "development";
 }
 
 export function absoluteSiteUrl(path: string): string {
