@@ -40,15 +40,15 @@ export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return";
 
 /** The entry offer, every field from the pricing contract. */
 export type PaywallOffer = {
-  /** The offer's id for the funnel (data-shipsite-offer): short, no spaces, such as "pro-monthly". */
+  /** The offer's id for the funnel (data-shipsite-offer): short, no spaces, such as "pro". */
   id: string;
   /** The plan's tier id (data-product). */
   tierId: string;
-  /** The button's words with today's price: "Get Pro — $4.99/month". */
+  /** The button's words with today's price: "Upgrade to Pro — $9/month". */
   button: string;
-  /** The terms line under it: "then $4.99/month"; null when nothing follows today's price. */
+  /** The terms line under it: "$9/month or $90/year, cancel anytime"; null when nothing follows today's price. */
   terms: string | null;
-  /** Straight to the plan's checkout: "/api/pay/checkout?plan=monthly". */
+  /** Straight to the plan's checkout: "/api/pay/checkout?plan=monthly" or "/api/pay/checkout?plan=annual". */
   href: string;
 };
 
