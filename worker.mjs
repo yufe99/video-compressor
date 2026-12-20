@@ -332,6 +332,427 @@ async function handleSiteEvents(request, env) {
   return eventJson(200, { ok: true, id });
 }
 
+// --- GET /api/pay/checkout, /api/pay/callback: the paid path ----------------
+// Every buy button on /pricing/ (components/native/PricingPage.tsx) and the
+// tool's own paywall open GET /api/pay/checkout?plan=<tier>. This Worker
+// answers that address and /api/pay/callback itself, ahead of
+// backend/api.mjs, so a buyer is never sent back to
+// /pricing/?payments_not_connected=1:
+//   - the plan is resolved from content/pricing.json's paid tiers (monthly
+//     4.99, annual 39.00), and the amount and the currency in every answer are
+//     computed here from that catalog; an amount, a price or a currency in the
+//     query string is never used, and its presence is reported as ignored;
+//   - with the provider's bindings present the buyer is sent on to the
+//     provider's own checkout page, which backend/api.mjs signs (the session,
+//     the store record and the private key stay the backend's business);
+//   - with a binding missing the answer is JSON with a code and the exact
+//     missing names, never a redirect that reads as a broken pricing page.
+// The same two addresses carry an offline test (?test=1): a test order, a
+// simulated callback, the Pro grant the site reads (/api/auth/me reads
+// users/… in R2) and the receipt JSON — marked test in the record and in the
+// answer, never sent to the provider, so no card is charged.
+const PAY_CHECKOUT_PATH = "/api/pay/checkout";
+const PAY_CALLBACK_PATH = "/api/pay/callback";
+
+// content/pricing.json's two paid plans, as the pricing page prints them.
+// amountMinor is the server's own number; nothing in a request may change it.
+const PAY_PLANS = {
+  monthly: { plan: "monthly", tier: "monthly", product: "pro", name: "Pro Monthly", amountMinor: 499, amount: "4.99", currency: "USD", period: "month", days: 31 },
+  annual: { plan: "annual", tier: "yearly", product: "pro", name: "Pro Yearly", amountMinor: 3900, amount: "39.00", currency: "USD", period: "year", days: 366 },
+};
+// plan=pro is the entry offer's monthly plan (backend/api.mjs ENTRY_OFFER).
+const PAY_PLAN_ALIASES = { pro: "monthly", "pro-monthly": "monthly", monthly: "monthly", month: "monthly", "pro-annual": "annual", "pro-yearly": "annual", annual: "annual", yearly: "annual", year: "annual" };
+// Query parameters that look like an amount: reported, never used.
+const PAY_AMOUNT_PARAMS = ["amount", "amount_minor", "amountMinor", "price", "total", "currency"];
+const PAY_TEST_FLAGS = new Set(["1", "true", "yes"]);
+const PAY_TEST_BUYER = "pay-test@videocompressor.cc";
+
+function payJson(status, body) {
+  return eventJson(status, body);
+}
+
+function payHex16() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** One plan as the server prices it: the pricing page's own numbers. */
+function paySummary(plan) {
+  return {
+    plan: plan.plan,
+    tier: plan.tier,
+    product: plan.product,
+    name: plan.name,
+    amount: plan.amount,
+    amount_minor: plan.amountMinor,
+    currency: plan.currency,
+    period: plan.period,
+  };
+}
+
+function payPlanFor(value) {
+  const key = PAY_PLAN_ALIASES[String(value ?? "").trim().toLowerCase()];
+  return key ? PAY_PLANS[key] : null;
+}
+
+function payFlag(value) {
+  return PAY_TEST_FLAGS.has(String(value ?? "").trim().toLowerCase());
+}
+
+async function payReadJson(request) {
+  try {
+    const text = await request.text();
+    if (!text) return {};
+    const body = JSON.parse(text);
+    return body && typeof body === "object" && !Array.isArray(body) ? body : {};
+  } catch {
+    return {};
+  }
+}
+
+/** A page opened from a buy button: the visitor is redirected, a script is answered with JSON. */
+function payWantsBrowser(request) {
+  const accept = String(request.headers.get("accept") ?? "").toLowerCase();
+  return accept.includes("text/html") && !accept.includes("application/json");
+}
+
+/** What a test order needs and this Worker does not have: D1 for the purchase row, R2 for the order and the grant. */
+function payStorageMissing(env) {
+  const missing = [];
+  if (!env.DB) missing.push("DB");
+  if (!env.CONTACT_BUCKET) missing.push("CONTACT_BUCKET");
+  return missing;
+}
+
+function payStorageError(env) {
+  const missing = payStorageMissing(env);
+  if (!missing.length) return null;
+  const code = missing.includes("DB") ? "site_db_unbound" : "site_storage_unbound";
+  return payJson(503, {
+    ok: false,
+    code,
+    error: code,
+    missing,
+    test: true,
+    hint: `A test order writes a purchase row to D1 (binding DB, table shipsite_events) and the order plus the Pro grant to the R2 bucket bound as CONTACT_BUCKET. Bind ${missing.join(", ")}.`,
+  });
+}
+
+/** The provider's bindings, named one by one so a missing one is never guessed at. */
+function payProviderBindings(env) {
+  const environment = String(env.WAFFO_ENVIRONMENT || "test").trim().toLowerCase() === "prod" ? "prod" : "test";
+  const keyName = environment === "prod" ? "WAFFO_PRIVATE_KEY" : "WAFFO_TEST_PRIVATE_KEY";
+  const storeName = environment === "prod" ? "WAFFO_STORE_ID" : "WAFFO_TEST_STORE_ID";
+  const missing = [];
+  if (!String(env.WAFFO_MERCHANT_ID ?? "").trim()) missing.push("WAFFO_MERCHANT_ID");
+  if (!String(env[keyName] ?? "").trim()) missing.push(keyName);
+  if (!String(env[storeName] ?? "").trim()) missing.push(storeName);
+  return { provider: "waffo", environment, keyName, storeName, missing, connected: missing.length === 0 };
+}
+
+const payOrderKey = (id) => `pay/test-orders/${id}.json`;
+
+async function payOrderRead(env, id) {
+  try {
+    const object = await env.CONTACT_BUCKET.get(payOrderKey(id));
+    if (!object) return null;
+    const order = JSON.parse(await object.text());
+    return order && typeof order === "object" ? order : null;
+  } catch {
+    return null;
+  }
+}
+
+async function payUserRead(env, key) {
+  try {
+    const object = await env.CONTACT_BUCKET.get(key);
+    if (!object) return null;
+    const user = JSON.parse(await object.text());
+    return user && typeof user === "object" ? user : null;
+  } catch {
+    return null;
+  }
+}
+
+async function payCheckout(request, env, url) {
+  const method = request.method;
+  if (method !== "GET" && method !== "HEAD" && method !== "POST") {
+    return payJson(405, { ok: false, code: "method_not_allowed", error: "method_not_allowed" });
+  }
+  const body = method === "POST" ? await payReadJson(request) : {};
+  const requested = String(url.searchParams.get("plan") ?? body.plan ?? url.searchParams.get("tier") ?? body.tier ?? "").trim().toLowerCase();
+  const plan = payPlanFor(requested);
+  if (!plan) {
+    return payJson(400, {
+      ok: false,
+      code: "unknown_plan",
+      error: "unknown_plan",
+      requested: requested || null,
+      plans: Object.keys(PAY_PLANS),
+      hint: "Use plan=monthly or plan=annual; plan=pro is the monthly plan the entry offer uses.",
+    });
+  }
+  const ignored = PAY_AMOUNT_PARAMS.filter((name) => url.searchParams.has(name));
+  if (payFlag(url.searchParams.get("test") ?? body.test) || String(body.mode ?? "").trim().toLowerCase() === "test") {
+    const complete = payFlag(url.searchParams.get("complete") ?? body.complete);
+    return payTestCheckout(env, plan, url, complete);
+  }
+  return payLiveCheckout(request, env, url, plan, ignored);
+}
+
+async function payLiveCheckout(request, env, url, plan, ignored = []) {
+  const summary = paySummary(plan);
+  const bindings = payProviderBindings(env);
+  if (!bindings.connected) {
+    return payJson(503, {
+      ok: false,
+      code: "payments_not_connected",
+      error: "payments_not_connected",
+      provider: bindings.provider,
+      environment: bindings.environment,
+      missing: bindings.missing,
+      plan: summary,
+      ignored,
+      charged: false,
+      hint: `Bind ${bindings.missing.join(", ")} on this Worker; until then no checkout can start and nothing is charged.`,
+    });
+  }
+  const forwardUrl = new URL("/api/waffo/checkout", url);
+  const forwarded = new Request(forwardUrl.toString(), {
+    method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json", cookie: request.headers.get("cookie") ?? "" },
+    body: JSON.stringify({ plan: plan.plan === "annual" ? "yearly" : "monthly", amount_minor: plan.amountMinor, currency: plan.currency, plan_tier: plan.plan }),
+  });
+  let status = 502;
+  let data = null;
+  try {
+    const answer = await handleApi(forwarded, env);
+    status = answer.status;
+    data = await answer.json().catch(() => null);
+  } catch (error) {
+    console.error(`pay-checkout-forward-failed:${error?.name ?? "Error"}`);
+    return payJson(502, { ok: false, code: "checkout_unavailable", error: "checkout_unavailable", plan: summary, ignored, charged: false });
+  }
+  if (status >= 200 && status < 300 && data?.checkout_url) {
+    if (payWantsBrowser(request)) {
+      return new Response(null, { status: 303, headers: { Location: data.checkout_url, "Cache-Control": "no-store" } });
+    }
+    return payJson(200, {
+      ok: true,
+      status: "redirecting",
+      order_id: data.order_id ?? null,
+      plan: summary,
+      environment: data.environment ?? bindings.environment,
+      test_mode: Boolean(data.test_mode),
+      checkout_url: data.checkout_url,
+      ignored,
+    });
+  }
+  const code = data?.error || "checkout_failed";
+  if (status === 401 && payWantsBrowser(request)) {
+    const returnTo = `${url.pathname}${url.search}`;
+    const signIn = new URL("/api/auth/google/start", url);
+    signIn.searchParams.set("returnTo", returnTo);
+    return new Response(null, { status: 303, headers: { Location: signIn.pathname + signIn.search, "Cache-Control": "no-store" } });
+  }
+  const signInMissing = ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "SESSION_SECRET"].filter((name) => !String(env[name] ?? "").trim());
+  return payJson(status >= 400 && status < 600 ? status : 502, {
+    ok: false,
+    code,
+    error: code,
+    plan: summary,
+    ignored,
+    charged: false,
+    ...(data?.environment ? { environment: data.environment } : {}),
+    ...(code === "auth_required" ? { sign_in: data?.sign_in ?? "/api/auth/google/start?returnTo=/pricing/", sign_in_missing: signInMissing } : {}),
+    provider_status: status,
+    hint: code === "auth_required" ? "Sign in first; the buy button opens this address again afterwards." : "The provider's checkout did not start; nothing was charged.",
+  });
+}
+
+async function payTestCheckout(env, plan, url, complete) {
+  const blocked = payStorageError(env);
+  if (blocked) return blocked;
+  const summary = paySummary(plan);
+  const id = `ord_test_${payHex16()}`;
+  const createdAt = new Date().toISOString();
+  const order = {
+    id,
+    test: true,
+    source: "test",
+    status: "pending",
+    buyer: PAY_TEST_BUYER,
+    plan: plan.plan,
+    tier: plan.tier,
+    product: plan.product,
+    amount: plan.amount,
+    amount_minor: plan.amountMinor,
+    currency: plan.currency,
+    environment: String(env.SHIPSITE_ENVIRONMENT ?? "unknown"),
+    created_at: createdAt,
+  };
+  try {
+    await env.CONTACT_BUCKET.put(payOrderKey(id), JSON.stringify(order), { httpMetadata: { contentType: "application/json" } });
+  } catch (error) {
+    console.error(`pay-test-order-failed:${error?.name ?? "Error"}`);
+    return payJson(503, { ok: false, code: "storage_unavailable", error: "storage_unavailable", test: true, plan: summary });
+  }
+  if (complete) return payTestCredit(env, order);
+  const callback = new URL(PAY_CALLBACK_PATH, url);
+  callback.searchParams.set("test", "1");
+  callback.searchParams.set("order", id);
+  return payJson(200, {
+    ok: true,
+    test: true,
+    mode: "test",
+    status: "pending",
+    order_id: id,
+    plan: summary,
+    buyer: order.buyer,
+    charged: false,
+    callback_url: callback.toString(),
+    callback_path: callback.pathname + callback.search,
+    note: "Test order: no provider is called and no card is charged. Open callback_url (or call this address again with &complete=1) to simulate the provider's confirmation; the grant it writes is marked pro_source=test.",
+  });
+}
+
+/** The simulated confirmation: writes the Pro grant and the purchase row, and answers with the receipt. */
+async function payTestCredit(env, order) {
+  const plan = PAY_PLANS[order.plan];
+  if (!plan) return payJson(400, { ok: false, code: "unknown_plan", error: "unknown_plan", order_id: order.id ?? null, plan: order.plan ?? null });
+  const summary = paySummary(plan);
+  const now = Date.now();
+  const proUntil = now + plan.days * 24 * 3600 * 1000;
+  const creditedAt = new Date(now).toISOString();
+  const warnings = [];
+  const stored = { db: false, purchase_event: null, order: payOrderKey(order.id), user: null };
+  const buyer = String(order.buyer || PAY_TEST_BUYER).toLowerCase();
+  const userKey = `users/${encodeURIComponent(buyer)}.json`;
+  const existing = await payUserRead(env, userKey);
+  // The record /api/auth/me reads; pro_source/pro_environment "test" is what
+  // backend/api.mjs's planOf() refuses to honour in production.
+  const user = {
+    ...(existing ?? {}),
+    email: buyer,
+    plan: "pro",
+    pro_until: proUntil,
+    billing_period: plan.tier,
+    waffo_plan: plan.tier,
+    pro_source: "test",
+    pro_environment: "test",
+    test_order_id: order.id,
+    created_at: existing?.created_at ?? creditedAt,
+    updated_at: creditedAt,
+  };
+  try {
+    await env.CONTACT_BUCKET.put(userKey, JSON.stringify(user), { httpMetadata: { contentType: "application/json" } });
+    stored.user = userKey;
+  } catch (error) {
+    console.error(`pay-test-grant-failed:${error?.name ?? "Error"}`);
+    warnings.push("entitlement_not_stored");
+  }
+  // The purchase row the funnel reads: the Worker's own write, "evs_" id.
+  const purchaseId = `evs_${payHex16()}`;
+  const props = JSON.stringify({ plan: plan.plan, tier: plan.tier, amount_minor: plan.amountMinor, currency: plan.currency, test: true, order: order.id });
+  try {
+    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(purchaseId, "purchase", "/pricing/", props, creditedAt, "")
+      .run();
+    stored.db = true;
+    stored.purchase_event = purchaseId;
+  } catch (error) {
+    console.error(`pay-test-purchase-failed:${error?.name ?? "Error"}`);
+    warnings.push("purchase_event_not_stored");
+  }
+  const credited = { ...order, status: "credited", credited_at: creditedAt, pro_until: proUntil };
+  try {
+    await env.CONTACT_BUCKET.put(payOrderKey(order.id), JSON.stringify(credited), { httpMetadata: { contentType: "application/json" } });
+  } catch (error) {
+    console.error(`pay-test-order-update-failed:${error?.name ?? "Error"}`);
+    warnings.push("order_not_updated");
+  }
+  return payJson(200, {
+    ok: true,
+    test: true,
+    mode: "test",
+    status: "credited",
+    order_id: order.id,
+    plan: summary,
+    charged: false,
+    receipt: {
+      order_id: order.id,
+      plan: plan.plan,
+      tier: plan.tier,
+      name: plan.name,
+      amount: plan.amount,
+      amount_minor: plan.amountMinor,
+      currency: plan.currency,
+      period: plan.period,
+      buyer,
+      paid: true,
+      charged: false,
+      test: true,
+      credited_at: creditedAt,
+    },
+    entitlement: { plan: "pro", tier: plan.tier, pro_until: proUntil, pro_until_iso: new Date(proUntil).toISOString(), source: "test", environment: "test" },
+    stored,
+    ...(warnings.length ? { warnings } : {}),
+  });
+}
+
+async function payTestCallback(env, url) {
+  const blocked = payStorageError(env);
+  if (blocked) return blocked;
+  const id = String(url.searchParams.get("order") ?? url.searchParams.get("order_id") ?? "").trim();
+  if (!/^ord_test_[0-9a-f]{16}$/.test(id)) {
+    return payJson(400, { ok: false, code: "invalid_order", error: "invalid_order", test: true, hint: "Pass the ord_test_… id a test checkout returned as ?order=." });
+  }
+  const order = await payOrderRead(env, id);
+  if (!order) return payJson(404, { ok: false, code: "order_not_found", error: "order_not_found", order_id: id, test: true });
+  return payTestCredit(env, order);
+}
+
+async function payCallback(request, env, url) {
+  const signature = request.headers.get("x-waffo-signature") || request.headers.get("x-payment-signature");
+  if (signature) {
+    // The provider's own callback: it carries the provider's signature, so it
+    // goes to the backend's verified handler unchanged.
+    if (request.method !== "POST") return payJson(405, { ok: false, code: "method_not_allowed", error: "method_not_allowed" });
+    const forwarded = new Request(new URL("/api/waffo/webhook", url).toString(), request);
+    return handleApi(forwarded, env);
+  }
+  if (request.method !== "GET" && request.method !== "HEAD" && request.method !== "POST") {
+    return payJson(405, { ok: false, code: "method_not_allowed", error: "method_not_allowed" });
+  }
+  const body = request.method === "POST" ? await payReadJson(request) : {};
+  if (payFlag(url.searchParams.get("test") ?? body.test) || String(body.mode ?? "").trim().toLowerCase() === "test") {
+    return payTestCallback(env, url);
+  }
+  const orderId = String(url.searchParams.get("order") ?? url.searchParams.get("order_id") ?? body.order ?? body.order_id ?? "").trim() || null;
+  const status = String(url.searchParams.get("status") ?? body.status ?? "").trim().toLowerCase();
+  const failed = ["failed", "canceled", "cancelled", "expired", "error"].includes(status);
+  if (payWantsBrowser(request)) {
+    const target = new URL(failed ? "/pricing/?checkout_failed=1" : "/pricing/?waffo_success=1", url);
+    return new Response(null, { status: 303, headers: { Location: target.pathname + target.search, "Cache-Control": "no-store" } });
+  }
+  return payJson(200, {
+    ok: true,
+    received: true,
+    status: status || "received",
+    order_id: orderId,
+    credited: false,
+    reconcile: "/api/pay/reconcile",
+    note: "The grant is written by the provider's verified callback (/api/waffo/webhook, signature checked by backend/api.mjs) or by /api/pay/reconcile; this address only acknowledges the return.",
+  });
+}
+
+/** /api/pay/checkout and /api/pay/callback, or null for every other /api path (backend/api.mjs answers those unchanged). */
+async function handlePayRoutes(request, env, url) {
+  const path = url.pathname.replace(/\/+$/, "");
+  if (path === PAY_CHECKOUT_PATH) return payCheckout(request, env, url);
+  if (path === PAY_CALLBACK_PATH) return payCallback(request, env, url);
+  return null;
+}
+
 export default {
   async fetch(request, env) {
     const secureUrl = httpsRedirectFor(request.url);
@@ -347,8 +768,12 @@ export default {
       return new Response(null, { status: 301, headers: { Location: target.pathname + target.search, "Cache-Control": "public, max-age=31536000, immutable" } });
     }
     if (url.pathname.startsWith("/api/")) {
-      const siteEvents = url.pathname.replace(/\/+$/, "") === SITE_EVENTS_PATH ? await handleSiteEvents(request, env) : null;
-      const apiResponse = siteEvents ?? (await handleApi(request, env));
+      // The two paid addresses are answered here first: a buyer goes to the
+      // provider's checkout, or gets JSON naming the missing binding — never a
+      // redirect to the pricing page that reads as a failure.
+      const payResponse = await handlePayRoutes(request, env, url);
+      const siteEvents = payResponse || url.pathname.replace(/\/+$/, "") !== SITE_EVENTS_PATH ? null : await handleSiteEvents(request, env);
+      const apiResponse = payResponse ?? siteEvents ?? (await handleApi(request, env));
       const apiHeaders = new Headers(apiResponse.headers);
       if (env.SHIPSITE_ENVIRONMENT === "preview") apiHeaders.set("X-Robots-Tag", "noindex, nofollow");
       return new Response(apiResponse.body, { status: apiResponse.status, headers: apiHeaders });
