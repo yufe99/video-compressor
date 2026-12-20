@@ -179,6 +179,11 @@
           "body": "Prepare a shorter video for WhatsApp Status and its file-size target."
         },
         {
+          "title": "Compress video to 8MB",
+          "url": "/compress-video-to-8mb/",
+          "body": "Use an 8MB target when an app caps uploads at 8MB; the preset lands at 7.5MB, safely under the limit."
+        },
+        {
           "title": "compress video to a target size",
           "url": "/compress-video-to-10mb/",
           "body": "Compare 10MB, 16MB, and 20MB targets before choosing the right output size."
