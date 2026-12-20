@@ -197,6 +197,11 @@
           "title": "mp4 compressor",
           "url": "/mp4-compressor/",
           "body": "Learn what an MP4 container contains, why video tracks dominate file size, and how to hit an exact target."
+        },
+        {
+          "title": "mov compressor",
+          "url": "/mov-compressor/",
+          "body": "Compress a MOV from a phone or camera to a target size and export an MP4 you can send straight away."
         }
       ]
     },

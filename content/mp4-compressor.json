@@ -103,6 +103,18 @@
       ]
     },
     {
+      "id": "mov-input",
+      "title": "Working with a MOV instead of an MP4?",
+      "body": "Phone and camera recordings often arrive as MOV files. The MOV compressor uses the same browser-local encoder, takes the MOV directly, and exports an MP4 at the size you choose.",
+      "items": [
+        {
+          "title": "MOV compressor",
+          "url": "/mov-compressor/",
+          "body": "Compress a MOV recorded on a phone or camera to a target size and download a ready-to-send MP4."
+        }
+      ]
+    },
+    {
       "id": "faq",
       "title": "Frequently Asked Questions"
     },

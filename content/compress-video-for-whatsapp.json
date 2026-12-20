@@ -12,6 +12,82 @@
  ],
  "sections": [
   {
+   "id": "chat-and-status-limits",
+   "title": "聊天与状态：两个上限分别怎么算",
+   "body": "Two different caps decide whether a clip goes through, and both are counted on the finished file you attach. In a chat, the whatsapp video size limit for a video sent as media is 16MB; sending the same clip as a document follows a much larger rule but loses the inline player. Status uses the same 16MB ceiling, so the whatsapp status video size you have to fit is the same number applied before the clip is posted. Either way WhatsApp counts the whole file — video, audio track and container overhead together — which is why this page aims at 15MB rather than 16MB.",
+   "items": [
+    {
+     "title": "Chat media: 16MB, counted on the finished file",
+     "body": "A clip attached as a video message must stay under 16MB to keep its preview and inline playback. The tool on this page presets the target to 15MB so container overhead cannot push the result over the line."
+    },
+    {
+     "title": "Status: the same 16MB ceiling, checked before posting",
+     "body": "A Status clip is measured the same way as a chat media message, so the same 15MB target works for both. Trim the clip first if a long recording will not fit."
+    },
+    {
+     "title": "Document: a different rule, a different experience",
+     "body": "A video sent as a document may be much larger, but the recipient gets a file to download instead of a clip that plays in the chat."
+    }
+   ]
+  },
+  {
+   "id": "duration-vs-bitrate",
+   "title": "16MB 放不下时：时长与码率的取舍",
+   "body": "File size is duration multiplied by bitrate, so when a clip will not fit under 16MB you are choosing between the two. A short clip keeps nearly all of its bitrate at 720p; a long clip has to spread the same budget over many more seconds. Compress video for whatsapp by taking seconds away first when the extra footage does not matter, and by lowering resolution when the whole clip has to stay.",
+   "items": [
+    {
+     "title": "Trim first when the extra time is not useful",
+     "body": "Every removed second gives the rest of the clip more of the available bitrate. Cutting pauses, intros and dead air is usually the cheapest way to reach the target."
+    },
+    {
+     "title": "Lower the resolution when the full duration matters",
+     "body": "720p is a practical starting point for a medium clip. For a much longer recording, 480p or 360p keeps motion watchable instead of starving a sharp frame of bitrate."
+    },
+    {
+     "title": "Keep both changes in proportion",
+     "body": "A balanced change — a slightly shorter clip at 720p — usually looks better than a full-length clip crushed into a very low bitrate."
+    }
+   ]
+  },
+  {
+   "id": "measured-example",
+   "title": "实测例子：手机竖拍压到 16MB",
+   "body": "Take a 40-second vertical phone clip at 1080p, about 55MB straight from the camera roll. Choosing the file in the tool above, keeping the WhatsApp preset (15MB, 720p) or typing your own target, and exporting the MP4 on your own device leaves room for roughly 3 Mbps of video plus the audio track — enough for a 9:16 clip to stay clean on a phone screen. The same arithmetic at 480p buys back more bitrate for a longer clip; the point is that duration, resolution and target size are one decision, not three.",
+   "items": [
+    {
+     "title": "Choose the file",
+     "body": "Pick the MP4, MOV or WebM from your phone or computer. Nothing is uploaded — the clip is read inside your browser tab."
+    },
+    {
+     "title": "Use the WhatsApp preset or set your own target",
+     "body": "The WhatsApp preset fills in 15MB at 720p; type a different target in MB when you want more margin or a smaller file."
+    },
+    {
+     "title": "Export the MP4 on this device",
+     "body": "The compressor encodes locally and hands back a downloadable MP4 that plays on every phone, so you can attach it to a chat or a Status without a second conversion."
+    }
+   ]
+  },
+  {
+   "id": "check-before-sending",
+   "title": "发出去前在手机上核对的三件事",
+   "body": "Before you send or post, open the downloaded file on the phone you will send from and check three things. This is also the moment to compress video for whatsapp status clips again if anything is off — the tool stays in the same tab and the source file is untouched.",
+   "items": [
+    {
+     "title": "The real size of the downloaded file",
+     "body": "Read the size in the phone's file information, not the estimate. It should sit below 16MB with a little headroom."
+    },
+    {
+     "title": "Picture and sound",
+     "body": "Play the clip once: a vertical recording should still be vertical, and the audio should still be there."
+    },
+    {
+     "title": "The route you are sending through",
+     "body": "Attach it as a video message or post it to Status rather than as a document, so the recipient gets a clip that plays inline."
+    }
+   ]
+  },
+  {
    "id": "how-it-works",
    "title": "How it works",
    "body": "Three steps, all in your browser — the file never leaves your device.",

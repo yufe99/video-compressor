@@ -3,7 +3,7 @@
 // every sample carries its data, decode timestamp in microseconds, and keyframe
 // flag, so the engine can treat both containers the same way.
 
-import { findBox, findChild, readI16, readU16, readU32, walkBoxes } from "./boxes";
+import { findBox, findChild, readI16, readU16, readU32, readU64, walkBoxes } from "./boxes";
 import type { Box } from "./boxes";
 
 export type Sample = {
@@ -27,7 +27,9 @@ export type Track = {
 };
 
 export type Demuxed = {
-  container: "mp4" | "webm";
+  // "mov" marks a QuickTime file (a `qt` brand, or an ISO-BMFF layout with no
+  // `ftyp` box at all); the sample tables are read the same way either way.
+  container: "mp4" | "mov" | "webm";
   video: Track | null;
   audio: Track | null;
   durationUs: number;
@@ -70,6 +72,30 @@ function avcCodecString(avcC: Uint8Array): string {
   return `avc1.${hex(profile)}${hex(constraints)}${hex(level)}`;
 }
 
+// Video sample entries this demuxer expects a decoder configuration from.
+const MUST_CONFIGURE_VIDEO = new Set(["avc1", "hvc1", "encv"]);
+// HEVC sample entries, whose configuration lives in `hvcC`.
+const HEVC_VIDEO = new Set(["hvc1", "hev1", "dvh1", "dvhe"]);
+// QuickTime entries this demuxer cannot configure but a browser may still
+// decode (HEVC in `hev1`, ProRes, Motion JPEG, AV1). Their sample tables are
+// parsed anyway and the browser's own decoder decides whether they can play.
+const BROWSER_DECIDES_VIDEO = new Set([
+  "hev1",
+  "dvh1",
+  "dvhe",
+  "apch",
+  "apcn",
+  "apcs",
+  "apco",
+  "ap4h",
+  "ap4x",
+  "jpeg",
+  "mjpa",
+  "mjpb",
+  "mjpg",
+  "av01",
+]);
+
 function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Track {
   const track = emptyTrack(kind);
   const mdia = findChild(buf, trak, "mdia");
@@ -81,8 +107,11 @@ function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Tra
   if (!mdhd || !hdlr || !stbl) throw new DemuxError("file-corrupt", "This video file is missing a track table.");
 
   const mdhdPayload = mdhd.start;
-  const timescale = readU32(buf, mdhdPayload + 12);
-  const duration = readU32(buf, mdhdPayload + 16);
+  // mdhd version 1 keeps 64-bit creation/modification times before the
+  // timescale; QuickTime writers use it for long recordings.
+  const mdhdV1 = buf[mdhdPayload] >= 1;
+  const timescale = readU32(buf, mdhdPayload + (mdhdV1 ? 20 : 12));
+  const duration = mdhdV1 ? readU64(buf, mdhdPayload + 24) : readU32(buf, mdhdPayload + 16);
   track.timescale = timescale || 1_000_000;
   track.durationUs = Math.round((duration * 1_000_000) / track.timescale);
 
@@ -110,21 +139,27 @@ function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Tra
   const entryType = entryBox.type;
 
   if (kind === "video") {
-    if (entryType !== "avc1" && entryType !== "hvc1" && entryType !== "encv") {
+    if (!MUST_CONFIGURE_VIDEO.has(entryType) && !HEVC_VIDEO.has(entryType) && !BROWSER_DECIDES_VIDEO.has(entryType)) {
       throw new DemuxError(
         "format-unsupported",
-        entryType === "hvc1"
-          ? "This browser cannot decode HEVC (H.265) video. Compress an H.264 MP4 instead."
-          : `This video track uses ${entryType}, which this browser cannot decode.`,
+        `This video track uses ${entryType}, which this browser cannot decode.`,
       );
     }
     // VisualSampleEntry has a fixed 78-byte header before child boxes
     // (avcC/hvcC); walking from the payload start misreads width/height
     // as a box size and never finds the decoder configuration.
-    const avcC = findBox(buf, entryBox.start + 78, entryBox.end, entryType === "hvc1" ? "hvcC" : "avcC");
-    if (!avcC) throw new DemuxError("file-corrupt", "This video track has no decoder configuration.");
-    track.description = buf.slice(avcC.boxStart, avcC.end);
-    track.codec = entryType === "hvc1" ? "hvc1.1.6.L93.B0" : avcCodecString(buf.slice(avcC.start, avcC.end));
+    const hevc = HEVC_VIDEO.has(entryType);
+    const config = findBox(buf, entryBox.start + 78, entryBox.end, hevc ? "hvcC" : "avcC");
+    if (config) {
+      track.description = buf.slice(config.boxStart, config.end);
+      track.codec = hevc ? "hvc1.1.6.L93.B0" : avcCodecString(buf.slice(config.start, config.end));
+    } else if (MUST_CONFIGURE_VIDEO.has(entryType)) {
+      throw new DemuxError("file-corrupt", "This video track has no decoder configuration.");
+    } else {
+      // A QuickTime entry this demuxer cannot configure: keep the track and
+      // let the browser's decoder decide whether it can play.
+      track.codec = entryType;
+    }
     if (entryBox.end - entryBox.start >= 32) {
       const w = readU16(buf, entryBox.start + 24);
       const h = readU16(buf, entryBox.start + 26);
@@ -137,8 +172,16 @@ function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Tra
     if (entryType !== "mp4a" && entryType !== "enca") {
       return track; // unsupported audio track: video-only output is still honest
     }
-    // AudioSampleEntry (version 0) has a fixed 28-byte header before esds.
-    const esds = findBox(buf, entryBox.start + 28, entryBox.end, "esds");
+    // AudioSampleEntry has a fixed 28-byte header before its child boxes;
+    // QuickTime writers also use version 1 (44 bytes) and often nest `esds`
+    // inside a `wave` atom instead of putting it directly in the entry.
+    const entryVersion = readU16(buf, entryBox.start + 8);
+    const childStart = entryVersion === 1 ? entryBox.start + 44 : entryBox.start + 28;
+    let esds = findBox(buf, childStart, entryBox.end, "esds");
+    if (!esds) {
+      const wave = findBox(buf, childStart, entryBox.end, "wave");
+      if (wave) esds = findBox(buf, wave.start, wave.end, "esds");
+    }
     if (!esds) return track;
     track.description = buf.slice(esds.boxStart, esds.end);
     track.codec = "mp4a.40.2";
@@ -164,7 +207,7 @@ function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Tra
     }
     p += 8;
   }
-  const sampleCount = dts.length;
+  let sampleCount = dts.length;
 
   // stsz: sample sizes
   const stsz = findChild(buf, stbl, "stsz");
@@ -172,6 +215,12 @@ function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Tra
   const sizeBox = stsz || stz;
   if (!sizeBox) throw new DemuxError("file-corrupt", "This video file has no sample sizes.");
   const baseSize = readU32(buf, sizeBox.start + 4);
+  const declaredSizes = readU32(buf, sizeBox.start + 8);
+  if (baseSize === 0 && declaredSizes > 0 && declaredSizes < sampleCount) {
+    // Some QuickTime writers disagree between stts and stsz; the smaller
+    // table is the one whose entries actually exist.
+    sampleCount = declaredSizes;
+  }
   const sizes: number[] = new Array(sampleCount);
   if (baseSize > 0) {
     for (let i = 0; i < sampleCount; i++) sizes[i] = baseSize;
@@ -233,7 +282,9 @@ function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Tra
         continue;
       }
       samples[sampleIdx] = {
-        data: buf.slice(off, off + size),
+        // subarray, not slice: a camera MOV can be hundreds of MB, and
+        // copying every sample would hold the file twice in memory.
+        data: buf.subarray(off, off + size),
         dtsUs: Math.round((dts[sampleIdx] * 1_000_000) / track.timescale),
         key: key[sampleIdx],
       };
@@ -254,21 +305,57 @@ function demuxMp4Track(buf: Uint8Array, trak: Box, kind: "video" | "audio"): Tra
   return track;
 }
 
+// Top-level box types that identify an ISO-BMFF / QuickTime file even when it
+// does not open with `ftyp` (older QuickTime writers start at `moov`, `wide`
+// or `mdat`).
+const ISO_TOP_LEVEL = new Set([
+  "ftyp",
+  "styp",
+  "moov",
+  "mdat",
+  "free",
+  "skip",
+  "wide",
+  "pnot",
+  "moof",
+  "sidx",
+  "meta",
+]);
+
+function isIsoBmff(buf: Uint8Array): boolean {
+  if (buf.length < 8) return false;
+  return ISO_TOP_LEVEL.has(String.fromCharCode(buf[4], buf[5], buf[6], buf[7]));
+}
+
+function quickTimeBrand(buf: Uint8Array, ftyp: Box | null): boolean {
+  if (!ftyp || ftyp.end - ftyp.start < 4) return false;
+  const brand = String.fromCharCode(buf[ftyp.start], buf[ftyp.start + 1], buf[ftyp.start + 2], buf[ftyp.start + 3])
+    .trim()
+    .toLowerCase();
+  return brand.startsWith("qt") || brand === "quicktime";
+}
+
 export function demuxMp4(buf: Uint8Array): Demuxed {
-  if (buf.length < 12 || String.fromCharCode(buf[4], buf[5], buf[6], buf[7]) !== "ftyp") {
+  if (!isIsoBmff(buf)) {
     throw new DemuxError("format-unsupported", "This file is not an MP4 or MOV video.");
   }
+  const ftyp = findBox(buf, 0, buf.length, "ftyp");
+  const container: Demuxed["container"] = !ftyp || quickTimeBrand(buf, ftyp) ? "mov" : "mp4";
   const moov = findBox(buf, 0, buf.length, "moov");
   if (!moov) throw new DemuxError("file-corrupt", "This video file is missing its movie table.");
   const mvhd = findChild(buf, moov, "mvhd");
   let movieTimescale = 1000;
   let movieDurationUs = 0;
   if (mvhd) {
-    movieTimescale = readU32(buf, mvhd.start + 12) || 1000;
-    movieDurationUs = Math.round((readU32(buf, mvhd.start + 16) * 1_000_000) / movieTimescale);
+    // mvhd version 1 stores 64-bit creation/modification times and duration.
+    const mvhdV1 = buf[mvhd.start] >= 1;
+    movieTimescale = readU32(buf, mvhd.start + (mvhdV1 ? 20 : 12)) || 1000;
+    const raw = mvhdV1 ? readU64(buf, mvhd.start + 24) : readU32(buf, mvhd.start + 16);
+    movieDurationUs = Math.round((raw * 1_000_000) / movieTimescale);
   }
   let video: Track | null = null;
   let audio: Track | null = null;
+  let videoError: DemuxError | null = null;
   for (const trak of walkBoxes(buf, moov.start, moov.end)) {
     if (trak.type !== "trak") continue;
     const hdlrBox = findChild(buf, trak, "mdia");
@@ -276,10 +363,31 @@ export function demuxMp4(buf: Uint8Array): Demuxed {
     const handler = hdlr
       ? String.fromCharCode(buf[hdlr.start + 8], buf[hdlr.start + 9], buf[hdlr.start + 10], buf[hdlr.start + 11])
       : "";
-    if (handler === "vide") video = demuxMp4Track(buf, trak, "video");
-    else if (handler === "soun") audio = demuxMp4Track(buf, trak, "audio");
+    if (handler === "vide") {
+      // A camera MOV can carry more than one video track (a proxy or preview
+      // alongside the real one): keep the first that has samples, and never
+      // let one unreadable track sink the whole file.
+      try {
+        const t = demuxMp4Track(buf, trak, "video");
+        if (!video || (!video.samples.length && t.samples.length)) video = t;
+      } catch (err) {
+        if (err instanceof DemuxError && !videoError) videoError = err;
+      }
+    } else if (handler === "soun") {
+      // An audio table we cannot read only costs the audio track, which the
+      // result reports honestly as dropped.
+      try {
+        const t = demuxMp4Track(buf, trak, "audio");
+        if (!audio || (!audio.samples.length && t.samples.length)) audio = t;
+      } catch {
+        // keep whatever audio track already parsed
+      }
+    }
   }
-  if (!video) throw new DemuxError("file-corrupt", "This video file has no video track.");
+  if (!video) {
+    if (videoError) throw videoError;
+    throw new DemuxError("file-corrupt", "This video file has no video track.");
+  }
   if (!audio) {
     const t = emptyTrack("audio");
     t.codec = "";
@@ -287,7 +395,7 @@ export function demuxMp4(buf: Uint8Array): Demuxed {
     audio = t;
   }
   const durationUs = movieDurationUs || video.durationUs;
-  return { container: "mp4", video, audio, durationUs };
+  return { container, video, audio, durationUs };
 }
 
 // ---------------------------------------------------------------------------
@@ -585,7 +693,7 @@ function demuxWebm(buf: Uint8Array): Demuxed {
 }
 
 export function demux(bytes: Uint8Array): Demuxed {
-  if (bytes.length >= 8 && String.fromCharCode(bytes[4], bytes[5], bytes[6], bytes[7]) === "ftyp") {
+  if (isIsoBmff(bytes)) {
     return demuxMp4(bytes);
   }
   if (bytes.length >= 4 && bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) {
