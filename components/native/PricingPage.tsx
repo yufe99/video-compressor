@@ -5,18 +5,79 @@ import { SiteHeader, SiteFooter } from "../site/SiteChrome";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { renderCopy } from "../../lib/copy";
 import { track } from "../../lib/shipsite-events";
+import pricingCatalog from "../../content/pricing.json";
 import type { NativeRouteProps } from "./registry";
 
 // The pricing page's job: a visitor who has hit the free allowance reads what
 // the paid plans add, in the contract's own numbers. Checkout is live: each
 // on-sale tier links straight to /api/pay/checkout?plan=<tier>, which signs
-// the visitor in (if needed) and starts payment.
+// the visitor in (if needed) and starts payment. The click reports cta_click
+// and checkout_start first, then the browser follows the href: a real
+// navigation, never a front-end jump back to this page. There is no
+// payments_not_connected state to read or show.
 
-// The prices below are the ones content/pricing.json publishes, its
-// schema.org offers repeat, and the Waffo products charge: Free at $0, Pro
-// at $4.99 a month or $39 a year. Change them in all places together.
+// The prices below are read from content/pricing.json — the same file its
+// schema.org offers repeat and the Worker prices /api/pay/checkout from
+// (monthly 4.99, annual 39.00). Edit the catalog, not this file; the
+// literals here are only fallbacks for a plan the catalog does not carry.
 const TIER_FREE = "free";
 const TIER_PRO = "pro";
+const FREE_PLAN_ID = "free";
+const MONTHLY_PLAN_ID = "pro-monthly";
+const YEARLY_PLAN_ID = "pro-yearly";
+const CHECKOUT_MONTHLY_HREF = "/api/pay/checkout?plan=monthly";
+const CHECKOUT_YEARLY_HREF = "/api/pay/checkout?plan=annual";
+
+/** One plan of content/pricing.json, as this page reads it. */
+type CatalogPlan = {
+  id: string;
+  name: string;
+  amount: number;
+  amountMinor: number;
+  currency: string;
+  billingInterval?: string | null;
+  checkoutPlan: string | null;
+  checkoutPath: string | null;
+};
+
+const CATALOG_PLANS = pricingCatalog.plans as unknown as CatalogPlan[];
+
+function planById(id: string): CatalogPlan | undefined {
+  return CATALOG_PLANS.find((plan) => plan.id === id);
+}
+
+/** "$4.99", "$39", "$0": the catalog's own number, never a second price. */
+function planPrice(plan: CatalogPlan | undefined, fallback: string): string {
+  if (!plan || typeof plan.amount !== "number" || !Number.isFinite(plan.amount)) return fallback;
+  return Number.isInteger(plan.amount) ? `${plan.amount}` : `${plan.amount.toFixed(2)}`;
+}
+
+/** "month", "year": the catalog's billing interval, or the page's own word. */
+function planInterval(plan: CatalogPlan | undefined, fallback: string): string {
+  const interval = typeof plan?.billingInterval === "string" ? plan.billingInterval.trim() : "";
+  return interval || fallback;
+}
+
+/** The props both checkout events carry: the plan and the amount the server computes. */
+function checkoutEventProps(plan: CatalogPlan | undefined, tier: string) {
+  return {
+    plan: plan?.checkoutPlan ?? tier,
+    product: plan?.id ?? tier,
+    amount_minor: plan?.amountMinor ?? 0,
+    currency: plan?.currency ?? "USD",
+    location: "pricing_page",
+  };
+}
+
+/** A buy button's click: report cta_click and checkout_start, then let the
+ * browser follow the href — a real navigation to /api/pay/checkout. A
+ * modified click (new tab, download, middle button) is the browser's own
+ * gesture and is not counted. */
+function onCheckoutClick(event: React.MouseEvent<HTMLAnchorElement>, plan: CatalogPlan | undefined, tier: string) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  track("cta_click", { ...checkoutEventProps(plan, tier), cta: `pricing_${tier}` });
+  track("checkout_start", checkoutEventProps(plan, tier));
+}
 
 function PlanCard({
   tierId,
@@ -40,6 +101,19 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
   const plans = sections.find((sec) => sec.id === "plans");
   const comparison = sections.find((sec) => sec.id === "comparison");
   const faq = content.faq ?? [];
+  // Prices and checkout targets come from content/pricing.json, the catalog
+  // the Worker prices /api/pay/checkout from, so the page and the amount
+  // charged are one number.
+  const freePlan = planById(FREE_PLAN_ID);
+  const monthlyPlan = planById(MONTHLY_PLAN_ID);
+  const yearlyPlan = planById(YEARLY_PLAN_ID);
+  const monthlyPrice = planPrice(monthlyPlan, "$4.99");
+  const monthlyInterval = planInterval(monthlyPlan, "month");
+  const yearlyPrice = planPrice(yearlyPlan, "$39");
+  const yearlyInterval = planInterval(yearlyPlan, "year");
+  const monthlyHref = monthlyPlan?.checkoutPath || CHECKOUT_MONTHLY_HREF;
+  const yearlyHref = yearlyPlan?.checkoutPath || CHECKOUT_YEARLY_HREF;
+  const yearlyPerMonth = yearlyPlan && Number.isFinite(yearlyPlan.amount) ? `${(yearlyPlan.amount / 12).toFixed(2)}` : "$3.25";
   const [currentPlan, setCurrentPlan] = useState("");
   const [currentTier, setCurrentTier] = useState("");
   const [proUntil, setProUntil] = useState<number | null>(null);
@@ -98,7 +172,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                 <PlanCard tierId={TIER_FREE} recommended={false}>
                   <h3>Free</h3>
                   <p className="price">
-                    $0
+                    {planPrice(freePlan, "$0")}
                     <span className="per"> / forever</span>
                   </p>
                   <p className="tier-note">For the occasional clip</p>
@@ -116,10 +190,10 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                 </PlanCard>
 
                 <PlanCard tierId="pro-monthly" recommended={false}>
-                  <h3>Pro Monthly</h3>
+                  <h3>{monthlyPlan?.name ?? "Pro Monthly"}</h3>
                   <p className="price">
-                    $4.99
-                    <span className="per"> / month</span>
+                    {monthlyPrice}
+                    <span className="per"> / {monthlyInterval}</span>
                   </p>
                   <p className="tier-note">Billed monthly, cancel anytime</p>
                   <ul>
@@ -130,19 +204,25 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>No watermark</li>
                     <li>Priority email support</li>
                   </ul>
-                  <a className="btn btn-primary" href="/api/pay/checkout?plan=monthly" data-shipsite-checkout data-product="monthly">
-                    Upgrade to Pro — $4.99/month
+                  <a
+                    className="btn btn-primary"
+                    href={monthlyHref}
+                    data-shipsite-checkout
+                    data-product="monthly"
+                    onClick={(event) => onCheckoutClick(event, monthlyPlan, "pro-monthly")}
+                  >
+                    Upgrade to Pro — {monthlyPrice}/{monthlyInterval}
                   </a>
                 </PlanCard>
 
                 <PlanCard tierId="pro-yearly" recommended>
                   <span className="tier-flag">Best value</span>
-                  <h3>Pro Yearly</h3>
+                  <h3>{yearlyPlan?.name ?? "Pro Yearly"}</h3>
                   <p className="price">
-                    $39
-                    <span className="per"> / year</span>
+                    {yearlyPrice}
+                    <span className="per"> / {yearlyInterval}</span>
                   </p>
-                  <p className="tier-note">Billed once a year — about $3.25/month</p>
+                  <p className="tier-note">Billed once a year — about {yearlyPerMonth}/month</p>
                   <ul>
                     <li>Unlimited compressions</li>
                     <li>Up to 10 videos in one run</li>
@@ -151,8 +231,14 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <li>No watermark</li>
                     <li>Priority email support</li>
                   </ul>
-                  <a className="btn btn-primary" href="/api/pay/checkout?plan=annual" data-shipsite-checkout data-product="annual">
-                    Upgrade to Pro — $39/year
+                  <a
+                    className="btn btn-primary"
+                    href={yearlyHref}
+                    data-shipsite-checkout
+                    data-product="annual"
+                    onClick={(event) => onCheckoutClick(event, yearlyPlan, "pro-yearly")}
+                  >
+                    Upgrade to Pro — {yearlyPrice}/{yearlyInterval}
                   </a>
                 </PlanCard>
 

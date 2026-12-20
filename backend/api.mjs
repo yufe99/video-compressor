@@ -609,69 +609,264 @@ async function payPlan() {
 }
 
 // --- Events (owner-accounts.md "Events") ------------------------------------
-// The site's own measurement: the page's track() helper posts each visit and
-// key action here as it happens, and this route stores one row per event.
-const EVENT_NAMES = new Set([
+// The site's event contract: exactly these seven names are stored in
+// shipsite_events (migrations/0002_shipsite_events.sql). A browser's page_view,
+// task_start, task_complete, paywall_shown, cta_click and checkout_start are
+// written by the page; purchase is written only by the Worker's own payment
+// code. Every event is normalized before it is written, and an unknown name or
+// a malformed field is refused with a code the caller can diagnose.
+export const EVENT_NAMES = Object.freeze([
+  "page_view",
   "task_start",
   "task_complete",
-  "export",
-  "checkout",
+  "paywall_shown",
+  "cta_click",
+  "checkout_start",
   "purchase",
-  "price_view",
-  "page_view",
 ]);
 
+const EVENT_NAME_SET = new Set(EVENT_NAMES);
+const EVENT_PATH_LIMIT = 512;
+const EVENT_SESSION = /^[0-9a-f]{16}$/;
+const EVENT_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
+const EVENT_PROP_KEY = /^[a-z][a-z0-9_]{0,39}$/i;
+// A prop key a visitor's own data would travel under (an address, a query, a
+// session, an agent, a checkout reference): dropped, never stored.
+const EVENT_UNSAFE_KEY = /(?:^|_)(?:url|uri|href|link|query|search|qs|fragment|hash|email|e_mail|mail|phone|address|ip|ua|user_?agent|cookie|token|password|secret|session|sid|uid|user|visitor|fingerprint|attempt|ref)(?:$|_)/i;
+const EVENT_PROPS_LIMIT = 1024;
+const EVENT_PROP_COUNT = 20;
+// Names only the Worker's own code writes (a provider checkout, a verified
+// payment, a paid task's transitions): a browser can send anything.
+const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "paid_task", "checkout_started", "checkout_completed", "checkout_expired", "payment_failed"]);
+
+export function isEventName(name) {
+  return typeof name === "string" && EVENT_NAME_SET.has(name);
+}
+
+/** One row's id: "evt_" and 16 lowercase hex characters. */
 function eventId() {
-  const bytes = crypto.getRandomValues(new Uint8Array(8));
-  return "evt_" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return "evt_" + Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** The page's path only: an address, a query string or a fragment never reaches the row. */
+function eventPath(value) {
+  if (typeof value !== "string") return "";
+  const text = value.trim();
+  if (!text.startsWith("/") || text.startsWith("//")) return "";
+  const cut = text.search(/[?#]/);
+  const path = (cut === -1 ? text : text.slice(0, cut)).replace(/[\u0000-\u001f\u007f]/g, "");
+  return path.length > EVENT_PATH_LIMIT ? "" : path;
+}
+
+function eventTs(value, now) {
+  if (value === undefined || value === null || value === "") return new Date(now).toISOString();
+  if (typeof value !== "string" || !EVENT_ISO.test(value)) return "";
+  const ms = Date.parse(value);
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : "";
+}
+
+function eventSession(value) {
+  if (value === undefined || value === null || value === "") return "";
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  return EVENT_SESSION.test(text) ? text : null;
+}
+
+/** A prop value that would carry an address, a query string or an identifier. */
+function unsafePropValue(value) {
+  if (value.length > 120) return true;
+  if (/^(?:[a-z][a-z0-9+.-]*:|mailto:|tel:|data:|javascript:)/i.test(value)) return true;
+  if (value.startsWith("//") || value.includes("?")) return true;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+/** The props a row may keep: a few short scalars, never what the visitor gave. */
+function eventProps(value) {
+  let source = value;
+  if (typeof source === "string") {
+    try { source = JSON.parse(source); } catch { return {}; }
+  }
+  if (!source || typeof source !== "object" || Array.isArray(source)) return {};
+  const props = {};
+  let count = 0;
+  for (const [key, raw] of Object.entries(source)) {
+    if (count >= EVENT_PROP_COUNT) break;
+    if (!EVENT_PROP_KEY.test(key) || EVENT_UNSAFE_KEY.test(key)) continue;
+    let kept;
+    if (typeof raw === "string") {
+      const text = raw.trim();
+      if (!text || unsafePropValue(text)) continue;
+      kept = text;
+    } else if (typeof raw === "number") {
+      if (!Number.isFinite(raw)) continue;
+      kept = raw;
+    } else if (typeof raw === "boolean") {
+      kept = raw;
+    } else {
+      continue;
+    }
+    props[key] = kept;
+    count += 1;
+    if (JSON.stringify(props).length > EVENT_PROPS_LIMIT) {
+      delete props[key];
+      break;
+    }
+  }
+  return props;
+}
+
+/** One event body as the contract defines it: the seven names only, a path, a time, a visit and safe props. */
+export function normalizeSiteEvent(input, now = Date.now()) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) {
+    return { ok: false, code: "invalid_event", error: "invalid_event" };
+  }
+  const name = typeof input.name === "string" ? input.name.trim() : "";
+  if (!isEventName(name)) {
+    return { ok: false, code: "unknown_event", error: `unknown_event:${name || "missing"}` };
+  }
+  const path = eventPath(input.path);
+  if (!path) return { ok: false, code: "invalid_path", error: "invalid_path" };
+  const ts = eventTs(input.ts ?? input.at, now);
+  if (!ts) return { ok: false, code: "invalid_ts", error: "invalid_ts" };
+  const session = eventSession(input.session ?? input.sid);
+  if (session === null) return { ok: false, code: "invalid_session", error: "invalid_session" };
+  return { ok: true, event: { name, ts, path, session, props: eventProps(input.props) } };
+}
+
+export const validateSiteEvent = normalizeSiteEvent;
+
+/**
+ * Write one normalized event. With a D1 binding this is the only store: no
+ * bucket fallback, and an insert failure is an error. Without D1 the route
+ * falls back to EVENTS_BUCKET, but says so with the explicit site_db_unbound
+ * code instead of reporting success.
+ */
+export async function writeSiteEvent(env, event, now = Date.now()) {
+  const id = eventId();
+  const occurredAt = new Date(now).toISOString();
+  const props = JSON.stringify(event.props ?? {});
+  if (env?.DB) {
+    try {
+      await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(id, event.name, event.path, props, occurredAt, event.session || "")
+        .run();
+    } catch (error) {
+      console.error(`site-events-insert-failed:${error?.name ?? "Error"}`);
+      return { ok: false, code: "storage_unavailable", error: "storage_unavailable", status: 503 };
+    }
+    return { ok: true, id, stored: "d1" };
+  }
+  if (env?.EVENTS_BUCKET) {
+    try {
+      await env.EVENTS_BUCKET.put(`events/${id}.json`, JSON.stringify({
+        id,
+        name: event.name,
+        path: event.path,
+        props,
+        occurred_at: occurredAt,
+        sid: event.session || "",
+        environment: env.SHIPSITE_ENVIRONMENT ?? "unknown",
+      }), { httpMetadata: { contentType: "application/json" } });
+    } catch (error) {
+      console.error(`site-events-bucket-failed:${error?.name ?? "Error"}`);
+      return { ok: false, code: "storage_unavailable", error: "storage_unavailable", status: 503 };
+    }
+    return { ok: false, code: "site_db_unbound", error: "site_db_unbound", status: 202, stored: "bucket", id };
+  }
+  return { ok: false, code: "events_storage_unbound", error: "events_storage_unbound", status: 503 };
+}
+
+/**
+ * Read the latest events by name and time window. Fields returned: name, ts
+ * (occurred_at), path and session (sid), plus id and safe props. A missing D1
+ * binding is the explicit site_db_unbound error, never an empty success.
+ */
+export async function readSiteEvents(env, options = {}) {
+  if (!env?.DB) return { ok: false, code: "site_db_unbound", error: "site_db_unbound", status: 503 };
+  const name = options.name === undefined || options.name === null ? "" : String(options.name).trim();
+  if (name && !isEventName(name)) return { ok: false, code: "unknown_event", error: `unknown_event:${name}`, status: 422 };
+  const clauses = [];
+  const binds = [];
+  if (name) {
+    clauses.push("name = ?");
+    binds.push(name);
+  }
+  const sinceValue = options.since;
+  if (sinceValue !== undefined && sinceValue !== null && sinceValue !== "") {
+    const since = eventTs(sinceValue, Date.now());
+    if (!since) return { ok: false, code: "invalid_ts", error: "invalid_ts", status: 400 };
+    clauses.push("occurred_at >= ?");
+    binds.push(since);
+  }
+  const untilValue = options.until;
+  if (untilValue !== undefined && untilValue !== null && untilValue !== "") {
+    const until = eventTs(untilValue, Date.now());
+    if (!until) return { ok: false, code: "invalid_ts", error: "invalid_ts", status: 400 };
+    clauses.push("occurred_at <= ?");
+    binds.push(until);
+  }
+  const limit = Math.min(200, Math.max(1, Number(options.limit) || 50));
+  const sql = `SELECT id, name, path, props, occurred_at, sid FROM shipsite_events${clauses.length ? ` WHERE ${clauses.join(" AND ")}` : ""} ORDER BY occurred_at DESC LIMIT ?`;
+  try {
+    const rows = await env.DB.prepare(sql).bind(...binds, limit).all();
+    return {
+      ok: true,
+      events: (rows.results ?? []).map((row) => ({
+        id: row.id,
+        name: row.name,
+        ts: row.occurred_at,
+        path: row.path,
+        session: row.sid ?? "",
+        props: eventProps(row.props),
+      })),
+    };
+  } catch (error) {
+    console.error(`site-events-read-failed:${error?.name ?? "Error"}`);
+    return { ok: false, code: "storage_unavailable", error: "storage_unavailable", status: 503 };
+  }
 }
 
 async function siteEvents(request, env) {
-  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (request.method === "GET" || request.method === "HEAD") {
+    const url = new URL(request.url);
+    const result = await readSiteEvents(env, {
+      name: url.searchParams.get("name") ?? undefined,
+      since: url.searchParams.get("since") ?? undefined,
+      until: url.searchParams.get("until") ?? undefined,
+      limit: url.searchParams.get("limit") ?? undefined,
+    });
+    if (!result.ok) return json({ ok: false, code: result.code, error: result.error }, result.status ?? 503);
+    return json({ ok: true, events: result.events });
+  }
+  if (request.method !== "POST") return json({ ok: false, code: "method_not_allowed", error: "method_not_allowed" }, 405);
   if (rateLimited(`events:${clientIp(request)}`, 120, 60 * 1000)) {
-    return json({ error: "rate_limited" }, 429);
+    return json({ ok: false, code: "rate_limited", error: "rate_limited" }, 429);
   }
   let body = {};
   try {
     body = await request.json();
   } catch {
-    return json({ error: "invalid_json" }, 400);
+    return json({ ok: false, code: "invalid_json", error: "invalid_json" }, 400);
   }
-  const name = typeof body.name === "string" ? body.name : "";
-  if (!EVENT_NAMES.has(name)) return json({ error: "unknown_event" }, 422);
-  const path = typeof body.path === "string" ? body.path : "/";
-  const props =
-    body.props && typeof body.props === "object" && !Array.isArray(body.props) ? body.props : {};
-  const sid = typeof body.sid === "string" ? body.sid : null;
-  const row = {
-    id: eventId(),
-    name,
-    path,
-    props: JSON.stringify(props),
-    occurred_at: new Date().toISOString(),
-    sid,
-  };
-  if (env.DB) {
-    // The shipsite_events table (migrations/0002_shipsite_events.sql) once a
-    // D1 is bound; the account's D1 limit was reached when this site was built.
-    await env.DB
-      .prepare(
-        "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)"
-      )
-      .bind(row.id, row.name, row.path, row.props, row.occurred_at, row.sid)
-      .run();
-  } else if (env.EVENTS_BUCKET) {
-    // Until then the site's own R2 bucket records one JSON object per event,
-    // keyed by its id, so no visit or key action is lost.
-    await env.EVENTS_BUCKET.put(
-      `events/${row.id}.json`,
-      JSON.stringify({ ...row, environment: env.SHIPSITE_ENVIRONMENT ?? "unknown" }),
-      { httpMetadata: { contentType: "application/json" } }
-    );
-  } else {
-    return json({ error: "events_not_configured" }, 503);
+  const normalized = normalizeSiteEvent(body);
+  if (!normalized.ok) {
+    const status = normalized.code === "unknown_event" ? 422 : 400;
+    return json({ ok: false, code: normalized.code, error: normalized.error }, status);
   }
-  return json({ ok: true });
+  if (SERVER_ONLY_EVENTS.has(normalized.event.name)) {
+    return json({ ok: false, code: "server_only_event", error: "server_only_event" }, 400);
+  }
+  const written = await writeSiteEvent(env, normalized.event);
+  if (!written.ok) {
+    return json({
+      ok: false,
+      code: written.code,
+      error: written.error,
+      ...(written.stored ? { stored: written.stored } : {}),
+      ...(written.id ? { id: written.id } : {}),
+    }, written.status ?? 503);
+  }
+  return json({ ok: true, id: written.id, stored: written.stored });
 }
 
 // --- Router ----------------------------------------------------------------

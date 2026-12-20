@@ -14,10 +14,86 @@ import { pageView, track, trackSeen } from "../lib/shipsite-events";
 import { installShipsiteFunnel } from "../lib/shipsite-funnel";
 import { TOOL_FRAME, toolState, toolStep, type ToolRun, type ToolState } from "../lib/shipsite-steps";
 
+const EVENTS_ROUTE = "/api/_site/events";
+let eventFailureLogged = false;
+
+/** Whether a fetch or beacon target is this site's event route. */
+function isEventRoute(url: unknown): boolean {
+  try {
+    const href = typeof url === "string" || url instanceof URL ? String(url) : (url as { url?: string } | null)?.url;
+    if (!href) return false;
+    return new URL(href, window.location.href).pathname === EVENTS_ROUTE;
+  } catch {
+    return false;
+  }
+}
+
+/** A visible marker on <html> and a console line: an event the route refused is never a silent drop. */
+function markEventReport(ok: boolean, detail = ""): void {
+  const root = document.documentElement;
+  root.setAttribute("data-shipsite-events-status", ok ? "ok" : "failed");
+  if (ok) {
+    if (!root.hasAttribute("data-shipsite-events-failed")) root.removeAttribute("data-shipsite-events-error");
+    return;
+  }
+  root.setAttribute("data-shipsite-events-failed", "1");
+  root.setAttribute("data-shipsite-events-error", detail || "unknown");
+  if (!eventFailureLogged) {
+    eventFailureLogged = true;
+    console.error(`[shipsite] event reporting failed: ${detail || "unknown"}`);
+  }
+}
+
+/**
+ * The kit posts with fetch (a beacon cannot report its HTTP answer), and a refused or failed post is marked on
+ * <html> (data-shipsite-events-failed / data-shipsite-events-error) beside the console line, never swallowed.
+ */
+function watchEventReports(): void {
+  const w = window as any;
+  if (w.__shipsiteEventReportsWatched) return;
+  w.__shipsiteEventReportsWatched = true;
+  const originalFetch = w.fetch;
+  if (typeof originalFetch === "function") {
+    try {
+      w.fetch = function (input: RequestInfo | URL, init?: RequestInit) {
+        const request = originalFetch.apply(this, arguments);
+        if (!isEventRoute(input)) return request;
+        return Promise.resolve(request).then(
+          (response: Response) => {
+            if (response.ok) markEventReport(true);
+            else markEventReport(false, `http_${response.status}`);
+            return response;
+          },
+          (error: unknown) => {
+            markEventReport(false, "network");
+            throw error;
+          },
+        );
+      };
+    } catch {
+      // the page keeps its own fetch
+    }
+  }
+  const nav = w.navigator;
+  const originalBeacon = nav?.sendBeacon;
+  if (typeof originalBeacon === "function") {
+    try {
+      nav.sendBeacon = function (url: string | URL, data?: BodyInit | null) {
+        // Keep the event on the keepalive fetch whose status can be read; every other beacon is untouched.
+        if (isEventRoute(url)) return false;
+        return originalBeacon.call(nav, url, data);
+      };
+    } catch {
+      // the page keeps its own beacon
+    }
+  }
+}
+
 function watch(): void {
   const w = window as any;
   if (w.__shipsiteKit) return;
   w.__shipsiteKit = true;
+  watchEventReports();
   const runs = new WeakMap<Element, ToolRun>();
   const states = new WeakMap<Element, ToolState>();
   const read = (frame: Element) => {

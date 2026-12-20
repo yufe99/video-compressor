@@ -3,6 +3,73 @@
   "description": "Video Compressor pricing: Free $0 with 5 compressions a month at 720p and a small watermark, and Pro at $4.99 a month or $39 a year — 200 compressions a month on monthly billing, unlimited on yearly. Every plan runs in your browser — nothing is uploaded.",
   "route": "/pricing/",
   "frozen": true,
+  "plans": [
+    {
+      "id": "free",
+      "tierId": "free",
+      "name": "Free",
+      "amount": 0,
+      "amountMinor": 0,
+      "currency": "USD",
+      "period": "forever",
+      "billingInterval": null,
+      "checkoutPlan": null,
+      "checkoutPath": null,
+      "entitlements": {
+        "compressionsPerMonth": 5,
+        "unlimitedCompressions": false,
+        "filesPerRun": 1,
+        "maxResolution": "720p",
+        "maxClipMinutes": 5,
+        "customTargetSize": false,
+        "watermark": true
+      }
+    },
+    {
+      "id": "pro-monthly",
+      "tierId": "pro-monthly",
+      "productId": "pro",
+      "name": "Pro Monthly",
+      "amount": 4.99,
+      "amountMinor": 499,
+      "currency": "USD",
+      "period": "monthly",
+      "billingInterval": "month",
+      "checkoutPlan": "monthly",
+      "checkoutPath": "/api/pay/checkout?plan=monthly",
+      "entitlements": {
+        "compressionsPerMonth": 200,
+        "unlimitedCompressions": false,
+        "filesPerRun": 5,
+        "maxResolution": "4K",
+        "maxClipMinutes": 15,
+        "customTargetSize": true,
+        "watermark": false
+      }
+    },
+    {
+      "id": "pro-yearly",
+      "tierId": "pro-yearly",
+      "productId": "pro",
+      "name": "Pro Yearly",
+      "amount": 39,
+      "amountMinor": 3900,
+      "currency": "USD",
+      "period": "yearly",
+      "billingInterval": "year",
+      "checkoutPlan": "annual",
+      "checkoutPath": "/api/pay/checkout?plan=annual",
+      "entitlements": {
+        "compressionsPerMonth": null,
+        "unlimitedCompressions": true,
+        "filesPerRun": 10,
+        "maxResolution": "4K",
+        "maxClipMinutes": 30,
+        "customTargetSize": true,
+        "watermark": false
+      }
+    }
+  ],
   "schema": {
     "@context": "https://schema.org",
     "@graph": [
