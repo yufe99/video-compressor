@@ -14,7 +14,7 @@ import type { NativeRouteProps } from "./registry";
 
 // The prices below are the ones content/pricing.json publishes, its
 // schema.org offers repeat, and the Waffo products charge: Free at $0, Pro
-// at $9 a month or $90 a year. Change them in all places together.
+// at $4.99 a month or $39 a year. Change them in all places together.
 const TIER_FREE = "free";
 const TIER_PRO = "pro";
 
@@ -115,27 +115,44 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   </a>
                 </PlanCard>
 
-                <PlanCard tierId={TIER_PRO} recommended>
-                  <h3>Pro</h3>
+                <PlanCard tierId="pro-monthly" recommended={false}>
+                  <h3>Pro Monthly</h3>
                   <p className="price">
-                    $9
+                    $4.99
                     <span className="per"> / month</span>
                   </p>
-                  <p className="tier-note">Or $90/year, billed once a year</p>
-                  <p className="tier-note">For people sending clips every week</p>
+                  <p className="tier-note">Billed monthly, cancel anytime</p>
                   <ul>
-                    <li>200 compressions a month, unlimited on the yearly plan</li>
-                    <li>Up to 5 videos in one run (10 on the yearly plan)</li>
-                    <li>Sources up to 4K and 15 minutes (30 on the yearly plan)</li>
+                    <li>200 compressions a month</li>
+                    <li>Up to 5 videos in one run</li>
+                    <li>Sources up to 4K and 15 minutes</li>
                     <li>Exact custom target size</li>
                     <li>No watermark</li>
                     <li>Priority email support</li>
                   </ul>
                   <a className="btn btn-primary" href="/api/pay/checkout?plan=monthly" data-shipsite-checkout data-product="monthly">
-                    Upgrade to Pro — $9/month
+                    Upgrade to Pro — $4.99/month
                   </a>
-                  <a className="btn btn-secondary" href="/api/pay/checkout?plan=annual" data-shipsite-checkout data-product="annual">
-                    Upgrade to Pro — $90/year
+                </PlanCard>
+
+                <PlanCard tierId="pro-yearly" recommended>
+                  <span className="tier-flag">Best value</span>
+                  <h3>Pro Yearly</h3>
+                  <p className="price">
+                    $39
+                    <span className="per"> / year</span>
+                  </p>
+                  <p className="tier-note">Billed once a year — about $3.25/month</p>
+                  <ul>
+                    <li>Unlimited compressions</li>
+                    <li>Up to 10 videos in one run</li>
+                    <li>Sources up to 4K and 30 minutes</li>
+                    <li>Exact custom target size</li>
+                    <li>No watermark</li>
+                    <li>Priority email support</li>
+                  </ul>
+                  <a className="btn btn-primary" href="/api/pay/checkout?plan=annual" data-shipsite-checkout data-product="annual">
+                    Upgrade to Pro — $39/year
                   </a>
                 </PlanCard>
 
