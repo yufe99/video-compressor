@@ -214,6 +214,34 @@
    "lastModified": "2026-12-09"
   },
   {
+   "path": "/mov-compressor/",
+   "contentKey": "mov-compressor",
+   "title": "MOV Compressor Online — Compress MOV to MP4 in Browser, No Upload",
+   "description": "Compress MOV videos from your phone or camera to a target size in your browser. Local encoding, MOV input, MP4 output, no upload.",
+   "index": true,
+   "canonical": "/mov-compressor/",
+   "navLabel": "MOV Compressor",
+   "role": "tool",
+   "routeArchetype": "article_guide",
+   "indexPolicy": "index",
+   "routeCompositionRequired": true,
+   "compositionIdOrTemplateFamily": "route:/mov-compressor/",
+   "coverageMode": "inherited_template",
+   "representativeScreenId": null,
+   "designIrHash": null,
+   "requiredStates": [
+    "ready"
+   ],
+   "requiredActions": [
+    "navigate_context",
+    "follow_contextual_cta"
+   ],
+   "copyContractRef": null,
+   "verdict": "not_applicable",
+   "publicExposure": true,
+   "lastModified": "2026-12-21"
+  },
+  {
    "path": "/voice-recorder/",
    "contentKey": "voice-recorder",
    "title": "Voice Recorder — Record Audio in Your Browser, Free",
