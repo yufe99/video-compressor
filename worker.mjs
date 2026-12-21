@@ -21,7 +21,7 @@
 // observable.
 const cspManifestCache = new WeakMap();
 
-import { handleApi } from "./backend/api.mjs";
+import { handleApi, readOrderRecord, writeOrderRecord } from "./backend/api.mjs";
 
 function loadCspManifest(env, requestUrl) {
   let cached = cspManifestCache.get(env.ASSETS);
@@ -136,8 +136,8 @@ export function cacheControlFor(pathname, status) {
 
 // --- POST /api/_site/events: the site's own measurement --------------------
 // The measurement kit (lib/shipsite-events.ts) reports one event as
-// {name, path, props, sid} with sendBeacon or a keepalive fetch. This route
-// keeps it in the D1 bound as DB, table shipsite_events
+// {name, path, props, sid} with sendBeacon or a keepalive fetch. A deployment
+// that binds DB keeps it in the table shipsite_events
 // (migrations/0002_shipsite_events.sql and the add-only migrations beside it),
 // one row per event, in exactly the contract's columns:
 //   id           "evt_" and 16 lowercase hex characters (never "evt_" from a
@@ -155,9 +155,11 @@ export function cacheControlFor(pathname, status) {
 // a payment a page reported is no payment (run_qa_checks posts
 // checkout_completed and expects that 400). A body that does not fit the
 // contract is refused before anything is written.
-// When the Worker binds no D1, this route returns null and falls through to
-// backend/api.mjs, whose EVENTS_BUCKET path keeps the event as one JSON object,
-// so no event is lost.
+// No environment binds D1 (this account's database quota is full), so a
+// request normally returns null here and falls through to backend/api.mjs,
+// whose EVENTS_BUCKET path keeps the event as one JSON object beside its
+// time-ordered index entry and answers ok. The D1 branch below runs only on a
+// deployment that binds DB, and no request fails for want of a database.
 const SITE_EVENTS_PATH = "/api/_site/events";
 const EVENT_NAME = /^[a-z][a-z0-9_]{1,39}$/;
 const EVENT_SID = /^[0-9a-f]{16}$/;
@@ -294,7 +296,7 @@ function rateLimited(key, now) {
   return seen.count > EVENT_MAX_PER_WINDOW;
 }
 
-/** POST /api/_site/events on D1, or null when this Worker binds no D1 (backend/api.mjs keeps the EVENTS_BUCKET path then). */
+/** POST /api/_site/events on D1, or null when this Worker binds no D1 so backend/api.mjs's R2 path stores it and answers ok. */
 async function handleSiteEvents(request, env) {
   if (!env.DB) return null;
   if (request.method !== "POST") return eventJson(405, { ok: false, error: "method_not_allowed" });
@@ -375,6 +377,60 @@ function payHex16() {
   return Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+// --- the Worker's own events ------------------------------------------------
+// purchase is written by this Worker's own code, once the grant is stored, with
+// an "evs_" id: one JSON object at events/<id>.json in the bucket bound as
+// EVENTS_BUCKET plus its time-ordered index entry at
+// event-index/<occurred_at>/<name>/<id>.json — the shape backend/api.mjs writes
+// and reads for /api/_site/events, so the owner's funnel reads both in one
+// place. The shipsite_events table answers only on a deployment that binds DB;
+// no environment needs one, and none is created for this site.
+const EVENT_RECORD_PREFIX = "events/";
+const EVENT_INDEX_PREFIX = "event-index/";
+
+async function writeServerEvent(env, name, path, props, occurredAt) {
+  const id = `evs_${payHex16()}`;
+  const text = JSON.stringify(props ?? {});
+  if (env.EVENTS_BUCKET) {
+    const record = JSON.stringify({
+      id,
+      name,
+      path,
+      props: text,
+      occurred_at: occurredAt,
+      sid: "",
+      environment: env.SHIPSITE_ENVIRONMENT ?? "unknown",
+    });
+    try {
+      await env.EVENTS_BUCKET.put(`${EVENT_RECORD_PREFIX}${id}.json`, record, { httpMetadata: { contentType: "application/json" } });
+    } catch (error) {
+      console.error(`site-event-write-failed:${error?.name ?? "Error"}`);
+      return { ok: false, id: null, stored: null };
+    }
+    // The index entry is what makes a time window one listing; the event is
+    // already stored by id, so a failed index write is logged, never an error.
+    try {
+      await env.EVENTS_BUCKET.put(`${EVENT_INDEX_PREFIX}${occurredAt}/${name}/${id}.json`, record, { httpMetadata: { contentType: "application/json" } });
+    } catch (error) {
+      console.error(`site-event-index-failed:${error?.name ?? "Error"}`);
+    }
+    return { ok: true, id, stored: "r2" };
+  }
+  if (env.DB) {
+    try {
+      await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(id, name, path, text, occurredAt, "")
+        .run();
+      return { ok: true, id, stored: "d1" };
+    } catch (error) {
+      console.error(`site-event-insert-failed:${error?.name ?? "Error"}`);
+      return { ok: false, id: null, stored: null };
+    }
+  }
+  console.error("site-event-store-unbound");
+  return { ok: false, id: null, stored: null };
+}
+
 /** One plan as the server prices it: the pricing page's own numbers. */
 function paySummary(plan) {
   return {
@@ -415,25 +471,29 @@ function payWantsBrowser(request) {
   return accept.includes("text/html") && !accept.includes("application/json");
 }
 
-/** What a test order needs and this Worker does not have: D1 for the purchase row, R2 for the order and the grant. */
+/**
+ * What a test order needs and this Worker does not have: the R2 bucket bound as
+ * CONTACT_BUCKET keeps the order record and the Pro grant. No D1 database is
+ * required anywhere on this site (the account's quota is full): the purchase
+ * event goes to the bucket bound as EVENTS_BUCKET, the store /api/_site/events
+ * writes to, and a missing event store is reported in the receipt's warnings
+ * rather than blocking the grant.
+ */
 function payStorageMissing(env) {
-  const missing = [];
-  if (!env.DB) missing.push("DB");
-  if (!env.CONTACT_BUCKET) missing.push("CONTACT_BUCKET");
-  return missing;
+  return env.CONTACT_BUCKET ? [] : ["CONTACT_BUCKET"];
 }
 
 function payStorageError(env) {
   const missing = payStorageMissing(env);
   if (!missing.length) return null;
-  const code = missing.includes("DB") ? "site_db_unbound" : "site_storage_unbound";
+  const code = "site_storage_unbound";
   return payJson(503, {
     ok: false,
     code,
     error: code,
     missing,
     test: true,
-    hint: `A test order writes a purchase row to D1 (binding DB, table shipsite_events) and the order plus the Pro grant to the R2 bucket bound as CONTACT_BUCKET. Bind ${missing.join(", ")}.`,
+    hint: `A test order writes the order record (orders/<id>.json) and the Pro grant to the R2 bucket bound as CONTACT_BUCKET. Bind ${missing.join(", ")}; no D1 database is needed.`,
   });
 }
 
@@ -449,11 +509,18 @@ function payProviderBindings(env) {
   return { provider: "waffo", environment, keyName, storeName, missing, connected: missing.length === 0 };
 }
 
-const payOrderKey = (id) => `pay/test-orders/${id}.json`;
+// Test orders written before the move to backend/api.mjs's order records
+// (orders/<id>.json in CONTACT_BUCKET, the file the webhook reads) still
+// answer from here.
+const payOrderLegacyKey = (id) => `pay/test-orders/${id}.json`;
 
 async function payOrderRead(env, id) {
   try {
-    const object = await env.CONTACT_BUCKET.get(payOrderKey(id));
+    const found = await readOrderRecord(env, id);
+    if (found.ok && found.order) return found.order;
+  } catch { /* falls through to the older key */ }
+  try {
+    const object = await env.CONTACT_BUCKET.get(payOrderLegacyKey(id));
     if (!object) return null;
     const order = JSON.parse(await object.text());
     return order && typeof order === "object" ? order : null;
@@ -590,10 +657,12 @@ async function payTestCheckout(env, plan, url, complete) {
     environment: String(env.SHIPSITE_ENVIRONMENT ?? "unknown"),
     created_at: createdAt,
   };
-  try {
-    await env.CONTACT_BUCKET.put(payOrderKey(id), JSON.stringify(order), { httpMetadata: { contentType: "application/json" } });
-  } catch (error) {
-    console.error(`pay-test-order-failed:${error?.name ?? "Error"}`);
+  // The order record backend/api.mjs's webhook and reconcile read back
+  // (orders/<id>.json in CONTACT_BUCKET), so one order is readable across the
+  // whole checkout flow with no database bound.
+  const opened = await writeOrderRecord(env, order);
+  if (!opened.ok) {
+    console.error(`pay-test-order-failed:${opened.error}`);
     return payJson(503, { ok: false, code: "storage_unavailable", error: "storage_unavailable", test: true, plan: summary });
   }
   if (complete) return payTestCredit(env, order);
@@ -624,7 +693,7 @@ async function payTestCredit(env, order) {
   const proUntil = now + plan.days * 24 * 3600 * 1000;
   const creditedAt = new Date(now).toISOString();
   const warnings = [];
-  const stored = { db: false, purchase_event: null, order: payOrderKey(order.id), user: null };
+  const stored = { db: false, events: null, purchase_event: null, order: null, user: null };
   const buyer = String(order.buyer || PAY_TEST_BUYER).toLowerCase();
   const userKey = `users/${encodeURIComponent(buyer)}.json`;
   const existing = await payUserRead(env, userKey);
@@ -650,24 +719,28 @@ async function payTestCredit(env, order) {
     console.error(`pay-test-grant-failed:${error?.name ?? "Error"}`);
     warnings.push("entitlement_not_stored");
   }
-  // The purchase row the funnel reads: the Worker's own write, "evs_" id.
-  const purchaseId = `evs_${payHex16()}`;
-  const props = JSON.stringify({ plan: plan.plan, tier: plan.tier, amount_minor: plan.amountMinor, currency: plan.currency, test: true, order: order.id });
-  try {
-    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(purchaseId, "purchase", "/pricing/", props, creditedAt, "")
-      .run();
-    stored.db = true;
-    stored.purchase_event = purchaseId;
-  } catch (error) {
-    console.error(`pay-test-purchase-failed:${error?.name ?? "Error"}`);
+  // The purchase row the funnel reads: the Worker's own write, an "evs_" id,
+  // into the store /api/_site/events uses (EVENTS_BUCKET with no D1 bound).
+  const purchase = await writeServerEvent(env, "purchase", "/pricing/", {
+    plan: plan.plan,
+    tier: plan.tier,
+    amount_minor: plan.amountMinor,
+    currency: plan.currency,
+    test: true,
+    order: order.id,
+  }, creditedAt);
+  if (purchase.ok) {
+    stored.events = purchase.stored;
+    stored.purchase_event = purchase.id;
+  } else {
+    console.error("pay-test-purchase-failed:not_stored");
     warnings.push("purchase_event_not_stored");
   }
   const credited = { ...order, status: "credited", credited_at: creditedAt, pro_until: proUntil };
-  try {
-    await env.CONTACT_BUCKET.put(payOrderKey(order.id), JSON.stringify(credited), { httpMetadata: { contentType: "application/json" } });
-  } catch (error) {
-    console.error(`pay-test-order-update-failed:${error?.name ?? "Error"}`);
+  const storedOrder = await writeOrderRecord(env, credited);
+  if (storedOrder.ok) stored.order = `orders/${order.id}.json`;
+  else {
+    console.error(`pay-test-order-update-failed:${storedOrder.error}`);
     warnings.push("order_not_updated");
   }
   return payJson(200, {
