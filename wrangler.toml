@@ -38,39 +38,23 @@ enabled = true
 [env.preview.version_metadata]
 binding = "CF_VERSION_METADATA"
 
-# R2 keeps what this site does not put in D1: contact messages (one JSON
-# object per message, /api/_site/contact), sign-in users and monthly usage
-# (users/…, usage/…, backend/api.mjs). The event store is not in R2: it is the
-# D1 bound as DB below, table shipsite_events (migrations/0002, 0003 and
-# 0004), and the events bucket further down is only the fallback
-# backend/api.mjs uses when an environment binds no D1.
+# R2 is this site's only store: contact messages (one JSON object per message,
+# /api/_site/contact), sign-in users and monthly usage (users/…, usage/…,
+# backend/api.mjs), and the events and order records described below. No D1
+# database is bound in any environment — this account's D1 quota is full
+# (10/10) — so a deployment never asks the deploy agent to find or create one.
 [[env.preview.r2_buckets]]
 binding = "CONTACT_BUCKET"
 bucket_name = "video-compressor-contact"
 
-# Fallback only. /api/_site/events writes its rows into the D1 bound as DB
-# below, in preview and in production alike; this bucket is written only when
-# an environment binds no D1 (backend/api.mjs's EVENTS_BUCKET path then keeps
-# one JSON object per event). It stays separate from production's bucket so a
-# preview-only write can never reach visitor data.
+# The event store. With no D1 bound, /api/_site/events keeps one JSON object
+# per event here through backend/api.mjs's EVENTS_BUCKET path, and the order
+# record the paid funnel reads is written to CONTACT_BUCKET beside the Pro
+# grant. It stays separate from production's bucket so a preview-only write
+# can never reach visitor data.
 [[env.preview.r2_buckets]]
 binding = "EVENTS_BUCKET"
 bucket_name = "video-compressor-events"
-
-# The site's event store, bound in this environment and in production alike:
-# POST /api/_site/events keeps every reported event in the shipsite_events
-# table of this D1, and the order record the paid funnel reads is
-# shipsite_orders beside it. migrations_dir replays migrations/0001-0004 in
-# order; every statement of 0004 is CREATE … IF NOT EXISTS, so a clean local
-# database and one that already stores events both apply the chain cleanly.
-# The all-zero id is a placeholder the deploy agent resolves to the account's
-# database named video-compressor-events (finding it first, else creating it);
-# there is never a second database id and never a second database.
-[[env.preview.d1_databases]]
-binding = "DB"
-database_name = "video-compressor-events"
-database_id = "00000000-0000-0000-0000-000000000000"
-migrations_dir = "migrations"
 
 [env.preview.vars]
 WAFFO_ENVIRONMENT = "test"
@@ -100,23 +84,14 @@ binding = "CF_VERSION_METADATA"
 binding = "CONTACT_BUCKET"
 bucket_name = "video-compressor-contact"
 
-# Fallback only, like preview's: the events route writes D1 rows whenever DB
-# is bound, which production below does.
+# The production event store, the same binding shape as preview's: one JSON
+# object per event (events/…) and the order records the paid funnel reads, so
+# Studio's data view reads production's rows and QA reads the preview's in the
+# same shape. No D1 is bound here either; nothing about this site requires a
+# database.
 [[env.production.r2_buckets]]
 binding = "EVENTS_BUCKET"
 bucket_name = "video-compressor-events-production"
-
-# The production event store: the same DB binding, database name, tables and
-# migrations_dir as preview, so Studio's data view reads production's
-# shipsite_events / shipsite_orders and QA reads the preview's in the same
-# shape. The all-zero id is the deploy agent's placeholder for the database
-# named video-compressor-events in the owner's account; there is no second
-# database.
-[[env.production.d1_databases]]
-binding = "DB"
-database_name = "video-compressor-events"
-database_id = "00000000-0000-0000-0000-000000000000"
-migrations_dir = "migrations"
 
 [env.production.vars]
 WAFFO_ENVIRONMENT = "prod"
