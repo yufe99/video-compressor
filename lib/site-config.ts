@@ -245,11 +245,39 @@ export function siteOrigin(): string {
   return `https://${siteConfig.domain}`;
 }
 
-/** Preview workers.dev builds must never look indexable. Production is the
- *  workflow's explicit NEXT_PUBLIC_BUILD_ENV=production compile, not a
- *  contract-domain heuristic. */
+/** The deployment this build belongs to, read from the environment rather than
+ *  written into the repository. SHIPSITE_ENVIRONMENT is the Worker's own flag,
+ *  set per environment in wrangler.toml ([env.production.vars] "production",
+ *  [env.preview.vars] "preview"); the build-time flags Next inlines are the
+ *  fallback. Anything unset or unrecognized is a preview, so a missing
+ *  variable can never make a preview indexable. Evaluated at build time, where
+ *  the exported HTML's robots meta and robots.txt are written. */
+export function siteEnvironment(): "production" | "preview" {
+  const raw = String(
+    process.env.SHIPSITE_ENVIRONMENT ?? process.env.NEXT_PUBLIC_SHIPSITE_ENVIRONMENT ?? process.env.NEXT_PUBLIC_BUILD_ENV ?? "",
+  )
+    .trim()
+    .toLowerCase();
+  return raw === "production" || raw === "prod" || raw === "live" ? "production" : "preview";
+}
+
+/** Preview deployments must never look indexable; production is the
+ *  environment flag, not a contract-domain heuristic. */
 export function isPreviewDeployment(): boolean {
-  return process.env.NEXT_PUBLIC_BUILD_ENV !== "production";
+  return siteEnvironment() !== "production";
+}
+
+/** The robots meta content a page carries, from the same flag: the whole
+ *  deployment is indexable in production and noindex in a preview, and a route
+ *  whose own contract says `index: false` stays out on every build. */
+export function robotsMetaContent(route?: { index?: boolean } | null): string {
+  return routeIsIndexable(route) ? "index, follow" : "noindex, nofollow";
+}
+
+/** Whether a page may be indexed here: the deployment's environment and the
+ *  route's own contract, both. */
+export function routeIsIndexable(route?: { index?: boolean } | null): boolean {
+  return Boolean(route && route.index !== false) && !isPreviewDeployment();
 }
 
 export function absoluteSiteUrl(path: string): string {
