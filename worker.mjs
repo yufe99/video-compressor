@@ -102,6 +102,22 @@ export function permanentRedirectStatus(status) {
   return status === 307 ? 308 : status;
 }
 
+// The deployment's search policy, in one place and read from the environment:
+// production pages are indexable, every preview (and any unset or unknown
+// environment) stays out of search. The header is set on the response rather
+// than trusted from the asset layer, so a static "noindex, nofollow" baked
+// into an older build cannot survive in production. Must stay
+// behavior-identical to siteEnvironment()/isPreviewDeployment() in
+// lib/site-config.ts, which write robots.txt and the pages' robots meta.
+export function robotsTagFor(env) {
+  const environment = String(env?.SHIPSITE_ENVIRONMENT ?? "").trim().toLowerCase();
+  return environment === "production" || environment === "prod" || environment === "live" ? "index, follow" : "noindex, nofollow";
+}
+
+export function robotsIndexable(env) {
+  return robotsTagFor(env) === "index, follow";
+}
+
 // Production only: the Worker's own workers.dev address answers 301 to the
 // site's production domain, same path and query, because canonical, sitemap,
 // robots.txt and og:url all use NEXT_PUBLIC_SITE_URL. The preview never
@@ -848,17 +864,23 @@ export default {
       const siteEvents = payResponse || url.pathname.replace(/\/+$/, "") !== SITE_EVENTS_PATH ? null : await handleSiteEvents(request, env);
       const apiResponse = payResponse ?? siteEvents ?? (await handleApi(request, env));
       const apiHeaders = new Headers(apiResponse.headers);
-      if (env.SHIPSITE_ENVIRONMENT === "preview") apiHeaders.set("X-Robots-Tag", "noindex, nofollow");
+      if (!robotsIndexable(env)) apiHeaders.set("X-Robots-Tag", "noindex, nofollow");
       return new Response(apiResponse.body, { status: apiResponse.status, headers: apiHeaders });
     }
     const response = await env.ASSETS.fetch(request);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(url.pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);
-    // A preview (any host that is not the site's production domain) keeps
-    // every page out of search: the header on every page and redirect.
-    if (env.SHIPSITE_ENVIRONMENT === "preview" && response.status < 400) {
-      headers.set("X-Robots-Tag", "noindex, nofollow");
+    // The search policy comes from the environment alone, and it replaces
+    // whatever the asset layer shipped: production pages are indexable
+    // (index, follow), a preview keeps every page and redirect out of search
+    // (noindex, nofollow). Setting it here is what removes a static
+    // "noindex, nofollow" that an older build wrote into dist/; a 4xx keeps no
+    // robots header at all.
+    if (response.status < 400) {
+      headers.set("X-Robots-Tag", robotsTagFor(env));
+    } else {
+      headers.delete("X-Robots-Tag");
     }
     // The assets layer answers a miss (404) with no Content-Type header at
     // all. Paired with the nosniff header this worker always sets, firefox
