@@ -1,7 +1,8 @@
 // The site's API surface (backend-contract.md). Every route answers honestly
 // for the environment it runs in: with no payment provider and no Google
 // credentials bound, paid and signed-in paths say so instead of pretending.
-// The contact form is the one route that must always work, so it stores in D1.
+// The contact form is the one route that must always work, so it stores in R2;
+// no route needs a D1 database (this account's D1 quota is full).
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -475,7 +476,8 @@ async function waffoCheckout(request, env) {
   const order = { id: orderId, email: session.email.toLowerCase(), plan: planKey,
     amount: WAFFO_PRODUCTS[planKey].amount, status: "pending", created_at: new Date().toISOString(),
     environment: mode.environment, test_mode: mode.test, source: mode.test ? "test" : "waffo" };
-  await r2Put(env, `waffo/orders/${orderId}.json`, order);
+  const opened = await writeOrderRecord(env, order);
+  if (!opened.ok) return json({ error: opened.error }, opened.status ?? 503);
   const sess = await waffoPost(env, "/v1/actions/checkout/create-session", {
     productId: setup.products[planKey], currency: "USD", buyerEmail: order.email,
     orderMerchantExternalId: orderId, metadata: { plan: planKey, email: order.email, environment: mode.environment },
@@ -484,7 +486,8 @@ async function waffoCheckout(request, env) {
   const checkoutUrl = d && (d.checkoutUrl || (d.session && d.session.checkoutUrl));
   if (sess.status >= 300 || !checkoutUrl) return json({ error: "checkout_failed", http_status: sess.status, response: sess.data }, 502);
   order.waffo_session_id = d.sessionId || null;
-  await r2Put(env, `waffo/orders/${orderId}.json`, order);
+  const updated = await writeOrderRecord(env, order);
+  if (!updated.ok) console.error(`waffo-order-update-failed:${updated.error}`);
   return json({ checkout_url: checkoutUrl, order_id: orderId, plan: planKey, environment: mode.environment, test_mode: mode.test });
 }
 
@@ -530,7 +533,11 @@ async function waffoWebhook(request, env) {
     if (await r2Json(env, dedupKey).catch(() => null)) return done("duplicate");
     await r2Put(env, dedupKey, { at: new Date().toISOString(), type });
   }
-  let order = externalId ? await r2Json(env, `waffo/orders/${externalId}.json`).catch(() => null) : null;
+  let order = null;
+  if (externalId) {
+    const found = await readOrderRecord(env, externalId);
+    order = found.ok ? found.order : null;
+  }
   if (order?.status === "credited" && !["subscription.renewed","subscription.recovered"].includes(type)) return done("already_credited");
   const meta = d.orderMetadata || d.metadata || {};
   const email = (order?.email || d.buyerEmail || meta.email || "").toLowerCase();
@@ -551,7 +558,8 @@ async function waffoWebhook(request, env) {
   user.updated_at = new Date().toISOString();
   await r2Put(env, userKey(email), user);
   if (order) { order.status = "credited"; order.credited_at = new Date().toISOString();
-    await r2Put(env, `waffo/orders/${order.id}.json`, order); }
+    const stored = await writeOrderRecord(env, order);
+    if (!stored.ok) console.error(`waffo-order-credit-failed:${stored.error}`); }
   return done("credited", { plan: planKey, pro_until: user.pro_until, environment: hookEnv, source: user.pro_source });
 }
 
@@ -587,6 +595,52 @@ async function waffoReconcile(request, env) {
   return json({ ok: true, upgraded: true, plan: "pro", tier: planKey, billing_period: planKey, waffo_plan: planKey, pro_until: user.pro_until, environment: mode.environment, status: best.status });
 }
 
+// --- Order records (R2, no database) ---------------------------------------
+// One JSON object per order in the R2 bucket bound as CONTACT_BUCKET, under
+// orders/: the Waffo checkout below opens an order there and the verified
+// webhook reads it back, and the Worker's own paid routes (worker.mjs) use the
+// same helpers, so one order is readable across the whole checkout flow with no
+// database bound. An order written before the store moved still answers from
+// the older waffo/orders/ prefix, so nothing already recorded is lost.
+export const ORDER_PREFIX = "orders/";
+const ORDER_LEGACY_PREFIX = "waffo/orders/";
+const ORDER_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
+
+const orderKey = (id) => `${ORDER_PREFIX}${id}.json`;
+
+/** Write one order (pending, then credited) as orders/<id>.json. */
+export async function writeOrderRecord(env, order) {
+  const id = typeof order?.id === "string" ? order.id.trim() : "";
+  if (!ORDER_ID.test(id)) return { ok: false, code: "invalid_order_id", error: "invalid_order_id", status: 400 };
+  if (!env?.CONTACT_BUCKET) return { ok: false, code: "orders_storage_unbound", error: "orders_storage_unbound", status: 503 };
+  try {
+    await env.CONTACT_BUCKET.put(orderKey(id), JSON.stringify(order), { httpMetadata: { contentType: "application/json" } });
+  } catch (error) {
+    console.error(`order-record-write-failed:${error?.name ?? "Error"}`);
+    return { ok: false, code: "storage_unavailable", error: "storage_unavailable", status: 503 };
+  }
+  return { ok: true, id, stored: "r2" };
+}
+
+/** The order as it was last written, or { ok: true, order: null } when there is none. */
+export async function readOrderRecord(env, id) {
+  const key = typeof id === "string" ? id.trim() : "";
+  if (!ORDER_ID.test(key)) return { ok: false, code: "invalid_order_id", error: "invalid_order_id", status: 400 };
+  if (!env?.CONTACT_BUCKET) return { ok: false, code: "orders_storage_unbound", error: "orders_storage_unbound", status: 503 };
+  for (const objectKey of [orderKey(key), `${ORDER_LEGACY_PREFIX}${key}.json`]) {
+    try {
+      const object = await env.CONTACT_BUCKET.get(objectKey);
+      if (!object) continue;
+      const order = JSON.parse(await object.text());
+      if (order && typeof order === "object") return { ok: true, order, stored: objectKey === orderKey(key) ? "r2" : "legacy" };
+    } catch (error) {
+      console.error(`order-record-read-failed:${error?.name ?? "Error"}`);
+      return { ok: false, code: "storage_unavailable", error: "storage_unavailable", status: 503 };
+    }
+  }
+  return { ok: true, order: null };
+}
+
 // --- Payments -------------------------------------------------------------
 async function payStatus(env) {
   const mode = waffoMode(env);
@@ -609,16 +663,23 @@ async function payPlan() {
 }
 
 // --- Events (owner-accounts.md "Events") ------------------------------------
-// The site's event contract: exactly these seven names are stored in
-// shipsite_events (migrations/0002_shipsite_events.sql). A browser's page_view,
-// task_start, task_complete, paywall_shown, cta_click and checkout_start are
-// written by the page; purchase is written only by the Worker's own payment
-// code. Every event is normalized before it is written, and an unknown name or
-// a malformed field is refused with a code the caller can diagnose.
+// The site's event contract: the plan's page events are stored as one JSON
+// object per event in the R2 bucket bound as EVENTS_BUCKET, and in
+// shipsite_events (migrations/0002_shipsite_events.sql) when a Worker also
+// binds D1. No environment needs D1: this account's database quota is full, so
+// the bucket is the store a deployment relies on. A browser's page_view,
+// task_start, task_complete, task_error, export, tool_job, paywall_shown,
+// cta_click and checkout_start are written by the page; purchase is written
+// only by the Worker's own payment code. Every event is normalized before it
+// is written, and an unknown name or a malformed field is refused with a code
+// the caller can diagnose.
 export const EVENT_NAMES = Object.freeze([
   "page_view",
   "task_start",
   "task_complete",
+  "task_error",
+  "export",
+  "tool_job",
   "paywall_shown",
   "cta_click",
   "checkout_start",
@@ -638,6 +699,19 @@ const EVENT_PROP_COUNT = 20;
 // Names only the Worker's own code writes (a provider checkout, a verified
 // payment, a paid task's transitions): a browser can send anything.
 const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "paid_task", "checkout_started", "checkout_completed", "checkout_expired", "payment_failed"]);
+// The event store without D1: one JSON object per event at events/<id>.json
+// (the key an earlier version already wrote) plus one time-ordered index entry
+// at event-index/<occurred_at>/<name>/<id>.json, so a window query lists keys
+// instead of reading every stored event. migrations/… records in the bucket
+// itself that events live in R2 because no database is bound.
+const EVENT_ID_RE = /^evt_[0-9a-f]{16}$/;
+const EVENT_NAME_SHAPE = /^[a-z][a-z0-9_]{1,39}$/;
+const EVENT_RECORD_PREFIX = "events/";
+const EVENT_INDEX_PREFIX = "event-index/";
+const EVENT_INDEX_PAGE = 1000;
+const EVENT_INDEX_SCAN_LIMIT = 5000;
+const EVENT_WINDOW_DAYS = 90;
+const EVENT_MIGRATION_KEY = "migrations/site_events_r2.json";
 
 export function isEventName(name) {
   return typeof name === "string" && EVENT_NAME_SET.has(name);
@@ -735,11 +809,56 @@ export function normalizeSiteEvent(input, now = Date.now()) {
 
 export const validateSiteEvent = normalizeSiteEvent;
 
+/** The one record shape an event has in the bucket (the D1 table's columns). */
+function eventRecord(env, id, event, props, occurredAt) {
+  return {
+    id,
+    name: event.name,
+    path: event.path,
+    props,
+    occurred_at: occurredAt,
+    sid: event.session || "",
+    environment: env.SHIPSITE_ENVIRONMENT ?? "unknown",
+  };
+}
+
+/** The index entry's key: its order is the event's order in time, its parts name the event. */
+function eventIndexKey(occurredAt, name, id) {
+  return `${EVENT_INDEX_PREFIX}${occurredAt}/${name}/${id}.json`;
+}
+
 /**
- * Write one normalized event. With a D1 binding this is the only store: no
- * bucket fallback, and an insert failure is an error. Without D1 the route
- * falls back to EVENTS_BUCKET, but says so with the explicit site_db_unbound
- * code instead of reporting success.
+ * Record once per isolate that this environment stores events in R2 because no
+ * D1 database is bound (the account's quota is full): migrations/… in the same
+ * bucket, beside the events, never a database the account cannot create. A
+ * failure here never fails an event.
+ */
+let eventStoreMigrationChecked = false;
+async function recordEventStoreMigration(env) {
+  if (eventStoreMigrationChecked || !env?.EVENTS_BUCKET) return;
+  eventStoreMigrationChecked = true;
+  try {
+    if (await env.EVENTS_BUCKET.head(EVENT_MIGRATION_KEY)) return;
+    await env.EVENTS_BUCKET.put(EVENT_MIGRATION_KEY, JSON.stringify({
+      name: "site_events",
+      storage: "r2",
+      binding: "EVENTS_BUCKET",
+      reason: "no D1 database is bound (the account's D1 quota is full)",
+      environment: env.SHIPSITE_ENVIRONMENT ?? "unknown",
+      at: new Date().toISOString(),
+    }), { httpMetadata: { contentType: "application/json" } });
+  } catch (error) {
+    console.error(`site-events-migration-record-failed:${error?.name ?? "Error"}`);
+  }
+}
+
+/**
+ * Write one normalized event. With a D1 binding the row goes to
+ * shipsite_events; with no D1 (this account) the event is one JSON object in
+ * the bucket bound as EVENTS_BUCKET, written at events/<id>.json and indexed by
+ * time under event-index/, and the answer is the same success the D1 path
+ * gives. Neither store reports site_db_unbound: the bucket is a complete store,
+ * not a fallback that pretends.
  */
 export async function writeSiteEvent(env, event, now = Date.now()) {
   const id = eventId();
@@ -757,86 +876,189 @@ export async function writeSiteEvent(env, event, now = Date.now()) {
     return { ok: true, id, stored: "d1" };
   }
   if (env?.EVENTS_BUCKET) {
+    const record = JSON.stringify(eventRecord(env, id, event, props, occurredAt));
     try {
-      await env.EVENTS_BUCKET.put(`events/${id}.json`, JSON.stringify({
-        id,
-        name: event.name,
-        path: event.path,
-        props,
-        occurred_at: occurredAt,
-        sid: event.session || "",
-        environment: env.SHIPSITE_ENVIRONMENT ?? "unknown",
-      }), { httpMetadata: { contentType: "application/json" } });
+      await env.EVENTS_BUCKET.put(`${EVENT_RECORD_PREFIX}${id}.json`, record, { httpMetadata: { contentType: "application/json" } });
     } catch (error) {
       console.error(`site-events-bucket-failed:${error?.name ?? "Error"}`);
       return { ok: false, code: "storage_unavailable", error: "storage_unavailable", status: 503 };
     }
-    return { ok: false, code: "site_db_unbound", error: "site_db_unbound", status: 202, stored: "bucket", id };
+    // The index entry is what makes a time window one listing. The event is
+    // already stored and readable by id, so a failed index write is logged and
+    // never turns a stored event into an error.
+    try {
+      await env.EVENTS_BUCKET.put(eventIndexKey(occurredAt, event.name, id), record, { httpMetadata: { contentType: "application/json" } });
+    } catch (error) {
+      console.error(`site-events-index-failed:${error?.name ?? "Error"}`);
+    }
+    await recordEventStoreMigration(env);
+    return { ok: true, id, stored: "r2" };
   }
   return { ok: false, code: "events_storage_unbound", error: "events_storage_unbound", status: 503 };
 }
 
-/**
- * Read the latest events by name and time window. Fields returned: name, ts
- * (occurred_at), path and session (sid), plus id and safe props. A missing D1
- * binding is the explicit site_db_unbound error, never an empty success.
- */
-export async function readSiteEvents(env, options = {}) {
-  if (!env?.DB) return { ok: false, code: "site_db_unbound", error: "site_db_unbound", status: 503 };
+/** One stored row as the read path answers it: name, ts, path, session and safe props. */
+function eventRow(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    ts: row.occurred_at,
+    path: row.path,
+    session: row.sid ?? "",
+    props: eventProps(row.props),
+  };
+}
+
+/** A read's id, name, window and limit, validated once for both stores. */
+function eventQuery(options) {
+  const id = options.id === undefined || options.id === null ? "" : String(options.id).trim();
+  if (id && !EVENT_ID_RE.test(id)) return { ok: false, code: "invalid_id", error: "invalid_id", status: 400 };
   const name = options.name === undefined || options.name === null ? "" : String(options.name).trim();
   if (name && !isEventName(name)) return { ok: false, code: "unknown_event", error: `unknown_event:${name}`, status: 422 };
-  const clauses = [];
-  const binds = [];
-  if (name) {
-    clauses.push("name = ?");
-    binds.push(name);
-  }
-  const sinceValue = options.since;
-  if (sinceValue !== undefined && sinceValue !== null && sinceValue !== "") {
-    const since = eventTs(sinceValue, Date.now());
+  let since = "";
+  let until = "";
+  if (options.since !== undefined && options.since !== null && options.since !== "") {
+    since = eventTs(options.since, Date.now());
     if (!since) return { ok: false, code: "invalid_ts", error: "invalid_ts", status: 400 };
-    clauses.push("occurred_at >= ?");
-    binds.push(since);
   }
-  const untilValue = options.until;
-  if (untilValue !== undefined && untilValue !== null && untilValue !== "") {
-    const until = eventTs(untilValue, Date.now());
+  if (options.until !== undefined && options.until !== null && options.until !== "") {
+    until = eventTs(options.until, Date.now());
     if (!until) return { ok: false, code: "invalid_ts", error: "invalid_ts", status: 400 };
-    clauses.push("occurred_at <= ?");
-    binds.push(until);
   }
   const limit = Math.min(200, Math.max(1, Number(options.limit) || 50));
+  return { ok: true, id, name, since, until, limit };
+}
+
+async function readD1SiteEvents(env, query) {
+  const clauses = [];
+  const binds = [];
+  if (query.id) { clauses.push("id = ?"); binds.push(query.id); }
+  if (query.name) { clauses.push("name = ?"); binds.push(query.name); }
+  if (query.since) { clauses.push("occurred_at >= ?"); binds.push(query.since); }
+  if (query.until) { clauses.push("occurred_at <= ?"); binds.push(query.until); }
   const sql = `SELECT id, name, path, props, occurred_at, sid FROM shipsite_events${clauses.length ? ` WHERE ${clauses.join(" AND ")}` : ""} ORDER BY occurred_at DESC LIMIT ?`;
   try {
-    const rows = await env.DB.prepare(sql).bind(...binds, limit).all();
-    return {
-      ok: true,
-      events: (rows.results ?? []).map((row) => ({
-        id: row.id,
-        name: row.name,
-        ts: row.occurred_at,
-        path: row.path,
-        session: row.sid ?? "",
-        props: eventProps(row.props),
-      })),
-    };
+    const rows = await env.DB.prepare(sql).bind(...binds, query.limit).all();
+    return { ok: true, events: (rows.results ?? []).map(eventRow) };
   } catch (error) {
     console.error(`site-events-read-failed:${error?.name ?? "Error"}`);
     return { ok: false, code: "storage_unavailable", error: "storage_unavailable", status: 503 };
   }
 }
 
+/** One bucket record as the read path answers it; null when it is missing or unreadable. */
+async function readBucketEvent(env, id) {
+  try {
+    const object = await env.EVENTS_BUCKET.get(`${EVENT_RECORD_PREFIX}${id}.json`);
+    if (!object) return null;
+    const record = JSON.parse(await object.text());
+    if (!record || typeof record !== "object") return null;
+    return eventRow({
+      id: typeof record.id === "string" && EVENT_ID_RE.test(record.id) ? record.id : id,
+      name: typeof record.name === "string" ? record.name : "",
+      path: typeof record.path === "string" ? record.path : "",
+      props: record.props,
+      occurred_at: typeof record.occurred_at === "string" ? record.occurred_at : "",
+      sid: typeof record.sid === "string" ? record.sid : "",
+    });
+  } catch (error) {
+    console.error(`site-events-bucket-read-failed:${error?.name ?? "Error"}`);
+    return null;
+  }
+}
+
+/** One index key's parts (time, name, id), or null for a key of another shape. */
+function eventIndexEntry(key) {
+  if (typeof key !== "string" || !key.startsWith(EVENT_INDEX_PREFIX)) return null;
+  const parts = key.slice(EVENT_INDEX_PREFIX.length).split("/");
+  if (parts.length !== 3) return null;
+  const [occurredAt, name, file] = parts;
+  if (!EVENT_ISO.test(occurredAt) || !EVENT_NAME_SHAPE.test(name) || !file.endsWith(".json")) return null;
+  const id = file.slice(0, -".json".length);
+  return EVENT_ID_RE.test(id) ? { occurredAt, name, id } : null;
+}
+
+/**
+ * The events a window holds, newest first: the index's keys are listed from
+ * `since` (startAfter) and filtered by name and `until` before any event is
+ * read, so a query costs one listing plus one read per event it answers with,
+ * never a read of every event ever stored. With no `since` the window is the
+ * last 90 days; a window larger than the scan limit reports truncated: true.
+ */
+async function readBucketEventWindow(env, query) {
+  const since = query.since || new Date(Date.now() - EVENT_WINDOW_DAYS * 24 * 3600 * 1000).toISOString();
+  const entries = [];
+  let cursor;
+  let scanned = 0;
+  let truncated = false;
+  for (;;) {
+    let page;
+    try {
+      page = await env.EVENTS_BUCKET.list({
+        prefix: EVENT_INDEX_PREFIX,
+        startAfter: `${EVENT_INDEX_PREFIX}${since}/`,
+        limit: EVENT_INDEX_PAGE,
+        ...(cursor ? { cursor } : {}),
+      });
+    } catch (error) {
+      console.error(`site-events-list-failed:${error?.name ?? "Error"}`);
+      return { ok: false, code: "storage_unavailable", error: "storage_unavailable", status: 503 };
+    }
+    for (const object of page.objects ?? []) {
+      scanned += 1;
+      const entry = eventIndexEntry(object.key);
+      if (!entry) continue;
+      if (query.name && entry.name !== query.name) continue;
+      if (query.until && entry.occurredAt > query.until) continue;
+      entries.push(entry);
+    }
+    if (!page.truncated || !page.cursor) break;
+    if (scanned >= EVENT_INDEX_SCAN_LIMIT) {
+      truncated = true;
+      break;
+    }
+    cursor = page.cursor;
+  }
+  entries.sort((a, b) => (a.occurredAt === b.occurredAt ? (a.id < b.id ? 1 : -1) : a.occurredAt < b.occurredAt ? 1 : -1));
+  const events = [];
+  for (const entry of entries.slice(0, query.limit)) {
+    const event = await readBucketEvent(env, entry.id);
+    if (event) events.push(event);
+  }
+  return { ok: true, events, ...(truncated ? { truncated: true } : {}) };
+}
+
+/**
+ * Read the latest events by id, name and time window. Fields returned: name, ts
+ * (occurred_at), path and session (sid), plus id and safe props. A D1 binding
+ * reads shipsite_events; with no D1 the bucket bound as EVENTS_BUCKET answers
+ * from the JSON objects writeSiteEvent stored. Neither reports site_db_unbound:
+ * no environment needs a database.
+ */
+export async function readSiteEvents(env, options = {}) {
+  const query = eventQuery(options);
+  if (!query.ok) return query;
+  if (env?.DB) return readD1SiteEvents(env, query);
+  if (!env?.EVENTS_BUCKET) return { ok: false, code: "events_storage_unbound", error: "events_storage_unbound", status: 503 };
+  if (query.id) {
+    const event = await readBucketEvent(env, query.id);
+    return { ok: true, events: event ? [event] : [] };
+  }
+  return readBucketEventWindow(env, query);
+}
+
 async function siteEvents(request, env) {
   if (request.method === "GET" || request.method === "HEAD") {
     const url = new URL(request.url);
     const result = await readSiteEvents(env, {
+      id: url.searchParams.get("id") ?? undefined,
       name: url.searchParams.get("name") ?? undefined,
       since: url.searchParams.get("since") ?? undefined,
       until: url.searchParams.get("until") ?? undefined,
       limit: url.searchParams.get("limit") ?? undefined,
     });
     if (!result.ok) return json({ ok: false, code: result.code, error: result.error }, result.status ?? 503);
-    return json({ ok: true, events: result.events });
+    return json({ ok: true, events: result.events, ...(result.truncated ? { truncated: true } : {}) });
   }
   if (request.method !== "POST") return json({ ok: false, code: "method_not_allowed", error: "method_not_allowed" }, 405);
   if (rateLimited(`events:${clientIp(request)}`, 120, 60 * 1000)) {
@@ -855,6 +1077,11 @@ async function siteEvents(request, env) {
   }
   if (SERVER_ONLY_EVENTS.has(normalized.event.name)) {
     return json({ ok: false, code: "server_only_event", error: "server_only_event" }, 400);
+  }
+  // An automated browser's or a check's request carries the probe marker: the
+  // stored row says so (probe: 1), the same way the Worker's own route marks it.
+  if (request.headers.get("x-shipsite-probe") === "1" || request.headers.get("x-shipsite-qa-visit") === "1") {
+    normalized.event.props.probe = 1;
   }
   const written = await writeSiteEvent(env, normalized.event);
   if (!written.ok) {
