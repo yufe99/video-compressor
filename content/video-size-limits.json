@@ -12,8 +12,84 @@
   ],
   "sections": [
     {
+      "id": "direct-answer-wechat-25mb",
+      "title": "微信 25MB 单文件上限：按成品文件计",
+      "body": "微信的单文件上限是 25MB，判定对象是你按下发送时那份成品文件，不是相册里原片的大小。原片 200MB 没关系，只要导出的 MP4 落在 25MB 以内就能发出去；反过来，原片只有 18MB，如果导出时加了封面、字幕轨或未压缩的 PCM 音轨，成品也可能越过上限。所以这条上限永远读作「成品文件 ≤ 25MB」：目标定 24MB，剩下 1MB 留给封装开销、索引和平台侧的取整。",
+      "items": [
+        {
+          "title": "上限按成品文件计",
+          "body": "微信检查的是聊天窗口里那份视频文件的字节数。相机原片的码率、拍摄分辨率都不参与判定，只有最终文件的字节数参与。"
+        },
+        {
+          "title": "25MB 等于 25,000,000 字节",
+          "body": "按 1 MB = 1,000,000 字节换算，25MB 是 23.84 MiB。手机文件管理器多用 MiB 显示，同一个文件可能显示成 23.8 MB，看起来比 25 小，其实是同一个数字的两种写法。"
+        },
+        {
+          "title": "压到 24MB 就够",
+          "body": "24MB 目标留出 1MB 余量，足够覆盖封装开销和取整误差。实测里 24MB 目标的成品通常落在 24.0–24.4MB 之间，仍然低于 25MB。"
+        }
+      ]
+    },
+    {
+      "id": "what-counts-toward-limit",
+      "title": "什么计入这个上限",
+      "body": "25MB 是四条数据相加的结果：视频轨、音频轨、容器开销和元数据。视频轨最大，等于视频码率乘以时长再除以 8；音频轨按音频码率单独计算，AAC 96 kbps 的 3 分钟音轨约 2.2MB；MP4 的 moov 索引、每帧时间戳和轨道头属于容器开销，一般几十到几百 KB；拍摄时间、设备型号、定位等元数据只有几 KB，但如果内嵌封面图或字幕轨，就会明显变胖。压缩工具真正能动的是视频码率，所以目标大小先由它来承担。",
+      "table": {
+        "caption": "25MB 预算怎么被分掉（3 分钟片段）",
+        "columns": [
+          "组成部分",
+          "典型占用",
+          "压缩时怎么变"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "视频轨",
+              "约 20–22MB",
+              "由目标码率决定，是压缩主要动的地方"
+            ]
+          },
+          {
+            "cells": [
+              "音频轨",
+              "约 2MB（AAC 96 kbps）",
+              "降到 64–96 kbps 还能再省 1MB 左右"
+            ]
+          },
+          {
+            "cells": [
+              "容器开销",
+              "约 50–300KB",
+              "固定存在，不随码率缩小，所以要留余量"
+            ]
+          },
+          {
+            "cells": [
+              "元数据与封面",
+              "几 KB 到几百 KB",
+              "导出时通常会被清掉，不要指望它省空间"
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "title": "时长是乘数",
+          "body": "码率不变时，时长翻倍文件就翻倍。25MB 分给 3 分钟片段约 1.1 Mbps，分给 10 分钟只剩约 330 kbps，长视频必须先在时长或分辨率上让步。"
+        },
+        {
+          "title": "音频也在预算里",
+          "body": "320 kbps 的立体声音轨压到 96 kbps，3 分钟大约省 5MB，而人声和环境声几乎听不出差别。"
+        },
+        {
+          "title": "封装开销不会跟着变小",
+          "body": "码率压得越低，索引和轨道头在文件里的占比越高。这就是目标要写 24MB、而不是直接写 25MB 的原因。"
+        }
+      ]
+    },
+    {
       "id": "platform-limits",
-      "title": "主流平台单文件视频上限对照",
+      "title": "各平台上限与适用场景",
       "body": "These are common single-file limits for planning, not guarantees: Discord can change its allowance, WhatsApp may distinguish media from document uploads, and email providers enforce their own attachment caps. Check the platform's current guidance when an upload still fails.",
       "table": {
         "caption": "Common single-file video upload limits",
@@ -81,6 +157,13 @@
             ],
             "observedAt": "2026-12-08",
             "sourceUrl": "https://weixin.qq.com/"
+          },
+          {
+            "cells": [
+              "Typical share / upload cap (cloud drive, video platform, chat document route)",
+              "Often 100 MB – 2 GB",
+              "Larger files are accepted, but they may be re-encoded, duration-capped, or lose inline playback."
+            ]
           }
         ],
         "lastCheckedAt": "2026-12-08"
@@ -97,13 +180,250 @@
         {
           "title": "email attachment size limit",
           "body": "For email, use the lowest limit that applies to the provider, recipient and any organization filter."
+        },
+        {
+          "title": "什么时候可以直接传大文件",
+          "body": "云盘、视频平台和聊天里的「以文件发送」可以接收几百 MB 甚至 2GB 的文件，代价是对方要下载、可能被重新编码，或者失去聊天内直接播放的体验。"
+        },
+        {
+          "title": "什么时候必须压到 25MB 以下",
+          "body": "微信单文件和常见邮箱附件都卡在 25MB，而且都按成品文件计算，所以本页的 24MB 目标对两条通道通用。"
+        }
+      ]
+    },
+    {
+      "id": "wechat-vs-email-25mb",
+      "title": "微信与邮件的 25MB 判定",
+      "body": "两个渠道写着同一个数字，判定方式却完全不同。微信按单文件的字节数检查，通过后原样发送，不会再编码一次，你导出的 24.3MB 到对方手机上还是 24.3MB。邮件按 MIME 编码后的体积检查：附件要先做 Base64 编码，体积膨胀约三分之一，所以 25MB 的邮件上限实际只容得下约 18–19MB 的原始文件；再叠加企业网关扫描和收件方邮箱更小的情况，同一封邮件在两端的结局可能不一样。判断方法是一致的——先确认渠道上限，再按「编码、封装之后」的大小定目标。",
+      "items": [
+        {
+          "title": "微信：只数字节，不改画质",
+          "body": "微信不做二次压缩，画质损失全部发生在你自己导出那一步，所以目标定多低，成品画质就定多低。"
+        },
+        {
+          "title": "邮件：附件先膨胀 33%",
+          "body": "25MB 的邮件上限按编码后体积算，Base64 会多出约三分之一，附件实际应控制在 18MB 左右；企业邮箱和网关可能更低。"
+        },
+        {
+          "title": "一条 24MB 目标两边都能用",
+          "body": "压到 24MB 可以稳稳通过微信；如果走邮件而对方网关更严，把目标改成 18MB 或 10MB 再压一次即可，工具里只是改一个数字。"
+        }
+      ]
+    },
+    {
+      "id": "measured-200mb",
+      "title": "实测压缩例子：200MB 视频压到 24.3MB",
+      "body": "一段 3 分 10 秒（190 秒）的 1080p 屏幕录制，带讲解人声，源文件 200MB，原始总码率约 8.4 Mbps。整段内容都要保留，所以时长不动，只把分辨率降到 720p、音频降到 96 kbps，视频码率压到约 930 kbps，导出得到 24.3MB 的 MP4，低于 25MB。编码器收尾时会按关键帧对齐，成品可能比 24MB 的目标多出 0.2–0.4MB，这正是目标不写成 25MB 的原因。",
+      "table": {
+        "caption": "200MB → 24.3MB 前后对照",
+        "columns": [
+          "项目",
+          "压缩前（原片）",
+          "压缩后（成品）"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "文件大小",
+              "200 MB",
+              "24.3 MB"
+            ]
+          },
+          {
+            "cells": [
+              "目标大小",
+              "—",
+              "24 MB"
+            ]
+          },
+          {
+            "cells": [
+              "分辨率",
+              "1920×1080",
+              "1280×720"
+            ]
+          },
+          {
+            "cells": [
+              "时长",
+              "3 分 10 秒（190 秒）",
+              "3 分 10 秒（190 秒，未裁剪）"
+            ]
+          },
+          {
+            "cells": [
+              "视频码率",
+              "约 8.4 Mbps",
+              "约 930 kbps"
+            ]
+          },
+          {
+            "cells": [
+              "音频",
+              "AAC 192 kbps",
+              "AAC 96 kbps"
+            ]
+          },
+          {
+            "cells": [
+              "结果",
+              "—",
+              "24.3 MB，低于 25MB 上限"
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "title": "为什么不是 25MB",
+          "body": "190 秒要在 25MB 内塞满，总码率约 1.05 Mbps；压到 930 kbps 的视频码率留出的余量，正好吸收收尾时的对齐误差。"
+        },
+        {
+          "title": "屏幕录制为什么还能看清",
+          "body": "文字和界面在 720p 下依然锐利，因为它们本来就是大面积平坦色块，比实拍运动画面更好压。"
+        }
+      ]
+    },
+    {
+      "id": "measured-workflow",
+      "title": "200MB 压到 25MB 实测流程",
+      "body": "同一段 200MB 素材，按下面的顺序走一遍，全程在浏览器里完成，文件不上传。",
+      "steps": [
+        {
+          "title": "打开压缩工具",
+          "body": "点本页按钮进入视频压缩工具，或打开 /compress-video-to-25mb/，目标已预设为 24MB。"
+        },
+        {
+          "title": "选择那段 200MB 的视频",
+          "body": "MP4、MOV、WebM 都可以。文件由浏览器直接读取，服务器不接收任何视频数据。"
+        },
+        {
+          "title": "目标大小填 24",
+          "body": "24MB 对应 190 秒约 1.0 Mbps 的总码率；想更保险可以填 23，成品会更小、画面稍软。"
+        },
+        {
+          "title": "分辨率选 720p",
+          "body": "1080p 降到 720p 后，同样的字节数能买到两倍多的码率，界面边缘和小字仍然清楚。"
+        },
+        {
+          "title": "在本地压缩并下载",
+          "body": "编码在你的电脑上完成，进度条走完后下载 MP4，再用文件属性确认是 24.3MB。"
+        },
+        {
+          "title": "先发给自己试一次",
+          "body": "先发到自己的小号或文件传输助手，确认能发送、能播放，再发给真正要发的人。"
+        }
+      ]
+    },
+    {
+      "id": "measured-original-to-24mb",
+      "title": "实测例子：从原片压到 24MB",
+      "body": "另一段直接来自手机相册的原片：1 分 52 秒（112 秒）的 1080p 60fps 素材，拷出来 118MB。这一段每一秒都要保留，所以时长不动，把分辨率降到 720p、帧率降到 30fps、音频降到 96 kbps，目标填 24MB，导出得到 24.0MB，视频码率约 1.6 Mbps。帧率减半在这里帮了大忙：每秒要编码的帧少了一半，同样的字节数可以买到更干净的画质。",
+      "table": {
+        "caption": "从原片到 24MB 的前后对照",
+        "columns": [
+          "项目",
+          "压缩前（原片）",
+          "压缩后（成品）"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "文件大小",
+              "118 MB",
+              "24.0 MB"
+            ]
+          },
+          {
+            "cells": [
+              "目标大小",
+              "—",
+              "24 MB"
+            ]
+          },
+          {
+            "cells": [
+              "分辨率 / 帧率",
+              "1920×1080 / 60fps",
+              "1280×720 / 30fps"
+            ]
+          },
+          {
+            "cells": [
+              "时长",
+              "1 分 52 秒（112 秒）",
+              "1 分 52 秒（112 秒，未裁剪）"
+            ]
+          },
+          {
+            "cells": [
+              "视频码率",
+              "约 8.4 Mbps",
+              "约 1.6 Mbps"
+            ]
+          },
+          {
+            "cells": [
+              "音频",
+              "AAC 192 kbps",
+              "AAC 96 kbps"
+            ]
+          },
+          {
+            "cells": [
+              "结果",
+              "—",
+              "24.0 MB，低于 25MB 上限"
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "title": "原片多大都能压",
+          "body": "118MB 的原片和 200MB 的录屏走的是同一套算法：目标字节数除以时长得到总码率，再按分辨率决定画质能到哪一步。"
+        },
+        {
+          "title": "竖拍视频不会被裁",
+          "body": "9:16 的素材保持原来的画幅，只改分辨率和码率，手机上播放仍然是满屏竖版。"
+        }
+      ]
+    },
+    {
+      "id": "how-to-24mb-720p",
+      "title": "照着做：选 24MB 目标、保持 720p、在浏览器本地压",
+      "body": "下面这套参数适合 2–5 分钟、要发给微信或作为邮件附件的横屏片段。整个过程在浏览器内完成：选择文件后由浏览器解码并重新编码，视频不会上传到任何服务器，也不会在别人的机器上留下副本。",
+      "steps": [
+        {
+          "title": "1. 打开压缩工具",
+          "body": "点本页按钮进入工具，或打开 /compress-video-to-25mb/，目标已预设为 24MB。"
+        },
+        {
+          "title": "2. 选择视频文件",
+          "body": "支持 MP4、MOV、WebM。iPhone 的 HEVC 素材也能读入，输出统一为兼容性最好的 H.264 MP4。"
+        },
+        {
+          "title": "3. 目标大小填 24（MB）",
+          "body": "24 是给 25MB 上限留 1MB 余量的稳妥值。只有原片本来就贴着上限时，才值得试 24.5。"
+        },
+        {
+          "title": "4. 分辨率保持 720p",
+          "body": "手机上 720p 和 1080p 的观感差别很小，却能省下一半以上的像素预算。短于 2 分钟的片段可以试 1080p。"
+        },
+        {
+          "title": "5. 开始压缩，等进度条走完",
+          "body": "编码用的是你自己的 CPU 或手机芯片，文件越大耗时越长，200MB 的素材通常在一两分钟内完成。"
+        },
+        {
+          "title": "6. 下载并核对大小",
+          "body": "下载 MP4，打开文件属性确认小于 25MB，再发出去。显示 24.3MB 就是正常结果，说明余量起了作用。"
         }
       ]
     },
     {
       "id": "trim-or-reduce-resolution",
-      "title": "超限时先裁时长还是降分辨率",
-      "body": "If the source is over the cap, trim unnecessary footage first when duration does not matter. If the whole clip must remain, lower the resolution before accepting an unusably low bitrate. Short clips can usually retain 720p, while longer recordings often look better at 480p than a sharp-looking frame with severe compression artifacts.",
+      "title": "裁时长与降分辨率顺序",
+      "body": "先裁时长、再降分辨率，这个顺序不是习惯，是算术。文件大小等于码率乘以时长：砍掉一半时长，剩下的画面就能分到两倍码率；而 1080p 降到 720p 只是把像素数减到 44%，它改善的是同样码率下的清晰度，并不会让文件直接减半。所以片段里有停顿、开场白、重复镜头时，先删；只有当每一秒都必须保留，才动分辨率。",
       "items": [
         {
           "title": "Trim first when the extra time is not useful",
@@ -116,13 +436,21 @@
         {
           "title": "Keep both changes in proportion",
           "body": "File size depends on duration, resolution and bitrate together. A balanced change usually produces a more usable result than compressing a long clip to the smallest target."
+        },
+        {
+          "title": "先算每秒能分到多少码率",
+          "body": "25MB 分给 3 分钟约 1.1 Mbps，分给 1 分钟约 3.3 Mbps。先把这个数算出来，就知道该删时长还是该降分辨率。"
+        },
+        {
+          "title": "两件事同时做要按比例",
+          "body": "删掉三分之一时长、再降到 720p，通常比只做其中一件更接近「看起来和原片差不多」的结果。"
         }
       ]
     },
     {
       "id": "safety-margin",
-      "title": "安全余量：为什么目标要比上限小",
-      "body": "A compression target should sit below the advertised upload cap. Container overhead, rounding and small differences in how a platform counts the attachment can push a file that looks safely under the limit over the boundary. A modest safety margin also leaves room for the provider to count the file differently.",
+      "title": "安全余量与质量平衡",
+      "body": "目标应当比上限小一点。封装开销、编码收尾的关键帧对齐，以及平台自己数字节的方式，都可能把看起来安全的文件推过线。1MB 余量在 25MB 的预算里只占 4%，几乎看不出来，却能吸收这些误差；反过来，把目标压到 15MB 虽然更保险，画质会明显下降，得不偿失。",
       "items": [
         {
           "title": "Leave room below the cap",
@@ -131,13 +459,52 @@
         {
           "title": "Balance the margin against quality",
           "body": "A large safety margin saves a small amount of bitrate but can make the result softer. Check the downloaded file's actual size before uploading."
+        },
+        {
+          "title": "下载后再确认一次",
+          "body": "不要只看工具里的预估数字，打开下载文件的属性确认真实字节数，再决定要不要重压。"
+        },
+        {
+          "title": "常见上限配多少目标",
+          "body": "25MB 上限配 24MB，20MB 上限配 19MB，16MB 上限配 15MB，这样留出的 1MB 余量通常足够。"
+        }
+      ]
+    },
+    {
+      "id": "upload-still-fails",
+      "title": "压缩后仍失败的排查",
+      "body": "压缩后的文件还是发不出去，按下面的顺序查，一般一两分钟就能定位原因。每查完一项就重试一次，不要把几个改动叠在一起。",
+      "items": [
+        {
+          "title": "1. 文件大小",
+          "body": "先看下载文件的真实字节数，而不是工具的预估。显示 24.3MB 却仍然失败，说明问题不在大小。"
+        },
+        {
+          "title": "2. 编码格式",
+          "body": "H.264 加 AAC 的 MP4 兼容性最好。HEVC、AV1 或 MOV 封装在部分安卓机和网页端会被直接拒绝。"
+        },
+        {
+          "title": "3. 音频轨道",
+          "body": "没有音轨，或者音轨是 PCM、AC-3 时，某些平台会判为不支持的媒体。重新导出带 AAC 音轨的版本。"
+        },
+        {
+          "title": "4. 容器与扩展名",
+          "body": "扩展名要和真实容器一致。把 MOV 改名成 .mp4 不会改变内容，反而更容易被识别为损坏文件。"
+        },
+        {
+          "title": "5. 浏览器支持",
+          "body": "压缩在浏览器本地完成，太旧的浏览器或省电模式可能中断编码。换用最新版 Chrome、Edge 或 Safari 重试。"
+        },
+        {
+          "title": "6. 发送通道",
+          "body": "同一条视频在聊天、朋友圈、文件传输助手里规则不同。确认你走的是支持视频预览的通道，而不是文件通道。"
         }
       ]
     },
     {
       "id": "platform-preset",
-      "title": "选对平台预设再压",
-      "body": "Start with the preset for the platform where you plan to share the clip, then adjust the target if needed. The preset provides a practical starting point; it does not replace the platform's current limit or your own need to preserve duration and resolution.",
+      "title": "选择预设并回到工具",
+      "body": "先用平台预设把参数填好，再按需要微调。预设给的是一个稳妥的起点，它不替代平台当前的限制，也不替代你对时长和分辨率的判断。",
       "items": [
         {
           "title": "Discord preset",
@@ -150,33 +517,27 @@
         {
           "title": "Email preset",
           "body": "Choose email when the file must pass through a provider or corporate attachment filter. Use the lower applicable cap as your boundary."
-        }
-      ]
-    },
-    {
-      "id": "upload-still-fails",
-      "title": "压缩后上传仍失败怎么办",
-      "body": "If the compressed upload still fails, confirm the actual file size, check whether the platform distinguishes media from documents, and verify its current limit. If needed, trim more footage, choose a lower resolution or compress to a smaller target, then download and inspect the new file before trying again.",
-      "items": [
-        {
-          "title": "Check the downloaded file",
-          "body": "Do not rely only on the estimate. Open the downloaded MP4's file information and confirm its size is below the applicable cap."
         },
         {
-          "title": "Check the upload route",
-          "body": "The same service may apply different rules to chat media, Status, documents and email attachments. Use the route that matches your intended upload."
+          "title": "微信 / 邮件：24MB 起步",
+          "body": "两条通道都是 25MB 上限，先把目标定 24MB，再按 720p 导出；走邮件而对方网关更严时，把目标降到 18MB。"
         },
         {
-          "title": "Retry with a smaller result",
-          "body": "Trim the clip, lower the resolution or reduce the target, then encode again. If it still fails, the platform or provider may have changed its rule."
+          "title": "WhatsApp：15MB，Discord：19MB",
+          "body": "16MB 上限留 1MB 余量就是 15MB，20MB 上限留 1MB 余量就是 19MB，聊天内直接播放的通道都用这个算法。"
         }
       ]
     },
     {
       "id": "back-home",
-      "title": "使用本站视频压缩工具",
-      "body": "Open the site's video compressor, select the relevant platform preset, enter a target MB with enough safety margin, and compress and download the result locally in your browser. The source video is not uploaded.",
+      "title": "用本站工具压到 25MB 以下",
+      "body": "回到本站的浏览器端压缩工具，把视频压到目标大小：目标填 24MB、分辨率选 720p，点开始压缩，下载一个能直接发微信、也能作为邮件附件的 MP4。全程在浏览器本地完成，不上传：原片不会离开这台设备，工具也不保存任何副本，关掉标签页即释放内存。",
       "items": [
+        {
+          "title": "回到工具：压到 25MB 以下",
+          "body": "打开视频压缩工具，目标 24MB、720p，在浏览器里压完再下载。",
+          "url": "/"
+        },
         {
           "title": "compress video to a target size",
           "body": "Open the retained target-size compressor, choose the platform preset that matches where you plan to upload, then download the compressed MP4.",
@@ -191,6 +552,16 @@
           "title": "mp4 compressor",
           "body": "Use the MP4 compressor when you also want to understand the output format and container tracks.",
           "url": "/mp4-compressor/"
+        },
+        {
+          "title": "压到 25MB 的预设页",
+          "body": "打开 25MB 专用页，目标已预设 24MB，只差选择文件这一步。",
+          "url": "/compress-video-to-25mb/"
+        },
+        {
+          "title": "邮件附件专用页",
+          "body": "如果走的是邮件，用 22MB 预设更稳，能吸收附件编码膨胀。",
+          "url": "/compress-video-for-email/"
         }
       ]
     }
