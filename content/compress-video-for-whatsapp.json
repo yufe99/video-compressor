@@ -166,6 +166,63 @@
    "id": "free-and-pro",
    "title": "Free and Pro limits",
    "body": "Free plan: 5 compressions a month, 720p output with a small watermark, preset sizes, up to 5 minutes per video. Pro is $4.99/month and adds 200 compressions a month, 4K, 15-minute videos, batch of 5, exact target sizes and no watermark; at $39/year it is unlimited with 30-minute videos and batch of 10. See /pricing/ for details."
+  },
+  {
+   "id": "size-limit-converter-answer",
+   "title": "WhatsApp video size limit converter: the direct answer",
+   "body": "The direct answer for the whatsapp video size limit converter is short: WhatsApp caps a video sent as media and a Status clip at 16MB, counted on the whole finished file you attach or post. This page's tool presets 15MB at 720p in the browser, so the result comes back as an MP4 that fits with a small safety margin.",
+   "items": [
+    {
+     "title": "The cap is 16MB",
+     "body": "A chat media message and a Status video share the same 16MB ceiling. The whole file — video, audio and container — is what counts."
+    },
+    {
+     "title": "This page presets 15MB at 720p",
+     "body": "The tool on this page starts at 15MB with 720p output, leaving headroom under WhatsApp's 16MB limit."
+    },
+    {
+     "title": "The result is an MP4",
+     "body": "Compression runs in the browser and the download is a widely playable MP4, ready to attach or post."
+    }
+   ]
+  },
+  {
+   "id": "mb-vs-mib",
+   "title": "16 MB is 15.26 MiB — the limit counts the whole file",
+   "body": "WhatsApp's 16MB limit is 16 megabytes, which is 16,000,000 bytes. Because phones and most apps show file size in mebibytes, 16,000,000 bytes equals 15.26 MiB. The limit counts the whole finished file: video, audio and container overhead together. That is why this page targets 15MB — the margin covers overhead and rounding so the final MP4 stays under WhatsApp's cap.",
+   "items": [
+    {
+     "title": "MB vs MiB",
+     "body": "1 MB = 1,000,000 bytes; 1 MiB = 1,048,576 bytes. 16 MB (16,000,000 bytes) is 15.26 MiB."
+    },
+    {
+     "title": "Video + audio + container",
+     "body": "The size WhatsApp sees is the whole finished file. Audio and container overhead are part of the 16MB budget."
+    },
+    {
+     "title": "Why the preset is 15MB",
+     "body": "A 15MB target leaves the headroom that overhead and rounding need, so the exported MP4 lands under 16MB."
+    }
+   ]
+  },
+  {
+   "id": "browser-convert-no-upload",
+   "title": "Convert in your browser: no upload, MP4 out",
+   "body": "Use the tool on this page to compress video for whatsapp under the WhatsApp video 16MB limit. Choose the file, keep the WhatsApp preset (15MB at 720p) and export a sendable MP4. Vertical video is not cropped — the aspect ratio stays as recorded, and the whole process runs locally with no upload. The tool is right above: [compress your video now](#tool).",
+   "items": [
+    {
+     "title": "Same page, same tool",
+     "body": "The compressor sits in the #tool anchor on this page, already preset to 15MB at 720p. No new route, no upload."
+    },
+    {
+     "title": "MP4 out",
+     "body": "The download is a sendable MP4 that plays on every phone, ready for a chat or Status."
+    },
+    {
+     "title": "Vertical not cropped",
+     "body": "9:16 recordings keep their shape. Only resolution and bitrate change."
+    }
+   ]
   }
  ],
  "faq": [
