@@ -10,9 +10,6 @@ export const RES_HEIGHT: Record<ResolutionChoice, number | null> = {
   "360": 360,
 };
 
-// The site sells two tiers: Free ($0) and one Pro plan at $9 a month or $90 a
-// year. "monthly" and "yearly" below are that one Pro plan's billing periods
-// (and the checkout plan ids they map to), never separate tiers.
 export type Tier = "free" | "monthly" | "yearly";
 
 export type PlanLimits = {
@@ -25,7 +22,7 @@ export type PlanLimits = {
   exactTarget: boolean;
 };
 
-// Free tier ($0), stated on the site: 5 compressions a month, output up to
+// Free tier, stated on the site: 5 compressions a month, output up to
 // 720p, clips up to 5 minutes, one at a time, preset target sizes only,
 // small watermark on the output.
 export const FREE_LIMITS: PlanLimits = {
@@ -38,8 +35,8 @@ export const FREE_LIMITS: PlanLimits = {
   exactTarget: false,
 };
 
-// Pro billed monthly ($9 a month): 200 compressions a month, up to 4K,
-// 15 minutes, batch of 5, exact custom target size, no watermark.
+// Pro monthly ($4.99): 200 compressions a month, up to 4K, 15 minutes,
+// batch of 5, exact custom target size, no watermark.
 export const MONTHLY_LIMITS: PlanLimits = {
   maxPixels: 3840 * 2160,
   maxOutputHeight: 2160,
@@ -50,8 +47,8 @@ export const MONTHLY_LIMITS: PlanLimits = {
   exactTarget: true,
 };
 
-// Pro billed yearly ($90 a year, the same Pro plan): unlimited compressions,
-// up to 4K, 30 minutes, batch of 10, exact custom target size, no watermark.
+// Pro yearly ($39): unlimited compressions, up to 4K, 30 minutes,
+// batch of 10, exact custom target size, no watermark.
 export const YEARLY_LIMITS: PlanLimits = {
   maxPixels: 3840 * 2160,
   maxOutputHeight: 2160,
