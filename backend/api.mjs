@@ -55,8 +55,8 @@ export const PLANS = [
   },
   {
     id: "pro",
-    name: "Pro",
-    priceMonthly: 9,
+    name: "Pro Monthly",
+    priceMonthly: 4.99,
     priceYearly: null,
     billingPeriod: "monthly",
     limits: { compressionsPerMonth: 200, maxResolution: "4K", maxMinutes: 15, filesPerRun: 5, watermark: false, exactTarget: true },
@@ -64,9 +64,9 @@ export const PLANS = [
   },
   {
     id: "pro-annual",
-    name: "Pro",
-    priceMonthly: 7.5,
-    priceYearly: 90,
+    name: "Pro Yearly",
+    priceMonthly: 3.25,
+    priceYearly: 39,
     billingPeriod: "yearly",
     limits: { compressionsPerMonth: null, maxResolution: "4K", maxMinutes: 30, filesPerRun: 10, watermark: false, exactTarget: true },
     features: ["Unlimited compressions", "Up to 10 videos in one run", "Sources up to 4K and 30 minutes", "Exact custom target size", "No watermark"],
@@ -76,8 +76,8 @@ export const PLANS = [
 export const ENTRY_OFFER = {
   id: "pro",
   tierId: "pro",
-  button: "Start Pro — $9/month",
-  terms: "$9/month or $90/year. Cancel anytime.",
+  button: "Start Pro — $4.99/month",
+  terms: "$4.99/month or $39/year. Cancel anytime.",
   href: "/api/pay/checkout?plan=pro",
 };
 
@@ -371,13 +371,9 @@ function waffoMode(env) {
     setupKey: test ? "waffo/setup-test.json" : "waffo/setup-live.json",
   };
 }
-// The two prices the pricing page states, and the only amounts a checkout can
-// be opened for: Pro at $9.00 a month or $90.00 a year, no first-month
-// discount. The amount written on the order record is this table's own string,
-// so the order, the page's quote and the checkout session cannot disagree.
 const WAFFO_PRODUCTS = {
-  monthly: { name: "Video Compressor Pro — monthly", amount: "9.00", billingPeriod: "monthly", days: 31 },
-  yearly: { name: "Video Compressor Pro — yearly", amount: "90.00", billingPeriod: "yearly", days: 366 },
+  monthly: { name: "Video Compressor Pro — monthly", amount: "4.99", billingPeriod: "monthly", days: 31 },
+  yearly: { name: "Video Compressor Pro — yearly", amount: "39.00", billingPeriod: "yearly", days: 366 },
 };
 // Waffo's currentPeriodEnd is not trustworthy as an entitlement expiry (a
 // monthly TEST subscription reported +13 months, 2026-12-13), so cap it:
@@ -545,7 +541,7 @@ async function waffoWebhook(request, env) {
   if (order?.status === "credited" && !["subscription.renewed","subscription.recovered"].includes(type)) return done("already_credited");
   const meta = d.orderMetadata || d.metadata || {};
   const email = (order?.email || d.buyerEmail || meta.email || "").toLowerCase();
-  const planKey = order?.plan || meta.plan || (String(d.amount || d.chargedAmount || "").startsWith("90") ? "yearly" : "monthly");
+  const planKey = order?.plan || meta.plan || (String(d.amount || d.chargedAmount || "").startsWith("39") ? "yearly" : "monthly");
   if (!email || !WAFFO_PRODUCTS[planKey]) return done("no_buyer_or_plan", { warning: "no_buyer_or_plan" });
   // Test-mode payments credit only the owner, so a test checkout can never
   // hand a real visitor a free Pro. Marked source=test for easy cleanup.
