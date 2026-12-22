@@ -1,12 +1,22 @@
 {
   "name": "Video Compressor",
   "short_name": "Video Compressor",
-  "description": "Compress video in your browser to a preset target size — no upload, no sign-up. Free output carries a small watermark; upgrade to Pro for no watermark, exact target sizes, 4K and batch runs.",
+  "description": "Compress video in your browser to a preset target size \u2014 no upload, no sign-up. Free output carries a small watermark; upgrade to Pro for no watermark, exact target sizes, 4K and batch runs.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#e8ecf1",
   "theme_color": "#e8ecf1",
   "icons": [
+    {
+      "src": "/favicon.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "type": "image/png",
+      "sizes": "180x180"
+    },
     {
       "src": "/favicon.svg",
       "type": "image/svg+xml",
