@@ -74,7 +74,7 @@ export const ENTRY_OFFER = {
   tierId: "pro",
   button: "Start Pro — $9/month",
   terms: "$9/month or $90/year. Cancel anytime.",
-  href: "/api/pay/checkout?plan=pro",
+  href: "/api/pay/checkout?plan=monthly",
 };
 
 export function paymentsConnected(env) {
