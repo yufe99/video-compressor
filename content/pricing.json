@@ -1,6 +1,6 @@
 {
   "title": "Video Compressor Pricing — Free and Pro",
-  "description": "Video Compressor pricing: Free $0 with 5 compressions a month at 720p and a small watermark, and Pro at $4.99 a month or $39 a year — 200 compressions a month on monthly billing, unlimited on yearly. Every plan runs in your browser — nothing is uploaded.",
+  "description": "Video Compressor pricing: Free $0 with 5 compressions a month at 720p and a small watermark, and Pro at $9 a month or $90 a year — 200 compressions a month on monthly billing, unlimited on yearly. Every plan runs in your browser — nothing is uploaded.",
   "route": "/pricing/",
   "frozen": true,
   "plans": [
@@ -30,8 +30,8 @@
       "tierId": "pro-monthly",
       "productId": "pro",
       "name": "Pro Monthly",
-      "amount": 4.99,
-      "amountMinor": 499,
+      "amount": 9,
+      "amountMinor": 900,
       "currency": "USD",
       "period": "monthly",
       "billingInterval": "month",
@@ -52,8 +52,8 @@
       "tierId": "pro-yearly",
       "productId": "pro",
       "name": "Pro Yearly",
-      "amount": 39,
-      "amountMinor": 3900,
+      "amount": 90,
+      "amountMinor": 9000,
       "currency": "USD",
       "period": "yearly",
       "billingInterval": "year",
@@ -76,7 +76,7 @@
       {
         "@type": "WebPage",
         "name": "Video Compressor Pricing",
-        "description": "Video Compressor pricing: Free $0 with 5 compressions a month at 720p and a small watermark, and Pro at $4.99 a month or $39 a year — 200 compressions a month on monthly billing, unlimited on yearly. Every plan runs in your browser — nothing is uploaded.",
+        "description": "Video Compressor pricing: Free $0 with 5 compressions a month at 720p and a small watermark, and Pro at $9 a month or $90 a year — 200 compressions a month on monthly billing, unlimited on yearly. Every plan runs in your browser — nothing is uploaded.",
         "url": "https://videocompressor.cc/pricing/",
         "image": "https://videocompressor.cc/images/derived/share/home-bench-hero.b30a48fe.1200x630.jpg"
       },
@@ -104,7 +104,7 @@
             "name": "What does Pro add over the free plan?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Pro at $4.99 a month allows 200 compressions a month, up to 5 videos in one run, sources up to 4K and 15 minutes, an exact custom target size and no watermark. Pro at $39 a year raises the allowance to unlimited compressions, with up to 10 in one run and 30-minute clips."
+              "text": "Pro at $9 a month allows 200 compressions a month, up to 5 videos in one run, sources up to 4K and 15 minutes, an exact custom target size and no watermark. Pro at $90 a year raises the allowance to unlimited compressions, with up to 10 in one run and 30-minute clips."
             }
           },
           {
@@ -112,7 +112,7 @@
             "name": "Which plan should I choose?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Occasional clips: stay on Free (5 a month, 720p, small watermark). More clips, 4K sources, clips over 5 minutes, exact target sizes, batch runs or no watermark: Pro at $4.99 a month. Compressing all year or wanting unlimited: Pro at $39 a year, billed once."
+              "text": "Occasional clips: stay on Free (5 a month, 720p, small watermark). More clips, 4K sources, clips over 5 minutes, exact target sizes, batch runs or no watermark: Pro at $9 a month. Compressing all year or wanting unlimited: Pro at $90 a year, billed once — $18 less than 12 months at the monthly price."
             }
           },
           {
@@ -120,7 +120,7 @@
             "name": "What does yearly billing change?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yearly raises the allowance to unlimited compressions, 30-minute clips and batches of up to 10, and it is billed once a year at $39 instead of once a month at $4.99."
+              "text": "Yearly raises the allowance to unlimited compressions, 30-minute clips and batches of up to 10, and it is billed once a year at $90 instead of once a month at $9 — $18 less over 12 months."
             }
           },
           {
@@ -151,8 +151,8 @@
           {
             "@type": "Offer",
             "itemOffered": "Video Compressor Pro",
-            "description": "$4.99 a month, billed monthly.",
-            "price": "4.99",
+            "description": "$9 a month, billed monthly.",
+            "price": "9",
             "priceCurrency": "USD",
             "billingPeriod": "monthly",
             "availability": "https://schema.org/InStock"
@@ -160,8 +160,8 @@
           {
             "@type": "Offer",
             "itemOffered": "Video Compressor Pro",
-            "description": "$39 a year, billed yearly.",
-            "price": "39",
+            "description": "$90 a year, billed yearly — $18 less than 12 months at $9.",
+            "price": "90",
             "priceCurrency": "USD",
             "billingPeriod": "yearly",
             "availability": "https://schema.org/InStock"
@@ -171,7 +171,7 @@
     ]
   },
   "h1": "Video Compressor pricing",
-  "heroText": "The free plan is built for the occasional clip; Pro at $4.99 a month is built for the people who send one every day. Every plan runs in your browser — nothing is uploaded.",
+  "heroText": "The free plan is built for the occasional clip; Pro at $9 a month is built for the people who send one every day. Every plan runs in your browser — nothing is uploaded.",
   "ctas": [
     { "label": "Compress a video free", "href": "/" },
     { "label": "See the plans", "href": "/pricing/" },
@@ -183,7 +183,7 @@
       "id": "plans",
       "heading": "The plans",
       "headingLevel": 2,
-      "body": "There are three plans. Free is the default and stays free forever. Pro Monthly is $4.99 a month, and Pro Yearly is $39 a year (best value). Every plan runs the same encoder in your browser; the plans differ in how much they let through.",
+      "body": "There are two plans. Free is the default and stays free forever. Pro is $9 a month, or $90 a year — $18 less than paying monthly for 12 months. Every plan runs the same encoder in your browser; the plans differ in how much they let through.",
       "items": [
         {
           "title": "Free — for the occasional clip",
@@ -191,7 +191,7 @@
         },
         {
           "title": "Pro — for people sending clips every week",
-          "body": "$4.99 a month, or $39 a year billed once. 200 compressions a month on monthly billing and unlimited compressions on yearly, up to 5 videos in one run (10 on yearly), sources up to 4K, clips up to 15 minutes (30 on yearly), an exact custom target size and no watermark. If you compress more than 5 clips a month, Pro is the plan to be on."
+          "body": "$9 a month, or $90 a year billed once — $18 less than 12 months at the monthly price. 200 compressions a month on monthly billing and unlimited compressions on yearly, up to 5 videos in one run (10 on yearly), sources up to 4K, clips up to 15 minutes (30 on yearly), an exact custom target size and no watermark. If you compress more than 5 clips a month, Pro is the plan to be on."
         }
       ]
     },
@@ -205,7 +205,7 @@
         "rows": [
           {
             "recordKey": "price",
-            "cells": ["Price", "$0, free forever", "$4.99 a month, or $39 a year"]
+            "cells": ["Price", "$0, free forever", "$9 a month, or $90 a year ($18 less)"]
           },
           {
             "recordKey": "monthly-allowance",
@@ -282,15 +282,15 @@
     },
     {
       "question": "What does Pro add over the free plan?",
-      "answer": "Pro at $4.99 a month allows 200 compressions a month, up to 5 videos in one run, sources up to 4K and 15 minutes, an exact custom target size and no watermark. Pro at $39 a year raises the allowance to unlimited compressions, with up to 10 in one run and 30-minute clips."
+      "answer": "Pro at $9 a month allows 200 compressions a month, up to 5 videos in one run, sources up to 4K and 15 minutes, an exact custom target size and no watermark. Pro at $90 a year raises the allowance to unlimited compressions, with up to 10 in one run and 30-minute clips."
     },
     {
       "question": "Which plan should I choose?",
-      "answer": "Occasional clips: stay on Free (5 a month, 720p, small watermark). More clips, 4K sources, clips over 5 minutes, exact target sizes, batch runs or no watermark: Pro at $4.99 a month. Compressing all year or wanting unlimited: Pro at $39 a year, billed once."
+      "answer": "Occasional clips: stay on Free (5 a month, 720p, small watermark). More clips, 4K sources, clips over 5 minutes, exact target sizes, batch runs or no watermark: Pro at $9 a month. Compressing all year or wanting unlimited: Pro at $90 a year, billed once — $18 less than 12 months at the monthly price."
     },
     {
       "question": "What does yearly billing change?",
-      "answer": "Yearly raises the allowance to unlimited compressions, 30-minute clips and batches of up to 10, and it is billed once a year at $39 instead of once a month at $4.99."
+      "answer": "Yearly raises the allowance to unlimited compressions, 30-minute clips and batches of up to 10, and it is billed once a year at $90 instead of once a month at $9 — $18 less over 12 months."
     },
     {
       "question": "Can I get a refund?",
