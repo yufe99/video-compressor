@@ -11,6 +11,10 @@
 // fields win, the rest only fill what the page left out, and a reference to a
 // merged-away @id is pointed at the node that stayed.
 //
+// A Product's offers are trimmed to the billing periods on sale: a $0 offer
+// beside Pro's monthly and yearly is the page's free tier, not a period a
+// visitor pays for, and it does not join the graph.
+//
 // Pure and self-contained (no imports), so the renderer and the tests run the
 // same code.
 
@@ -44,6 +48,31 @@ function replaceIds(value: unknown, aliases: ReadonlyMap<string, string>): unkno
     key,
     key === "@id" && typeof child === "string" && aliases.has(child) ? aliases.get(child) : replaceIds(child, aliases),
   ]));
+}
+
+/** The money an offer asks for: schema.org spells a price "9" or 9 alike. */
+function offerPrice(offer: JsonLdNode): number {
+  const raw = offer.price;
+  const amount = typeof raw === "string" || typeof raw === "number" ? Number(raw) : NaN;
+  return Number.isFinite(amount) ? amount : 0;
+}
+
+/**
+ * A Product's offers are what it is bought for, one per billing period. When
+ * they name periods, a $0 offer among them is the page's free tier beside the
+ * paid ones (the pricing page's Free plan, then Pro monthly and yearly): it is
+ * not a period a visitor pays for, so it leaves the graph and the offers price
+ * only the periods on sale, once each.
+ */
+function offersOnSale(node: JsonLdNode): JsonLdNode {
+  const raw = node.offers;
+  if (!Array.isArray(raw)) return node;
+  const namesPeriods = raw.some(
+    (offer) => isNode(offer) && typeof offer.billingPeriod === "string" && offer.billingPeriod.trim().length > 0,
+  );
+  if (!namesPeriods) return node;
+  const paid = raw.filter((offer) => isNode(offer) && offerPrice(offer) > 0);
+  return paid.length === raw.length ? node : { ...node, offers: paid };
 }
 
 /**
@@ -91,6 +120,7 @@ export function mergeJsonLdGraph(own: unknown, site: readonly unknown[] = []): J
   for (const node of jsonLdTopNodes(own)) add(node, false);
   for (const node of site.flatMap(jsonLdTopNodes)) add(node, true);
   if (!nodes.length) return null;
-  const graph = aliases.size ? nodes.map((node) => replaceIds(node, aliases) as JsonLdNode) : nodes;
+  const graph = (aliases.size ? nodes.map((node) => replaceIds(node, aliases) as JsonLdNode) : nodes)
+    .map(offersOnSale);
   return { "@context": "https://schema.org", "@graph": graph };
 }
