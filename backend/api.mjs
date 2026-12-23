@@ -55,30 +55,26 @@ export const PLANS = [
   },
   {
     id: "pro",
-    name: "Pro Monthly",
-    priceMonthly: 4.99,
-    priceYearly: null,
+    name: "Pro",
+    // One Pro tier, two billing periods: $9 a month (the smaller allowance)
+    // and $90 a year (the larger one). The checkout's plan=monthly /
+    // plan=annual picks the period; the price is this catalog's, never the
+    // request's.
+    priceMonthly: 9,
+    priceYearly: 90,
     billingPeriod: "monthly",
     limits: { compressionsPerMonth: 200, maxResolution: "4K", maxMinutes: 15, filesPerRun: 5, watermark: false, exactTarget: true },
-    features: ["200 compressions a month", "Up to 5 videos in one run", "Sources up to 4K and 15 minutes", "Exact custom target size", "No watermark"],
-  },
-  {
-    id: "pro-annual",
-    name: "Pro Yearly",
-    priceMonthly: 3.25,
-    priceYearly: 39,
-    billingPeriod: "yearly",
-    limits: { compressionsPerMonth: null, maxResolution: "4K", maxMinutes: 30, filesPerRun: 10, watermark: false, exactTarget: true },
-    features: ["Unlimited compressions", "Up to 10 videos in one run", "Sources up to 4K and 30 minutes", "Exact custom target size", "No watermark"],
+    yearlyLimits: { compressionsPerMonth: null, maxResolution: "4K", maxMinutes: 30, filesPerRun: 10, watermark: false, exactTarget: true },
+    features: ["200 compressions a month (unlimited on yearly billing)", "Up to 5 videos in one run (10 on yearly)", "Sources up to 4K; 15-minute clips (30 on yearly)", "Exact custom target size", "No watermark"],
   },
 ];
 
 export const ENTRY_OFFER = {
   id: "pro",
   tierId: "pro",
-  button: "Start Pro — $4.99/month",
-  terms: "$4.99/month or $39/year. Cancel anytime.",
-  href: "/api/pay/checkout?plan=pro",
+  button: "Start Pro — $9/month",
+  terms: "$9/month or $90/year. Cancel anytime.",
+  href: "/api/pay/checkout?plan=monthly",
 };
 
 export function paymentsConnected(env) {
@@ -371,9 +367,12 @@ function waffoMode(env) {
     setupKey: test ? "waffo/setup-test.json" : "waffo/setup-live.json",
   };
 }
+// The catalog's own prices: Pro is $9.00 a month (900 cents) or $90.00 a year
+// (9000 cents). `amount` is what Waffo's create-product call and the order
+// record carry, `amountMinor` is the same price in cents.
 const WAFFO_PRODUCTS = {
-  monthly: { name: "Video Compressor Pro — monthly", amount: "4.99", billingPeriod: "monthly", days: 31 },
-  yearly: { name: "Video Compressor Pro — yearly", amount: "39.00", billingPeriod: "yearly", days: 366 },
+  monthly: { name: "Video Compressor Pro — monthly", amount: "9.00", amountMinor: 900, billingPeriod: "monthly", days: 31 },
+  yearly: { name: "Video Compressor Pro — yearly", amount: "90.00", amountMinor: 9000, billingPeriod: "yearly", days: 366 },
 };
 // Waffo's currentPeriodEnd is not trustworthy as an entitlement expiry (a
 // monthly TEST subscription reported +13 months, 2026-12-13), so cap it:
@@ -474,7 +473,8 @@ async function waffoCheckout(request, env) {
   if (!setup) return json({ error: "store_not_ready", environment: mode.environment }, 503);
   const orderId = `ord_${Date.now().toString(36)}_${crypto.randomUUID().slice(0, 8)}`;
   const order = { id: orderId, email: session.email.toLowerCase(), plan: planKey,
-    amount: WAFFO_PRODUCTS[planKey].amount, status: "pending", created_at: new Date().toISOString(),
+    amount: WAFFO_PRODUCTS[planKey].amount, amount_minor: WAFFO_PRODUCTS[planKey].amountMinor,
+    status: "pending", created_at: new Date().toISOString(),
     environment: mode.environment, test_mode: mode.test, source: mode.test ? "test" : "waffo" };
   const opened = await writeOrderRecord(env, order);
   if (!opened.ok) return json({ error: opened.error }, opened.status ?? 503);
@@ -541,7 +541,9 @@ async function waffoWebhook(request, env) {
   if (order?.status === "credited" && !["subscription.renewed","subscription.recovered"].includes(type)) return done("already_credited");
   const meta = d.orderMetadata || d.metadata || {};
   const email = (order?.email || d.buyerEmail || meta.email || "").toLowerCase();
-  const planKey = order?.plan || meta.plan || (String(d.amount || d.chargedAmount || "").startsWith("39") ? "yearly" : "monthly");
+  // With no order and no metadata, the charged amount's whole dollars name
+  // the period: 90 (90.00 or 9000 cents) is yearly, everything else monthly.
+  const planKey = order?.plan || meta.plan || (String(d.amount ?? d.chargedAmount ?? "").trim().startsWith("90") ? "yearly" : "monthly");
   if (!email || !WAFFO_PRODUCTS[planKey]) return done("no_buyer_or_plan", { warning: "no_buyer_or_plan" });
   // Test-mode payments credit only the owner, so a test checkout can never
   // hand a real visitor a free Pro. Marked source=test for easy cleanup.
