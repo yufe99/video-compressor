@@ -70,9 +70,11 @@ export const PLANS = [
 export const ENTRY_OFFER = {
   id: "pro",
   tierId: "pro",
+  offer: "pro",
+  periods: ["monthly", "yearly"],
   button: "Upgrade to Pro — $9/month",
   terms: "$9/month or $90/year. Cancel anytime.",
-  href: "/api/pay/checkout?plan=pro",
+  href: "/api/pay/checkout?offer=pro&period=monthly",
 };
 
 export function paymentsConnected(env) {
@@ -370,6 +372,96 @@ const WAFFO_PRODUCTS = {
   monthly: { name: "Video Compressor Pro — monthly", amount: "9.00", currency: "USD", billingPeriod: "monthly", days: 31 },
   yearly: { name: "Video Compressor Pro — yearly", amount: "90.00", currency: "USD", billingPeriod: "yearly", days: 366 },
 };
+
+// --- One checkout contract -------------------------------------------------
+// Every purchase button sends the same pair: one paid offer (Pro) and one
+// billing period. The Waffo product map is keyed by the period
+// (WAFFO_PRODUCTS.monthly / .yearly), so the pair resolves to exactly one
+// product. Older links sent plan=monthly, plan=annual or offer=monthly; those
+// are normalized here instead of becoming an unknown product key.
+const CHECKOUT_OFFER = "pro";
+const CHECKOUT_PERIODS = ["monthly", "yearly"];
+const CHECKOUT_PERIOD_ALIASES = new Map([
+  ["monthly", "monthly"], ["month", "monthly"], ["mo", "monthly"], ["m", "monthly"],
+  ["pro-monthly", "monthly"], ["plan-monthly", "monthly"],
+  ["yearly", "yearly"], ["year", "yearly"], ["annual", "yearly"], ["annually", "yearly"],
+  ["y", "yearly"], ["yr", "yearly"], ["pro-yearly", "yearly"], ["pro-annual", "yearly"],
+]);
+const CHECKOUT_OFFER_ALIASES = new Map([
+  ["pro", "pro"], ["pro-plan", "pro"], ["pro-monthly", "pro"], ["pro-yearly", "pro"],
+  ["pro-annual", "pro"], ["paid", "pro"], ["premium", "pro"],
+]);
+
+function checkoutPeriodOf(value) {
+  const key = String(value ?? "").trim().toLowerCase();
+  if (!key) return "";
+  return CHECKOUT_PERIOD_ALIASES.get(key) ?? null;
+}
+
+function checkoutOfferOf(value) {
+  const key = String(value ?? "").trim().toLowerCase();
+  if (!key) return "";
+  return CHECKOUT_OFFER_ALIASES.get(key) ?? null;
+}
+
+function checkoutParam(source, name) {
+  if (source && typeof source.get === "function") return source.get(name);
+  return source && typeof source === "object" ? source[name] : undefined;
+}
+
+function checkoutParamFirst(source, names) {
+  for (const name of names) {
+    const value = checkoutParam(source, name);
+    if (value !== undefined && value !== null && String(value).trim() !== "") return value;
+  }
+  return "";
+}
+
+/** The canonical pair, or a 400-shaped error for an offer or period this site does not sell. */
+function resolveCheckoutSelection(source) {
+  const offerField = String(checkoutParamFirst(source, ["offer", "product", "tier"]) ?? "").trim().toLowerCase();
+  const planField = String(checkoutParamFirst(source, ["plan"]) ?? "").trim().toLowerCase();
+  const periodField = String(checkoutParamFirst(source, ["period", "billing", "interval", "cycle"]) ?? "").trim().toLowerCase();
+  let offerText = offerField || planField;
+  let periodText = periodField;
+  if (!periodText && planField && checkoutPeriodOf(planField) && offerText === CHECKOUT_OFFER) periodText = planField;
+  let offer = checkoutOfferOf(offerText);
+  let period = checkoutPeriodOf(periodText);
+  if (periodText && period === null) {
+    return { ok: false, code: "unknown_period", error: "unknown_period", detail: periodText, status: 400 };
+  }
+  const offerAsPeriod = checkoutPeriodOf(offerText);
+  if (offerText && offerAsPeriod) {
+    if (period && period !== offerAsPeriod) {
+      return { ok: false, code: "conflicting_period", error: "conflicting_period", detail: `${offerText}/${periodText}`, status: 400 };
+    }
+    period = offerAsPeriod;
+    offer = CHECKOUT_OFFER;
+  } else if (offerText && offer === null) {
+    return { ok: false, code: "unknown_offer", error: "unknown_offer", detail: offerText, status: 400 };
+  } else if (!offerText) {
+    offer = CHECKOUT_OFFER;
+  }
+  if (!period) period = "monthly";
+  if (offer !== CHECKOUT_OFFER) {
+    return { ok: false, code: "unknown_offer", error: "unknown_offer", detail: offerText || String(offer), status: 400 };
+  }
+  return { ok: true, offer: CHECKOUT_OFFER, period, legacy: offerText !== CHECKOUT_OFFER || periodText !== period };
+}
+
+function checkoutPath(selection) {
+  return `/api/pay/checkout?offer=${encodeURIComponent(selection.offer)}&period=${encodeURIComponent(selection.period)}`;
+}
+
+function checkoutErrorResponse(selection) {
+  return json({
+    error: selection.error,
+    code: selection.code,
+    detail: selection.detail,
+    allowed: { offers: [CHECKOUT_OFFER], periods: CHECKOUT_PERIODS },
+  }, selection.status ?? 400);
+}
+
 // Waffo's currentPeriodEnd is not trustworthy as an entitlement expiry (a
 // monthly TEST subscription reported +13 months, 2026-12-13), so cap it:
 // monthly at most base+31d, yearly at most base+366d. Renewals extend from
@@ -453,37 +545,73 @@ async function waffoAdminSetup(request, env, url) {
   return json({ ok: true, environment: mode.environment, test_mode: mode.test, created_now: createdNow, setup });
 }
 
-async function waffoCheckout(request, env) {
-  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+async function createWaffoCheckout(request, env, selection) {
   const session = await readSession(request, env);
-  if (!session) return json({ error: "auth_required", sign_in: "/api/auth/google/start?returnTo=/pricing/" }, 401);
-  let body = {}; try { body = await request.json(); } catch { /* default */ }
-  const alias = { pro: "monthly", "pro-annual": "yearly", annual: "yearly" };
-  const planKey = alias[body.plan] || body.plan || "monthly";
-  if (!WAFFO_PRODUCTS[planKey]) return json({ error: "unknown_plan" }, 400);
+  if (!session) {
+    return { ok: false, status: 401, body: { error: "auth_required", sign_in: `/api/auth/google/start?returnTo=${encodeURIComponent(checkoutPath(selection))}` } };
+  }
+  const { offer, period } = selection;
+  const product = WAFFO_PRODUCTS[period];
+  if (!product) {
+    return { ok: false, status: 400, body: { error: "unknown_period", code: "unknown_period", detail: period, allowed: CHECKOUT_PERIODS } };
+  }
   const mode = waffoMode(env);
   if (mode.test && session.email.toLowerCase() !== WAFFO_OWNER) {
-    return json({ error: "test_mode_owner_only", environment: "test" }, 403);
+    return { ok: false, status: 403, body: { error: "test_mode_owner_only", environment: "test" } };
   }
   const setup = await waffoReady(env);
-  if (!setup) return json({ error: "store_not_ready", environment: mode.environment }, 503);
+  if (!setup) return { ok: false, status: 503, body: { error: "store_not_ready", environment: mode.environment } };
   const orderId = `ord_${Date.now().toString(36)}_${crypto.randomUUID().slice(0, 8)}`;
-  const order = { id: orderId, email: session.email.toLowerCase(), plan: planKey,
-    amount: WAFFO_PRODUCTS[planKey].amount, status: "pending", created_at: new Date().toISOString(),
+  const order = { id: orderId, email: session.email.toLowerCase(), offer, plan: period,
+    amount: product.amount, status: "pending", created_at: new Date().toISOString(),
     environment: mode.environment, test_mode: mode.test, source: mode.test ? "test" : "waffo" };
   const opened = await writeOrderRecord(env, order);
-  if (!opened.ok) return json({ error: opened.error }, opened.status ?? 503);
+  if (!opened.ok) return { ok: false, status: opened.status ?? 503, body: { error: opened.error } };
   const sess = await waffoPost(env, "/v1/actions/checkout/create-session", {
-    productId: setup.products[planKey], currency: WAFFO_PRODUCTS[planKey].currency || "USD", buyerEmail: order.email,
-    orderMerchantExternalId: orderId, metadata: { plan: planKey, email: order.email, environment: mode.environment },
+    productId: setup.products[period], currency: product.currency || "USD", buyerEmail: order.email,
+    orderMerchantExternalId: orderId, metadata: { offer, period, plan: period, email: order.email, environment: mode.environment },
   });
   const d = unwrap(sess.data);
   const checkoutUrl = d && (d.checkoutUrl || (d.session && d.session.checkoutUrl));
-  if (sess.status >= 300 || !checkoutUrl) return json({ error: "checkout_failed", http_status: sess.status, response: sess.data }, 502);
+  if (sess.status >= 300 || !checkoutUrl) {
+    return { ok: false, status: 502, body: { error: "checkout_failed", http_status: sess.status, response: sess.data } };
+  }
   order.waffo_session_id = d.sessionId || null;
   const updated = await writeOrderRecord(env, order);
   if (!updated.ok) console.error(`waffo-order-update-failed:${updated.error}`);
-  return json({ checkout_url: checkoutUrl, order_id: orderId, plan: planKey, environment: mode.environment, test_mode: mode.test });
+  return { ok: true, status: 200, body: { checkout_url: checkoutUrl, order_id: orderId, offer, period, plan: period, amount: product.amount, currency: product.currency, environment: mode.environment, test_mode: mode.test } };
+}
+
+async function waffoCheckout(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  let body = {}; try { body = await request.json(); } catch { /* default */ }
+  const selection = resolveCheckoutSelection(body);
+  if (!selection.ok) return checkoutErrorResponse(selection);
+  const result = await createWaffoCheckout(request, env, selection);
+  return json(result.body, result.status);
+}
+
+/** GET /api/pay/checkout: a purchase button's navigation. Signed in, it opens
+ * the Waffo session and redirects there; signed out, it sends the browser to
+ * Google sign-in and comes back to this same canonical URL. */
+async function payCheckoutEntry(request, env, url) {
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  const selection = resolveCheckoutSelection(url.searchParams);
+  if (!selection.ok) return checkoutErrorResponse(selection);
+  const result = await createWaffoCheckout(request, env, selection);
+  if (!result.ok) {
+    if (result.status === 401 && result.body.sign_in && wantsBrowser(request)) {
+      return Response.redirect(new URL(result.body.sign_in, request.url).toString(), 302);
+    }
+    if (wantsBrowser(request)) {
+      const target = new URL("/pricing/", request.url);
+      target.searchParams.set("checkout_error", result.body.error || "checkout_failed");
+      return Response.redirect(target.toString(), 303);
+    }
+    return json(result.body, result.status);
+  }
+  if (wantsBrowser(request)) return Response.redirect(result.body.checkout_url, 303);
+  return json(result.body, 200);
 }
 
 // Waffo platform public keys (from official SDK; test then production).
@@ -1135,7 +1263,7 @@ export async function handleApi(request, env) {
   if (path === "/api/pay/reconcile" || path === "/api/waffo/reconcile") return waffoReconcile(request, env);
   if (path === "/api/pay/checkout") {
     if (method === "POST") return waffoCheckout(request, env);
-    return notConnectedResponse(request, "/pricing/");
+    return payCheckoutEntry(request, env, url);
   }
   if (path === "/api/pay/return" || path === "/api/pay/portal") return notConnectedResponse(request, "/pricing/");
   if (path === "/api/pay/webhook") return waffoWebhook(request, env);

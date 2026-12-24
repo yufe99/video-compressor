@@ -30,11 +30,14 @@
 //
 // Funnel and experiment marks (selling funnel contract): each card carries data-shipsite-paywall with
 // data-shipsite-moment, data-shipsite-offer and, when given, data-shipsite-variant; its button carries
-// data-shipsite-cta with the same tags, data-shipsite-checkout and data-product. With `experiment` the card also carries
-// data-experiment and data-variant (lib/experiments.ts applyExperimentAttributes shows the assigned one).
+// data-shipsite-cta="checkout" with the same tags, data-shipsite-checkout and data-product. With `experiment` the card also
+// carries data-experiment and data-variant (lib/experiments.ts applyExperimentAttributes shows the assigned one).
+// Every button's href goes through lib/checkout.ts: the contract's own link is put back onto offer=pro with the monthly
+// or yearly period, so a legacy plan= link never reaches the server.
 
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
+import { checkoutHref, parseCheckoutEntry } from "../lib/checkout";
 
 export type PaywallMoment = "wait" | "limit" | "result" | "export" | "return";
 
@@ -48,7 +51,7 @@ export type PaywallOffer = {
   button: string;
   /** The terms line under it: "$9/month or $90/year; cancel anytime"; null when nothing follows today's price. */
   terms: string | null;
-  /** Straight to the plan's checkout: "/api/pay/checkout?plan=monthly" (Pro's $90 year is plan=annual). */
+  /** Straight to the plan's checkout: "/api/pay/checkout?offer=pro&period=monthly" (Pro's $90 year is period=yearly). */
   href: string;
 };
 
@@ -148,6 +151,12 @@ function useMomentSlot(moment: PaywallMoment, experiment: PaywallExperiment | un
 
 // ---- Marks ----
 
+/** The checkout URL a card links to: the contract's href put back onto the shared offer/period pair (lib/checkout.ts). */
+function checkoutHrefFor(offer: PaywallOffer): string {
+  const parsed = parseCheckoutEntry(offer.href);
+  return parsed.ok ? checkoutHref(parsed.period) : offer.href;
+}
+
 function cardMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Record<string, string> {
   const out: Record<string, string> = { "data-shipsite-paywall": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id };
   if (marks.variant && TAG.test(marks.variant)) out["data-shipsite-variant"] = marks.variant;
@@ -156,7 +165,7 @@ function cardMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Re
 }
 
 function ctaMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Record<string, string> {
-  const out: Record<string, string> = { "data-shipsite-cta": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id, "data-shipsite-checkout": "", "data-product": offer.tierId };
+  const out: Record<string, string> = { "data-shipsite-cta": "checkout", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id, "data-shipsite-checkout": "", "data-product": offer.tierId };
   if (marks.variant && TAG.test(marks.variant)) out["data-shipsite-variant"] = marks.variant;
   return out;
 }
@@ -202,7 +211,7 @@ function Title({ level, id, children }: { level: HeadingLevel; id: string; child
 function Checkout({ moment, offer, marks }: { moment: PaywallMoment; offer: PaywallOffer; marks: Marks }) {
   return (
     <>
-      <a href={offer.href} {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</a>
+      <a href={checkoutHrefFor(offer)} {...ctaMarks(moment, offer, marks)} style={look.button}>{offer.button}</a>
       {offer.terms ? <p style={look.terms}>{offer.terms}</p> : null}
     </>
   );
@@ -291,7 +300,7 @@ export function WaitCompare({ offer, title, freeSeconds, paidSeconds, freeLabel,
     return (
       <p id={titleId} {...cardMarks("wait", offer, marks)} style={look.line}>
         <span>{title} · {freeLabel} {say(free)} · {paidLabel} {say(paid)}</span>
-        <a href={offer.href} {...ctaMarks("wait", offer, marks)} style={look.link}>{offer.button}</a>
+        <a href={checkoutHrefFor(offer)} {...ctaMarks("wait", offer, marks)} style={look.link}>{offer.button}</a>
         {dismissLabel ? <button type="button" style={look.close} aria-label={dismissLabel} onClick={hide}>×</button> : null}
       </p>
     );

@@ -19,8 +19,9 @@ import {
 } from "@/lib/compress/plan";
 import type { UIStrings } from "@/lib/ui-strings";
 import type { PaywallOffer } from "@/components/Paywall";
-import { LimitCard, OfferCard, PaywallMoments, WaitCompare } from "@/components/Paywall";
+import { LimitCard, PaywallMoments, WaitCompare } from "@/components/Paywall";
 import { track } from "@/lib/shipsite-events";
+import { CHECKOUT_OFFER, checkoutAmount, checkoutHref } from "@/lib/checkout";
 import { useAccount } from "@/components/AccountArea";
 
 export type ToolPlan = "free" | "pro";
@@ -126,6 +127,24 @@ export default function CompressTool({
   const [presetToast, setPresetToast] = useState<string | null>(null);
   const account = useAccount();
   const signedIn = account.status === "signed-in";
+  const [checkoutVariant, setCheckoutVariant] = useState<string | undefined>(() => {
+    const fromOffer = (offer as { variant?: unknown } | null)?.variant;
+    return typeof fromOffer === "string" && fromOffer.trim() ? fromOffer.trim() : undefined;
+  });
+  useEffect(() => {
+    const fromOffer = (offer as { variant?: unknown } | null)?.variant;
+    if (typeof fromOffer === "string" && fromOffer.trim()) {
+      setCheckoutVariant(fromOffer.trim());
+      return;
+    }
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const value = params.get("variant") ?? params.get("v") ?? "";
+      setCheckoutVariant(value && /^[a-z0-9][a-z0-9_.-]{0,39}$/i.test(value) ? value : undefined);
+    } catch {
+      setCheckoutVariant(undefined);
+    }
+  }, [offer]);
   // Server entitlement wins once signed in; guests keep the local count.
   useEffect(() => {
     if (account.status === "signed-in") setTier(account.tier === "yearly" ? "yearly" : account.tier === "monthly" ? "monthly" : "free");
@@ -722,6 +741,7 @@ export default function CompressTool({
             type="submit"
             className="bench-primary"
             data-tool-primary
+            data-shipsite-moment="tool_start"
             aria-disabled={busy || !hasInput || Boolean(targetError)}
             disabled={false}
           >
@@ -768,7 +788,7 @@ export default function CompressTool({
       </form>
 
       {result ? (
-        <div className="bench-result" data-tool-output data-capability="result-preview-download">
+        <div className="bench-result" data-tool-output data-capability="result-preview-download" data-shipsite-moment="result">
           <div className="bench-numbers">
             <figure className="bench-number">
               <figcaption>{strings.resultOriginal}</figcaption>
@@ -808,13 +828,43 @@ export default function CompressTool({
             <button type="button" className="bench-link" onClick={resetResult}>{strings.again}</button>
           </div>
           {offer ? (
-            <OfferCard
-              moment="result"
-              offer={offer}
-              title="More to compress?"
-              bullets={["No watermark", "Exact custom target size", "Up to 4K, batch runs"]}
-              headingLevel={3}
-            />
+            <section
+              className="bench-paywall"
+              data-shipsite-paywall=""
+              data-shipsite-moment="result"
+              data-shipsite-offer={CHECKOUT_OFFER}
+              data-shipsite-variant={checkoutVariant}
+            >
+              <h3 className="bench-paywall-title">More to compress?</h3>
+              <ul className="bench-paywall-list">
+                <li>No watermark</li>
+                <li>Exact custom target size</li>
+                <li>Up to 4K, batch runs</li>
+              </ul>
+              <div className="bench-result-actions">
+                <a
+                  className="bench-primary"
+                  data-shipsite-cta="checkout"
+                  data-shipsite-moment="result"
+                  data-shipsite-offer={CHECKOUT_OFFER}
+                  data-shipsite-variant={checkoutVariant}
+                  href={checkoutHref("monthly")}
+                >
+                  Pro — ${checkoutAmount("monthly")}/month
+                </a>
+                <a
+                  className="bench-link"
+                  data-shipsite-cta="checkout"
+                  data-shipsite-moment="result"
+                  data-shipsite-offer={CHECKOUT_OFFER}
+                  data-shipsite-variant={checkoutVariant}
+                  href={checkoutHref("yearly")}
+                >
+                  Pro — ${checkoutAmount("yearly")}/year
+                </a>
+              </div>
+              <p className="bench-paywall-terms">$9/month or $90/year. Cancel anytime.</p>
+            </section>
           ) : null}
         </div>
       ) : null}

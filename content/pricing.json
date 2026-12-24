@@ -36,7 +36,7 @@
       "period": "monthly",
       "billingInterval": "month",
       "checkoutPlan": "monthly",
-      "checkoutPath": "/api/pay/checkout?plan=monthly",
+      "checkoutPath": "/api/pay/checkout?offer=pro&period=monthly",
       "annual": {
         "amount": 90,
         "amountMinor": 9000,
@@ -44,7 +44,7 @@
         "period": "yearly",
         "billingInterval": "year",
         "checkoutPlan": "annual",
-        "checkoutPath": "/api/pay/checkout?plan=annual",
+        "checkoutPath": "/api/pay/checkout?offer=pro&period=yearly",
         "monthlyEquivalent": 7.5
       },
       "entitlements": {
