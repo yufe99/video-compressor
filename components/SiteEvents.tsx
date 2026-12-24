@@ -7,12 +7,15 @@
 //     site's own [data-operation] element): task_start when it starts working, task_complete or task_error (its
 //     data-error code) when that run ends; never on page load;
 //   - export on a press of a[download] or anything marked data-shipsite-export;
-//   - paywall_shown and cta_click from the selling funnel's marks (lib/shipsite-funnel.js), unless the site installed it.
+//   - paywall_shown and cta_click from the selling funnel's marks (lib/shipsite-funnel.js), unless the site installed it;
+//   - checkout_start on the press of a plan control (data-shipsite-checkout, or a link to /api/pay/checkout), so the
+//     funnel's six steps the page owns — visit (page_view), tool_start (task_start), result (task_complete),
+//     paywall_shown, cta_click, checkout_start (FUNNEL_STEPS) — all land with no database bound.
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { pageView, track, trackSeen } from "../lib/shipsite-events";
 import { installShipsiteFunnel } from "../lib/shipsite-funnel";
-import { TOOL_FRAME, toolState, toolStep, type ToolRun, type ToolState } from "../lib/shipsite-steps";
+import { CHECKOUT_ROUTE, MARKERS, TOOL_FRAME, funnelTags, toolState, toolStep, type ToolRun, type ToolState } from "../lib/shipsite-steps";
 
 const EVENTS_ROUTE = "/api/_site/events";
 let eventFailureLogged = false;
@@ -60,8 +63,20 @@ function watchEventReports(): void {
         if (!isEventRoute(input)) return request;
         return Promise.resolve(request).then(
           (response: Response) => {
-            if (response.ok) markEventReport(true);
-            else markEventReport(false, `http_${response.status}`);
+            if (response.ok) {
+              markEventReport(true);
+              return response;
+            }
+            const status = `http_${response.status}`;
+            markEventReport(false, status);
+            // The route answers { ok: false, code }: its own code (events_storage_unbound, rate_limited …) is named
+            // on <html> beside the status, so a refused event is diagnosable from the page alone.
+            try {
+              response.clone().json().then((body: unknown) => {
+                const code = typeof (body as { code?: unknown } | null)?.code === "string" ? (body as { code: string }).code : "";
+                if (code) document.documentElement.setAttribute("data-shipsite-events-error", `${status}:${code}`);
+              }).catch(() => undefined);
+            } catch { /* the status alone stands */ }
             return response;
           },
           (error: unknown) => {
@@ -86,6 +101,17 @@ function watchEventReports(): void {
     } catch {
       // the page keeps its own beacon
     }
+  }
+}
+
+/** Whether a value names this site's checkout route (the server's own entry for a paid plan). */
+function checkoutHref(value: string | null | undefined): boolean {
+  const href = String(value ?? "").trim();
+  if (!href) return false;
+  try {
+    return new URL(href, window.location.href).pathname === CHECKOUT_ROUTE;
+  } catch {
+    return false;
   }
 }
 
@@ -122,6 +148,18 @@ function watch(): void {
     if (!control) return;
     const format = control.getAttribute("data-shipsite-export") || "";
     trackSeen("export", /^[a-z0-9][a-z0-9_.-]{0,19}$/i.test(format) ? { format } : {});
+  }, true);
+  // checkout_start: the press that opens a paid checkout, from the plan control's own marks (data-shipsite-checkout,
+  // or a link to /api/pay/checkout). cta_click on the same press is the delegate's; this is the step after it. It is
+  // sent at once (not through trackSeen's wait) so the beacon survives the navigation the press starts.
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    const cta = target?.closest?.(`[${MARKERS.cta}], [${MARKERS.checkout}]`);
+    if (!cta) return;
+    const anchor = cta.closest("a[href]");
+    const opensCheckout = Boolean(cta.closest(`[${MARKERS.checkout}]`)) || checkoutHref(anchor?.getAttribute("href"));
+    if (!opensCheckout) return;
+    track("checkout_start", funnelTags(cta), { kit: true });
   }, true);
   try { installShipsiteFunnel((name, props) => track(name, props, { kit: true })); } catch { /* the page keeps working */ }
 }
