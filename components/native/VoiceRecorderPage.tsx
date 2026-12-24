@@ -1,6 +1,6 @@
 import { SiteHeader, SiteFooter } from "../site/SiteChrome";
 import PageSections from "./PageSections";
-import { renderCopy } from "../../lib/copy";
+import { proPriceLine, renderCopy } from "../../lib/copy";
 import { uiStringsFor } from "../../lib/ui-strings";
 import VoiceRecorderTool from "../tool/VoiceRecorderTool";
 import type { NativeRouteProps } from "./registry";
@@ -48,7 +48,8 @@ export default function VoiceRecorderPage({ content, config, route }: NativeRout
             is saved locally and comes back after a refresh. If the microphone is blocked, allow it for this site
             in your browser settings and press record again; if the browser cannot record audio at all, the page
             says so. No signup, no limit on how many takes you record or how long they run — the Voice Recorder
-            is part of the Free tier.
+            is part of the Free tier. {proPriceLine()} Pro only raises the video compressor's allowance; recording
+            stays free.
           </p>
 
           <PageSections sections={sections ?? []} />
