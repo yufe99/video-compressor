@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import CompressTool from "./CompressTool";
 import type { PaywallOffer } from "@/components/Paywall";
 import { uiStringsFor } from "../../lib/ui-strings";
+import { checkoutHref } from "@/lib/checkout";
 
 type PlanEntry = {
   id: string;
@@ -25,7 +26,9 @@ type PlanResponse = {
 function buildOffer(plan: PlanResponse): PaywallOffer | null {
   const offer = plan.entryOffer;
   if (!offer || !offer.href.startsWith("/api/pay/checkout")) return null;
-  return offer;
+  // The one checkout contract: the offer's href is rebuilt from lib/checkout.ts
+  // so every paid control on the tool links to the same Pro offer.
+  return { ...offer, href: checkoutHref("monthly") };
 }
 
 export default function ToolBench({
