@@ -102,7 +102,7 @@
     {
       "id": "mov-source",
       "title": "Recorded on a phone or camera as MOV?",
-      "body": "Recordings from phones and cameras are often saved as MOV. The MOV compressor shrinks those files to a target size in your browser and exports an MP4 that is ready to attach to a message.",
+      "body": "Recordings from phones and cameras are often saved as MOV. The MOV compressor shrinks those files to a target size in your browser and exports an MP4 that is ready to attach to a message. If the same clip is headed for Instagram too, [compress video for Instagram](/compress-video-for-instagram/) uses the same local encoder to produce a smaller MP4 at 720p or 1080p for the feed.",
       "items": [
         {
           "title": "MOV compressor",
