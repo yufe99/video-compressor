@@ -54,6 +54,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/voice-recorder/": VoiceRecorderPage,
   "/video-size-limits/": VideoSizeLimitsPage,
   "/compress-video-for-discord/": CompressLandingPage,
+  "/compress-video-for-instagram/": CompressLandingPage,
   "/compress-video-for-whatsapp/": CompressLandingPage,
   "/compress-video-for-email/": CompressLandingPage,
   "/compress-video-to-8mb/": CompressLandingPage,

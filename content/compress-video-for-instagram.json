@@ -1,0 +1,174 @@
+{
+  "title": "Compress Video for Instagram — Smaller MP4, 720p or 1080p",
+  "description": "Compress a video for Instagram in your browser: set a target size, pick 720p or 1080p, and download a smaller H.264 MP4 that uploads fast and leaves Instagram less to re-encode. Nothing is uploaded.",
+  "h1": "Compress Video for Instagram — Smaller MP4, 720p or 1080p",
+  "heroText": "Set a target size and choose 720p or 1080p, and this page re-encodes your clip on your device into a smaller H.264 MP4 that uploads to Instagram quickly and leaves Instagram less to re-encode.",
+  "ctas": [
+    {
+      "label": "Compress a video free",
+      "href": "#tool",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "Instagram video compressor",
+      "body": "Choose a video, set the target size and a resolution, then encode it locally as an MP4. Your source stays on your device, and the finished file is downloaded straight back to it."
+    },
+    {
+      "id": "instagram-specs",
+      "title": "What video should you send to Instagram?",
+      "body": "Instagram takes the usual phone formats and re-encodes every upload on its side, so the easiest starting point is the shape it handles best: an MP4 with H.264 video and AAC audio, 720p or 1080p, at 30fps or less. The compressor on this page writes exactly that. Instagram's own specs do change from time to time, so treat these as practical targets and check Instagram's current guidance if an upload still looks soft.",
+      "items": [
+        {
+          "title": "MP4 with H.264 video and AAC audio",
+          "body": "This is the output of the compressor here: a standard MP4 container that phones, browsers and Instagram all read without extra steps."
+        },
+        {
+          "title": "1080p for short clips, 720p for longer ones",
+          "body": "A short clip can hold its detail at 1080p. Once a clip runs long or the target size is tight, 720p at a healthy bitrate usually looks cleaner than a starved 1080p picture."
+        },
+        {
+          "title": "30fps or less",
+          "body": "At a fixed file size, fewer frames per second leaves more bits for each frame. A 60fps source spends part of the budget on frames the feed rarely shows, so a long 60fps clip often looks better re-encoded at 30fps."
+        }
+      ]
+    },
+    {
+      "id": "target-size",
+      "title": "How to choose a target size",
+      "body": "File size is bitrate multiplied by duration, so the right target depends on how long the clip is. The rows below are suggestions worked out from that arithmetic, not limits Instagram publishes.",
+      "table": {
+        "caption": "Target size and resolution by clip length",
+        "columns": [
+          "Clip length",
+          "Resolution to try",
+          "Suggested target",
+          "What to expect"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Up to 30 seconds",
+              "1080p",
+              "15–25MB",
+              "Plenty of bitrate; fine texture and fast motion hold up"
+            ]
+          },
+          {
+            "cells": [
+              "30 seconds to 2 minutes",
+              "1080p, or 720p if busy",
+              "10–20MB",
+              "Sharp on simple scenes; 720p keeps motion cleaner"
+            ]
+          },
+          {
+            "cells": [
+              "2 to 5 minutes",
+              "720p",
+              "8–15MB",
+              "Watchable, softer on texture and quick movement"
+            ]
+          },
+          {
+            "cells": [
+              "Longer than 5 minutes",
+              "720p, after trimming",
+              "Trim first",
+              "The free plan caps clips at 5 minutes, so cut to the part you want to post"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "why-compress",
+      "title": "Why compress before you upload to Instagram",
+      "body": "Instagram re-encodes every video it receives. Sending a file that is already modest in size and already at 720p or 1080p means less work on that second pass, and the upload itself finishes sooner on mobile data or a weak connection.",
+      "items": [
+        {
+          "title": "The upload finishes sooner",
+          "body": "A smaller file leaves your phone or laptop faster, which matters most when you are posting away from wifi."
+        },
+        {
+          "title": "Less for Instagram to undo",
+          "body": "Because the clip already sits at the resolution and frame rate Instagram works in, its re-encode has less to throw away than a 4K, 60fps original."
+        }
+      ]
+    },
+    {
+      "id": "how-it-works",
+      "title": "How the browser-local compression works",
+      "body": "The browser reads the file you pick and re-encodes it on your device using H.264 video and AAC audio. The download is a separate MP4; your original is left untouched and is never sent to a compression server.",
+      "steps": [
+        {
+          "title": "Choose your video",
+          "body": "Select an MP4, MOV or WebM clip from your phone or computer. The file is read on your device, not uploaded."
+        },
+        {
+          "title": "Set the target size and resolution",
+          "body": "Enter the size you want in MB and pick a resolution. The estimated output updates before encoding starts."
+        },
+        {
+          "title": "Encode, check and download",
+          "body": "Run the local encoder, confirm the downloaded MP4's actual size, then upload it to Instagram."
+        }
+      ]
+    },
+    {
+      "id": "related-tools",
+      "title": "Related video tools on this site",
+      "body": "The same compressor sits behind these pages, each set up for a different destination or file-size target.",
+      "items": [
+        {
+          "title": "Video Compressor home",
+          "url": "/",
+          "body": "Compress any clip to a target size in your browser, with no upload, no queue and no account."
+        },
+        {
+          "title": "MP4 compressor",
+          "url": "/mp4-compressor/",
+          "body": "What an MP4 container holds, why the video track takes nearly all the size, and how to hit an exact target."
+        },
+        {
+          "title": "Compress video for Discord",
+          "url": "/compress-video-for-discord/",
+          "body": "The same local compressor set up for Discord's 20MB per-file upload limit."
+        }
+      ]
+    },
+    {
+      "id": "free-and-pro",
+      "title": "Free and Pro: what actually changes",
+      "body": "Both plans run the same browser-local encoder. Free gives 5 compressions a month at 720p with a small watermark, preset target sizes and clips up to 5 minutes. Pro removes the watermark and adds capacity for longer sources, higher resolutions, batch work and exact custom targets. The current plan contract is authoritative, and the pricing page lists the terms in full."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What format should I upload to Instagram?",
+      "answer": "MP4 with H.264 video and AAC audio, which is what this compressor writes. You can drop an MP4, MOV or WebM file here; the download is always that standard MP4."
+    },
+    {
+      "question": "Should I use 720p or 1080p for Instagram?",
+      "answer": "1080p for short clips and anything where detail matters. 720p when the clip is long or the target size is tight, because 720p at a healthy bitrate usually looks cleaner than a heavily squeezed 1080p picture."
+    },
+    {
+      "question": "Does the frame rate matter?",
+      "answer": "Aim for 30fps or less. At a fixed file size, fewer frames per second leaves more bits for each frame, so a long 60fps source often looks better once it is re-encoded at 30fps."
+    },
+    {
+      "question": "Will the file be under Instagram's limit?",
+      "answer": "The encoder stops at or below the target size you set, and the downloaded MP4's actual size is the figure to trust. Check it before uploading, and lower the target or the resolution if you need more headroom."
+    },
+    {
+      "question": "Is my video uploaded to a server?",
+      "answer": "No. The source is read and encoded in your browser, and the resulting MP4 is downloaded directly to your device."
+    },
+    {
+      "question": "Will compressing make the Instagram post look worse?",
+      "answer": "It can soften fine texture and fast motion, since a smaller file means fewer bits. Keeping 1080p for short clips, choosing 720p for longer ones and trimming dead air first usually keeps the result close to the original."
+    }
+  ]
+}

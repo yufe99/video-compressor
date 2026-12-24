@@ -67,7 +67,7 @@
     {
       "id": "how-it-works",
       "title": "How to compress an MP4 to an exact size",
-      "body": "An exact size is reached by budgeting the whole file first, then allocating that budget between video and audio. The tool estimates the output from the target, duration, resolution, and bitrate, re-encodes the media in your browser, and checks the finished MP4 against the selected limit.",
+      "body": "An exact size is reached by budgeting the whole file first, then allocating that budget between video and audio. The tool estimates the output from the target, duration, resolution, and bitrate, re-encodes the media in your browser, and checks the finished MP4 against the selected limit. If the destination is Instagram, [compress video for Instagram](/compress-video-for-instagram/) applies the same target-size budget with 720p or 1080p output.",
       "steps": [
         {
           "title": "Set a safe target",
