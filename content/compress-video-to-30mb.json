@@ -1,0 +1,145 @@
+{
+ "title": "Compress Video to 30MB — Free Online, No Upload",
+ "description": "Compress any video to 30MB or smaller in your browser, including MP4 to 30MB. Target preset to 29MB for a safety margin; MP4 output, nothing uploaded.",
+ "h1": "Compress Video to 30MB",
+ "heroText": "Need an MP4 under 30MB? Set the ceiling once and the compressor re-encodes until the file fits. This page presets the target to 29MB — just under 30MB — and runs entirely in your browser, so nothing is uploaded.",
+ "ctas": [
+  {
+   "label": "Compress a video free",
+   "href": "#tool",
+   "primary": true
+  }
+ ],
+ "sections": [
+  {
+   "id": "how-it-works",
+   "title": "How it works",
+   "body": "Three steps, all in your browser — the file never leaves your device.",
+   "steps": [
+    {
+     "title": "Drop your video",
+     "body": "Pick an MP4, MOV or WebM file. Nothing is uploaded; compression runs locally."
+    },
+    {
+     "title": "Target is preset to 29MB",
+     "body": "Adjust the target size or resolution if you want a different trade-off. Exact custom targets are a Pro feature; this page's 29MB preset is free."
+    },
+    {
+     "title": "Download and send",
+     "body": "Download the compressed MP4 and attach it where you need it."
+    }
+   ]
+  },
+  {
+   "id": "bitrate-table",
+   "title": "What fits in 30MB",
+   "body": "File size is bitrate times duration. Rough total bitrates (video + audio) that land at this size:",
+   "table": {
+    "caption": "Bitrate by duration for 30MB",
+    "columns": [
+     "Video length",
+     "Total bitrate",
+     "Typical look"
+    ],
+    "rows": [
+     {
+      "cells": [
+       "30 seconds",
+       "~7.7 Mbps",
+       "Sharp 1080p"
+      ]
+     },
+     {
+      "cells": [
+       "1 minute",
+       "~3.9 Mbps",
+       "Good 1080p"
+      ]
+     },
+     {
+      "cells": [
+       "2 minutes",
+       "~1.9 Mbps",
+       "Good 720–1080p"
+      ]
+     },
+     {
+      "cells": [
+       "5 minutes",
+       "~770 kbps",
+       "Watchable 720p"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "quality-tips",
+   "title": "Getting the best quality at this size",
+   "body": "Resolution and duration trade against each other at a fixed size.",
+   "items": [
+    {
+     "title": "Match resolution to length",
+     "body": "Short clips can stay 1080p; longer ones look better at 720p than starved 1080p."
+    },
+    {
+     "title": "Trim first",
+     "body": "Cutting intros and dead air gives the remaining seconds more bitrate."
+    },
+    {
+     "title": "Audio is cheap",
+     "body": "AAC audio is a small share of the file, so it stays clear even at tight targets."
+    }
+   ]
+  },
+  {
+   "id": "related-tools",
+   "title": "Related video tools",
+   "body": "A 30MB ceiling is looser than most platform caps — if the place you are sending to has a smaller limit, use its preset page instead:",
+   "items": [
+    {
+     "title": "Compress video to 25MB",
+     "body": "For email attachments and other 25MB limits; preset target 24MB.",
+     "url": "/compress-video-to-25mb/"
+    },
+    {
+     "title": "Compress video for WhatsApp",
+     "body": "WhatsApp caps media and Status at 16MB; preset target 15MB at 720p.",
+     "url": "/compress-video-for-whatsapp/"
+    },
+    {
+     "title": "mp4 compressor",
+     "body": "Learn how MP4 containers hold video, audio, and metadata, then compress an MP4 to your chosen size.",
+     "url": "/mp4-compressor/"
+    }
+   ]
+  },
+  {
+   "id": "free-and-pro",
+   "title": "Free and Pro limits",
+   "body": "Free plan: 5 compressions a month, 720p output with a small watermark, preset sizes, up to 5 minutes per video. Pro is $4.99/month and adds 200 compressions a month, 4K, 15-minute videos, batch of 5, exact target sizes and no watermark; at $39/year it is unlimited with 30-minute videos and batch of 10. See /pricing/ for details."
+  }
+ ],
+ "faq": [
+  {
+   "question": "Will the result be exactly 30MB?",
+   "answer": "It will be at or below the 29MB preset target, so safely under 30MB. Pro can set an exact custom target if you want to use the full allowance."
+  },
+  {
+   "question": "Can I compress an MP4 to 30MB here?",
+   "answer": "Yes — drop the MP4 in above. MOV and WebM work too, and the download is always an MP4."
+  },
+  {
+   "question": "Does compressing hurt quality?",
+   "answer": "Some, by design — the tool spends the bitrate budget where it shows least. At 30MB most clips up to two minutes stay near-original at 1080p; longer ones look better at 720p."
+  },
+  {
+   "question": "Is my video uploaded to a server?",
+   "answer": "No, compression runs locally in your browser."
+  },
+  {
+   "question": "What if the limit is smaller than 30MB?",
+   "answer": "Use the preset page for that limit instead — 25MB for email, 16MB for WhatsApp, or the video size limits guide for platform caps."
+  }
+ ]
+}
