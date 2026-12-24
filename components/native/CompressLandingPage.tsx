@@ -18,6 +18,7 @@ const PRESETS: Record<string, { targetMb: number; resolution: "720" | "original"
   "/compress-video-to-16mb/": { targetMb: 15.5, resolution: "original" },
   "/compress-video-to-20mb/": { targetMb: 19.5, resolution: "original" },
   "/compress-video-to-25mb/": { targetMb: 24, resolution: "original" },
+  "/compress-video-to-30mb/": { targetMb: 29, resolution: "original" },
 };
 
 const SIBLINGS = [
@@ -29,6 +30,7 @@ const SIBLINGS = [
   { label: "Compress video to 16MB", href: "/compress-video-to-16mb/" },
   { label: "Compress video to 20MB", href: "/compress-video-to-20mb/" },
   { label: "Compress video to 25MB", href: "/compress-video-to-25mb/" },
+  { label: "Compress video to 30MB", href: "/compress-video-to-30mb/" },
   { label: "MP4 Compressor", href: "/mp4-compressor/" },
   { label: "Video Size Limits", href: "/video-size-limits/" },
 ];
