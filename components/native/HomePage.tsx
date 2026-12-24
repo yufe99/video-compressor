@@ -1,7 +1,7 @@
 import ToolBench from "../tool/ToolBench";
 import { SiteHeader, SiteFooter } from "../site/SiteChrome";
 import { uiStringsFor } from "../../lib/ui-strings";
-import { renderCopy } from "../../lib/copy";
+import { proPriceLine, renderCopy } from "../../lib/copy";
 import { siteOrigin } from "../../lib/site-config";
 import type { NativeRouteProps } from "./registry";
 import type { PageSection } from "../../lib/content";
@@ -172,6 +172,7 @@ export default function HomePage({ content, config, route }: NativeRouteProps) {
                               ))}
                             </ul>
                           ) : null}
+                          <p>{proPriceLine()}</p>
                         </div>
                         {figure ? (
                           <figure className="fig">
