@@ -17,6 +17,24 @@
 // props value carries an address, a query string or a visitor identifier (safeProps()).
 import measurementMode from "./shipsite-measure-mode";
 
+// The selling funnel's six steps the page reports are FUNNEL_STEPS (lib/shipsite-steps.ts): visit, tool_start,
+// result, paywall_shown, cta_click, checkout_start — stored under the contract's own names (page_view, task_start,
+// task_complete, paywall_shown, cta_click, checkout_start; FUNNEL_STEP_EVENTS). The marks the kit reads are
+// MARKER_ATTRIBUTES: data-shipsite-cta, data-shipsite-paywall, data-shipsite-moment, data-shipsite-offer,
+// data-shipsite-variant (and data-shipsite-checkout on a plan control, MARKERS).
+export {
+  CHECKOUT_ROUTE,
+  FUNNEL_MOMENTS,
+  FUNNEL_STEPS,
+  FUNNEL_STEP_EVENTS,
+  MARKER_ATTRIBUTES,
+  MARKERS,
+  eventStepName,
+  funnelTags,
+  stepEventName,
+} from "./shipsite-steps";
+export type { FunnelMoment, FunnelStep, MarkerAttribute } from "./shipsite-steps";
+
 type Props = Record<string, string | number | boolean>;
 type Recorded = { name: string; path: string; at: string; props?: Props; kit?: boolean };
 
