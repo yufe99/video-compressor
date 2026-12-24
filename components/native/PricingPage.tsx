@@ -18,7 +18,7 @@ import type { NativeRouteProps } from "./registry";
 
 // The prices below are read from content/pricing.json — the same file its
 // schema.org offers repeat and the Worker prices /api/pay/checkout from
-// (monthly 9.00, annual 90.00). Edit the catalog, not this file; the
+// (monthly 4.99, annual 39.00). Edit the catalog, not this file; the
 // literals here are only fallbacks for a plan the catalog does not carry.
 const TIER_FREE = "free";
 const TIER_PRO = "pro";
@@ -46,7 +46,7 @@ function planById(id: string): CatalogPlan | undefined {
   return CATALOG_PLANS.find((plan) => plan.id === id);
 }
 
-/** "$9", "$90", "$0": the catalog's own number, never a second price. */
+/** "$4.99", "$39", "$0": the catalog's own number, never a second price. */
 function planPrice(plan: CatalogPlan | undefined, fallback: string): string {
   if (!plan || typeof plan.amount !== "number" || !Number.isFinite(plan.amount)) return fallback;
   return Number.isInteger(plan.amount) ? `${plan.amount}` : `${plan.amount.toFixed(2)}`;
@@ -107,13 +107,13 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
   const freePlan = planById(FREE_PLAN_ID);
   const monthlyPlan = planById(MONTHLY_PLAN_ID);
   const yearlyPlan = planById(YEARLY_PLAN_ID);
-  const monthlyPrice = planPrice(monthlyPlan, "$9");
+  const monthlyPrice = planPrice(monthlyPlan, "$4.99");
   const monthlyInterval = planInterval(monthlyPlan, "month");
-  const yearlyPrice = planPrice(yearlyPlan, "$90");
+  const yearlyPrice = planPrice(yearlyPlan, "$39");
   const yearlyInterval = planInterval(yearlyPlan, "year");
   const monthlyHref = monthlyPlan?.checkoutPath || CHECKOUT_MONTHLY_HREF;
   const yearlyHref = yearlyPlan?.checkoutPath || CHECKOUT_YEARLY_HREF;
-  const yearlyPerMonth = yearlyPlan && Number.isFinite(yearlyPlan.amount) ? `${(yearlyPlan.amount / 12).toFixed(2)}` : "$7.50";
+  const yearlyPerMonth = yearlyPlan && Number.isFinite(yearlyPlan.amount) ? `${(yearlyPlan.amount / 12).toFixed(2)}` : "$3.25";
   const [currentPlan, setCurrentPlan] = useState("");
   const [currentTier, setCurrentTier] = useState("");
   const [proUntil, setProUntil] = useState<number | null>(null);
@@ -189,40 +189,54 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   </a>
                 </PlanCard>
 
-                <PlanCard tierId={TIER_PRO} recommended>
-                  <span className="tier-flag">Best value</span>
-                  <h3>Pro</h3>
+                <PlanCard tierId="pro-monthly" recommended={false}>
+                  <h3>{monthlyPlan?.name ?? "Pro Monthly"}</h3>
                   <p className="price">
                     {monthlyPrice}
                     <span className="per"> / {monthlyInterval}</span>
                   </p>
-                  <p className="tier-note">{monthlyPlan?.name ?? "Pro Monthly"} — billed monthly, cancel anytime</p>
-                  <p className="tier-note">Or {yearlyPlan?.name ?? "Pro Yearly"} — {yearlyPrice} / {yearlyInterval}, about {yearlyPerMonth}/month</p>
+                  <p className="tier-note">Billed monthly, cancel anytime</p>
                   <ul>
-                    <li>200 compressions a month, unlimited on yearly</li>
-                    <li>Up to 5 videos in one run, 10 on yearly</li>
-                    <li>Sources up to 4K; clips up to 15 minutes, 30 on yearly</li>
+                    <li>200 compressions a month</li>
+                    <li>Up to 5 videos in one run</li>
+                    <li>Sources up to 4K and 15 minutes</li>
                     <li>Exact custom target size</li>
                     <li>No watermark</li>
                     <li>Priority email support</li>
                   </ul>
                   <a
-                    id="pro-monthly"
                     className="btn btn-primary"
                     href={monthlyHref}
                     data-shipsite-checkout
                     data-product="monthly"
-                    onClick={(event) => onCheckoutClick(event, monthlyPlan, MONTHLY_PLAN_ID)}
+                    onClick={(event) => onCheckoutClick(event, monthlyPlan, "pro-monthly")}
                   >
                     Upgrade to Pro — {monthlyPrice}/{monthlyInterval}
                   </a>
+                </PlanCard>
+
+                <PlanCard tierId="pro-yearly" recommended>
+                  <span className="tier-flag">Best value</span>
+                  <h3>{yearlyPlan?.name ?? "Pro Yearly"}</h3>
+                  <p className="price">
+                    {yearlyPrice}
+                    <span className="per"> / {yearlyInterval}</span>
+                  </p>
+                  <p className="tier-note">Billed once a year — about {yearlyPerMonth}/month</p>
+                  <ul>
+                    <li>Unlimited compressions</li>
+                    <li>Up to 10 videos in one run</li>
+                    <li>Sources up to 4K and 30 minutes</li>
+                    <li>Exact custom target size</li>
+                    <li>No watermark</li>
+                    <li>Priority email support</li>
+                  </ul>
                   <a
-                    id="pro-yearly"
                     className="btn btn-primary"
                     href={yearlyHref}
                     data-shipsite-checkout
                     data-product="annual"
-                    onClick={(event) => onCheckoutClick(event, yearlyPlan, YEARLY_PLAN_ID)}
+                    onClick={(event) => onCheckoutClick(event, yearlyPlan, "pro-yearly")}
                   >
                     Upgrade to Pro — {yearlyPrice}/{yearlyInterval}
                   </a>
