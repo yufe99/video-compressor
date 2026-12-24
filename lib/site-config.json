@@ -332,6 +332,34 @@
    "lastModified": "2026-12-13"
   },
   {
+   "path": "/compress-video-for-instagram/",
+   "contentKey": "compress-video-for-instagram",
+   "title": "Compress Video for Instagram — Smaller MP4, 720p or 1080p",
+   "description": "Compress a video for Instagram in your browser: set a target size, pick 720p or 1080p, and download a smaller H.264 MP4 that uploads fast and leaves Instagram less to re-encode. Nothing is uploaded.",
+   "index": true,
+   "canonical": "/compress-video-for-instagram/",
+   "navLabel": "For Instagram",
+   "role": "tool",
+   "routeArchetype": "article_guide",
+   "indexPolicy": "index",
+   "routeCompositionRequired": true,
+   "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
+   "coverageMode": "inherited_template",
+   "representativeScreenId": null,
+   "designIrHash": null,
+   "requiredStates": [
+    "ready"
+   ],
+   "requiredActions": [
+    "navigate_context",
+    "follow_contextual_cta"
+   ],
+   "copyContractRef": null,
+   "verdict": "not_applicable",
+   "publicExposure": true,
+   "lastModified": "2026-12-23"
+  },
+  {
    "path": "/compress-video-for-whatsapp/",
    "contentKey": "compress-video-for-whatsapp",
    "title": "Compress Video for WhatsApp — Under 16MB, Free Online",
