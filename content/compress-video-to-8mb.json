@@ -1,142 +1,142 @@
 {
- "title": "How to compress video to 8mb — free, no upload, on your device",
- "description": "Learn how to compress video to 8mb in your browser: the 7.5MB preset keeps the MP4 under 8MB, the encode runs on your device with no upload, and the file downloads straight to you.",
- "h1": "Compress Video to 8MB or Less",
- "heroText": "Set the 7.5MB preset to compress the video to under 8MB, half a megabyte below the limit, and let the browser do the encoding. Nothing is uploaded: the source is read on your device and the finished MP4 is downloaded from it.",
- "ctas": [
-  {
-   "label": "Compress a video free",
-   "href": "#tool",
-   "primary": true
-  }
- ],
- "sections": [
-  {
-   "id": "how-it-works",
-   "title": "How it works",
-   "body": "Three steps, all in your browser — the 7.5MB preset keeps the finished file under 8MB, and the source is never uploaded. The same local encoder runs from the [video compressor home page](/).",
-   "steps": [
+  "title": "8MB Video Compressor — Compress Video to 8MB Free Online",
+  "description": "Free 8MB video compressor in your browser: the 7.5MB preset keeps your MP4 under 8MB for Discord, email and uploads. No upload — encoding runs on your device.",
+  "h1": "8MB Video Compressor",
+  "heroText": "Set the 7.5MB preset to compress the video to under 8MB, half a megabyte below the limit, and let the browser do the encoding. Nothing is uploaded: the source is read on your device and the finished MP4 is downloaded from it.",
+  "ctas": [
     {
-     "title": "Drop your video",
-     "body": "Pick an MP4, MOV or WebM file. Nothing is uploaded; the browser reads the file and compresses it locally."
-    },
-    {
-     "title": "Use the 7.5MB preset",
-     "body": "The preset targets 7.5MB, half a megabyte below the 8MB limit, so the encoded MP4 fits with room to spare."
-    },
-    {
-     "title": "Download and send",
-     "body": "The tool estimates the output, encodes it on your device and hands you the compressed MP4 to download."
+      "label": "Compress a video free",
+      "href": "#tool",
+      "primary": true
     }
-   ]
-  },
-  {
-   "id": "size-comparison",
-   "title": "8MB compared with the 10MB, 16MB, 20MB and 25MB presets",
-   "body": "These are approximate total bitrates for common clip lengths. A 7.5MB budget is roughly 1 Mbps for a one-minute clip, which is why the smaller target suits short clips and trimmed takes. Compare against the [10MB target](/compress-video-to-10mb/), the [16MB target](/compress-video-to-16mb/), the [20MB target](/compress-video-to-20mb/) and the [25MB target](/compress-video-to-25mb/) before you choose.",
-   "table": {
-    "caption": "8MB, 10MB and 16MB targets compared",
-    "columns": [
-     "Target",
-     "30 seconds",
-     "1 minute",
-     "2 minutes",
-     "5 minutes"
-    ],
-    "rows": [
-     {
-      "cells": [
-       "8MB (7.5MB preset)",
-       "Crisp 720p / soft 1080p (~2.0 Mbps)",
-       "Good 720p (~1.0 Mbps)",
-       "Watchable 480–720p (~500 kbps)",
-       "Low; trim or split (~200 kbps)"
-      ]
-     },
-     {
-      "cells": [
-       "10MB (9.5MB preset)",
-       "Crisp 720p / soft 1080p (~2.5 Mbps)",
-       "Good 720p (~1.3 Mbps)",
-       "Watchable 480–720p (~650 kbps)",
-       "Low; trim or split (~260 kbps)"
-      ]
-     },
-     {
-      "cells": [
-       "16MB (15.5MB preset)",
-       "Sharp 1080p (~4.1 Mbps)",
-       "Good 1080p / crisp 720p (~2.1 Mbps)",
-       "Good 720p (~1.0 Mbps)",
-       "Soft; consider 480p (~420 kbps)"
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "id": "quality-tips",
-   "title": "Resolution and duration trade-offs",
-   "body": "At 8MB the budget is tight for anything longer than a minute, so resolution, duration and bitrate cannot all be maximized at once.",
-   "items": [
+  ],
+  "sections": [
     {
-     "title": "Match resolution to length",
-     "body": "Short clips can hold 720p at the 7.5MB preset; for a clip of several minutes, 480p usually looks better than a starved 720p image."
+      "id": "how-it-works",
+      "title": "How it works",
+      "body": "Three steps, all in your browser — the 7.5MB preset keeps the finished file under 8MB, and the source is never uploaded. The same local encoder runs from the [video compressor home page](/).",
+      "steps": [
+        {
+          "title": "Drop your video",
+          "body": "Pick an MP4, MOV or WebM file. Nothing is uploaded; the browser reads the file and compresses it locally."
+        },
+        {
+          "title": "Use the 7.5MB preset",
+          "body": "The preset targets 7.5MB, half a megabyte below the 8MB limit, so the encoded MP4 fits with room to spare."
+        },
+        {
+          "title": "Download and send",
+          "body": "The tool estimates the output, encodes it on your device and hands you the compressed MP4 to download."
+        }
+      ]
     },
     {
-     "title": "Trim before compressing",
-     "body": "Remove intros, pauses and dead air first. The remaining seconds get more of the 7.5MB budget."
+      "id": "size-comparison",
+      "title": "8MB compared with the 10MB, 16MB, 20MB and 25MB presets",
+      "body": "These are approximate total bitrates for common clip lengths. A 7.5MB budget is roughly 1 Mbps for a one-minute clip, which is why the smaller target suits short clips and trimmed takes. Compare against the [10MB target](/compress-video-to-10mb/), the [16MB target](/compress-video-to-16mb/), the [20MB target](/compress-video-to-20mb/) and the [25MB target](/compress-video-to-25mb/) before you choose.",
+      "table": {
+        "caption": "8MB, 10MB and 16MB targets compared",
+        "columns": [
+          "Target",
+          "30 seconds",
+          "1 minute",
+          "2 minutes",
+          "5 minutes"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "8MB (7.5MB preset)",
+              "Crisp 720p / soft 1080p (~2.0 Mbps)",
+              "Good 720p (~1.0 Mbps)",
+              "Watchable 480–720p (~500 kbps)",
+              "Low; trim or split (~200 kbps)"
+            ]
+          },
+          {
+            "cells": [
+              "10MB (9.5MB preset)",
+              "Crisp 720p / soft 1080p (~2.5 Mbps)",
+              "Good 720p (~1.3 Mbps)",
+              "Watchable 480–720p (~650 kbps)",
+              "Low; trim or split (~260 kbps)"
+            ]
+          },
+          {
+            "cells": [
+              "16MB (15.5MB preset)",
+              "Sharp 1080p (~4.1 Mbps)",
+              "Good 1080p / crisp 720p (~2.1 Mbps)",
+              "Good 720p (~1.0 Mbps)",
+              "Soft; consider 480p (~420 kbps)"
+            ]
+          }
+        ]
+      }
     },
     {
-     "title": "Keep audio small",
-     "body": "AAC audio usually takes a small share of the file, so dialogue stays clear even when the video track is squeezed."
+      "id": "quality-tips",
+      "title": "Resolution and duration trade-offs",
+      "body": "At 8MB the budget is tight for anything longer than a minute, so resolution, duration and bitrate cannot all be maximized at once.",
+      "items": [
+        {
+          "title": "Match resolution to length",
+          "body": "Short clips can hold 720p at the 7.5MB preset; for a clip of several minutes, 480p usually looks better than a starved 720p image."
+        },
+        {
+          "title": "Trim before compressing",
+          "body": "Remove intros, pauses and dead air first. The remaining seconds get more of the 7.5MB budget."
+        },
+        {
+          "title": "Keep audio small",
+          "body": "AAC audio usually takes a small share of the file, so dialogue stays clear even when the video track is squeezed."
+        },
+        {
+          "title": "Use the safety margin",
+          "body": "The 7.5MB preset leaves half a megabyte below the 8MB limit, so a few kilobytes of encoder and container overhead do not push the file over."
+        }
+      ]
     },
     {
-     "title": "Use the safety margin",
-     "body": "The 7.5MB preset leaves half a megabyte below the 8MB limit, so a few kilobytes of encoder and container overhead do not push the file over."
+      "id": "free-and-pro",
+      "title": "Free and Pro differences",
+      "body": "The Free plan uses preset target sizes such as 7.5MB, 9.5MB, 15.5MB, 19.5MB and 24MB, with 720p output and limited monthly usage. Pro adds custom exact targets, higher output resolutions, longer videos, batches and no watermark. Pricing and current plan terms are shown on the Pricing page; this page does not set a price or add an upgrade offer.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "Preset targets from 8MB up to 25MB with a local browser compression workflow."
+        },
+        {
+          "title": "Pro",
+          "body": "Custom targets and the additional capabilities listed in the site's current plan contract."
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "free-and-pro",
-   "title": "Free and Pro differences",
-   "body": "The Free plan uses preset target sizes such as 7.5MB, 9.5MB, 15.5MB, 19.5MB and 24MB, with 720p output and limited monthly usage. Pro adds custom exact targets, higher output resolutions, longer videos, batches and no watermark. Pricing and current plan terms are shown on the Pricing page; this page does not set a price or add an upgrade offer.",
-   "items": [
+  ],
+  "faq": [
     {
-     "title": "Free",
-     "body": "Preset targets from 8MB up to 25MB with a local browser compression workflow."
+      "question": "Can I compress video to 8mb?",
+      "answer": "Yes. Choose the 7.5MB preset and the browser encoder targets that size, leaving half a megabyte of headroom under the 8MB limit. The result is an MP4 you download from your own device."
     },
     {
-     "title": "Pro",
-     "body": "Custom targets and the additional capabilities listed in the site's current plan contract."
+      "question": "Why is the preset 7.5MB instead of 8MB?",
+      "answer": "Encoder overhead and container metadata can add a few kilobytes to the estimate, and some upload forms reject anything above the stated limit. Targeting 7.5MB keeps the downloaded file safely under 8MB."
+    },
+    {
+      "question": "Is my video uploaded to a server?",
+      "answer": "No. The browser reads the selected file and performs the compression locally, then provides the resulting MP4 for download; no video byte is sent to the site."
+    },
+    {
+      "question": "Will an 8MB file look worse than a 10MB or 16MB one?",
+      "answer": "A smaller budget gives the encoder less bitrate, so a long clip at 8MB looks softer than the same clip at 16MB. Trim the clip and use 720p or 480p first; the [10MB](/compress-video-to-10mb/), [16MB](/compress-video-to-16mb/), [20MB](/compress-video-to-20mb/) and [25MB](/compress-video-to-25mb/) presets are the neighbours when you can afford more size."
+    },
+    {
+      "question": "Where do people meet an 8MB limit?",
+      "answer": "Discord's free upload tier is often quoted at 8MB, and some chat threads and web forms use the same figure for attachments. The [video size limits guide](/video-size-limits/) lists the platform figures with the dates they were read."
+    },
+    {
+      "question": "Where are the other preset sizes?",
+      "answer": "Start at the [video compressor home page](/) for a custom target, or open a sibling preset: [10MB](/compress-video-to-10mb/), [16MB](/compress-video-to-16mb/), [20MB](/compress-video-to-20mb/) and [25MB](/compress-video-to-25mb/). Each one uses the same browser-local encoder."
     }
-   ]
-  }
- ],
- "faq": [
-  {
-   "question": "Can I compress video to 8mb?",
-   "answer": "Yes. Choose the 7.5MB preset and the browser encoder targets that size, leaving half a megabyte of headroom under the 8MB limit. The result is an MP4 you download from your own device."
-  },
-  {
-   "question": "Why is the preset 7.5MB instead of 8MB?",
-   "answer": "Encoder overhead and container metadata can add a few kilobytes to the estimate, and some upload forms reject anything above the stated limit. Targeting 7.5MB keeps the downloaded file safely under 8MB."
-  },
-  {
-   "question": "Is my video uploaded to a server?",
-   "answer": "No. The browser reads the selected file and performs the compression locally, then provides the resulting MP4 for download; no video byte is sent to the site."
-  },
-  {
-   "question": "Will an 8MB file look worse than a 10MB or 16MB one?",
-   "answer": "A smaller budget gives the encoder less bitrate, so a long clip at 8MB looks softer than the same clip at 16MB. Trim the clip and use 720p or 480p first; the [10MB](/compress-video-to-10mb/), [16MB](/compress-video-to-16mb/), [20MB](/compress-video-to-20mb/) and [25MB](/compress-video-to-25mb/) presets are the neighbours when you can afford more size."
-  },
-  {
-   "question": "Where do people meet an 8MB limit?",
-   "answer": "Discord's free upload tier is often quoted at 8MB, and some chat threads and web forms use the same figure for attachments. The [video size limits guide](/video-size-limits/) lists the platform figures with the dates they were read."
-  },
-  {
-   "question": "Where are the other preset sizes?",
-   "answer": "Start at the [video compressor home page](/) for a custom target, or open a sibling preset: [10MB](/compress-video-to-10mb/), [16MB](/compress-video-to-16mb/), [20MB](/compress-video-to-20mb/) and [25MB](/compress-video-to-25mb/). Each one uses the same browser-local encoder."
-  }
- ]
+  ]
 }
