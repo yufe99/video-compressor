@@ -91,7 +91,7 @@
     {
       "id": "platform-presets",
       "title": "Platform presets",
-      "body": "Each preset offers a starting target that you can change. The figures come from other services' published preset lists. Those lists disagree in places, so each figure is only a suggestion. Check the linked page when a decision depends on the exact limit.",
+      "body": "Each preset offers a starting target that you can change. The figures come from other services' published preset lists. Those lists disagree in places, so each figure is only a suggestion. Check the linked page when a decision depends on the exact limit. Instagram sets no fixed size target of its own, so if a clip is headed for the feed, [compress video for Instagram](/compress-video-for-instagram/) first: that page re-encodes it to a smaller MP4 at 720p or 1080p, which uploads quickly and leaves Instagram less to re-encode.",
       "table": {
         "caption": "Suggested size targets for the apps people share to",
         "columns": [
