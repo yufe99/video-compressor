@@ -194,6 +194,11 @@
           "body": "Use a 25MB target for an email attachment or another service with that limit."
         },
         {
+          "title": "Compress video to 30MB",
+          "url": "/compress-video-to-30mb/",
+          "body": "Use a 30MB target when a service caps uploads at 30MB; the preset lands at 29MB, safely under the limit."
+        },
+        {
           "title": "Video Size Limits",
           "url": "/video-size-limits/",
           "body": "Find the practical upload limits for Discord, WhatsApp Status, email, and WeChat."
@@ -248,7 +253,7 @@
     },
     {
       "question": "Is compressing here free?",
-      "answer": "Yes. The free plan gives 5 compressions a month at 720p with a small watermark, and it is not a trial. Pro adds 200 compressions a month on monthly billing or unlimited compressions on annual billing, 4K sources, 15-minute clips (30 on annual), batch runs, exact target sizes and no watermark. The [pricing page](/pricing/) explains each option. The [refunds and cancellation terms](/refunds/) explain changing your mind later."
+      "answer": "Yes. The free plan gives 5 compressions a month at 720p with a small watermark, and it is not a trial. Pro Monthly adds 200 compressions a month, 4K sources, 15-minute clips, batch runs, exact target sizes and no watermark; Pro Yearly is unlimited with 30-minute clips. The [pricing page](/pricing/) explains each option. The [refunds and cancellation terms](/refunds/) explain changing your mind later."
     }
   ],
   "schema": {
@@ -324,7 +329,7 @@
             "name": "Is compressing here free?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The free plan gives 5 compressions a month at 720p with a small watermark. Pro sells headroom: 200 compressions a month on monthly billing or unlimited on annual billing, 4K sources, longer clips, batch runs, exact target sizes and no watermark."
+              "text": "The free plan gives 5 compressions a month at 720p with a small watermark. Pro sells headroom: 200 compressions a month on Monthly or unlimited on Yearly, 4K sources, longer clips, batch runs, exact target sizes and no watermark."
             }
           }
         ]
