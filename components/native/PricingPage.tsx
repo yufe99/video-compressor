@@ -5,6 +5,8 @@ import { SiteHeader, SiteFooter } from "../site/SiteChrome";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { renderCopy } from "../../lib/copy";
 import { track } from "../../lib/shipsite-events";
+import { CHECKOUT_CURRENCY, CHECKOUT_OFFER, checkoutHref, type CheckoutPeriod } from "../../lib/checkout";
+import { experimentAssignments, experimentSeed, experimentVariantTag } from "../../lib/experiments";
 import pricingCatalog from "../../content/pricing.json";
 import type { NativeRouteProps } from "./registry";
 
@@ -12,11 +14,13 @@ import type { NativeRouteProps } from "./registry";
 // the paid plan adds, in the contract's own numbers. There are two plans and
 // only two: Free at $0 and Pro at $9 a month, or $90 a year (about $7.50 a
 // month on the yearly billing). Pro is one plan sold on two billing periods,
-// never a monthly tier beside a yearly one. Checkout is live: each period
-// links straight to /api/pay/checkout?plan=<period>, which signs the visitor
-// in (if needed) and starts payment. The click reports cta_click and
-// checkout_start first, then the browser follows the href: a real navigation,
-// never a front-end jump back to this page. There is no
+// never a monthly tier beside a yearly one. Checkout is live: each purchase
+// button takes its href from lib/checkout.ts, the one builder every surface
+// shares, so it carries offer=pro&period=monthly or offer=pro&period=yearly —
+// the pair backend/api.mjs resolves to its Waffo product key. That URL signs
+// the visitor in (if needed) and starts payment. The click reports cta_click
+// and checkout_start first, then the browser follows the href: a real
+// navigation, never a front-end jump back to this page. There is no
 // payments_not_connected state to read or show.
 
 // The amounts below are read from content/pricing.json — the same catalog its
@@ -28,8 +32,12 @@ const TIER_PRO = "pro";
 const FREE_PLAN_ID = "free";
 const PRO_MONTHLY_PLAN_IDS = ["pro", "pro-monthly"];
 const PRO_YEARLY_PLAN_IDS = ["pro-yearly", "pro-annual"];
-const CHECKOUT_MONTHLY_HREF = "/api/pay/checkout?plan=monthly";
-const CHECKOUT_YEARLY_HREF = "/api/pay/checkout?plan=annual";
+// The two billing periods of the one paid plan. The href is never written
+// here: checkoutHref() from lib/checkout.ts builds
+// /api/pay/checkout?offer=pro&period=monthly and ...&period=yearly, the same
+// pair the home page and the paywall use and backend/api.mjs resolves.
+const CHECKOUT_MONTHLY_PERIOD: CheckoutPeriod = "monthly";
+const CHECKOUT_YEARLY_PERIOD: CheckoutPeriod = "yearly";
 const PRO_MONTHLY_FALLBACK = 9;
 const PRO_YEARLY_FALLBACK = 90;
 
@@ -79,13 +87,14 @@ function planInterval(plan: CatalogPlan | undefined, fallback: string): string {
   return interval || fallback;
 }
 
-/** The props both checkout events carry: the period and the amount the server charges. */
-function checkoutEventProps(plan: CatalogPlan | undefined, product: string, amount: number) {
+/** The props both checkout events carry: the one offer, the period and the amount the server charges. */
+function checkoutEventProps(period: CheckoutPeriod, plan: CatalogPlan | undefined, amount: number) {
   return {
-    plan: plan?.checkoutPlan ?? product,
-    product: plan?.id ?? product,
+    plan: plan?.checkoutPlan ?? period,
+    product: CHECKOUT_OFFER,
+    period,
     amount_minor: Math.round(amount * 100),
-    currency: plan?.currency ?? "USD",
+    currency: plan?.currency ?? CHECKOUT_CURRENCY,
     location: "pricing_page",
   };
 }
@@ -96,26 +105,46 @@ function checkoutEventProps(plan: CatalogPlan | undefined, product: string, amou
  * gesture and is not counted. */
 function onCheckoutClick(
   event: React.MouseEvent<HTMLAnchorElement>,
+  period: CheckoutPeriod,
   plan: CatalogPlan | undefined,
-  product: string,
   amount: number
 ) {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  track("cta_click", { ...checkoutEventProps(plan, product, amount), cta: `pricing_${product}` });
-  track("checkout_start", checkoutEventProps(plan, product, amount));
+  track("cta_click", { ...checkoutEventProps(period, plan, amount), cta: `pricing_pro_${period}` });
+  track("checkout_start", checkoutEventProps(period, plan, amount));
 }
 
 function PlanCard({
   tierId,
   recommended,
+  paywall = false,
+  moment,
+  offer,
+  variant,
   children,
 }: {
   tierId: string;
   recommended: boolean;
+  /** The paid card: it carries the paywall markers the funnel reads. */
+  paywall?: boolean;
+  /** Where the paywall was shown, in the funnel's own word ("pricing"). */
+  moment?: string;
+  /** The one paid offer the card sells. */
+  offer?: string;
+  /** The split test's arm this visitor sees; omitted when no test is live. */
+  variant?: string;
   children: React.ReactNode;
 }) {
   return (
-    <article className={`tier${recommended ? " recommended" : ""}`} id={tierId} data-shipsite-plan={tierId}>
+    <article
+      className={`tier${recommended ? " recommended" : ""}`}
+      id={tierId}
+      data-shipsite-plan={tierId}
+      data-shipsite-paywall={paywall ? CHECKOUT_OFFER : undefined}
+      data-shipsite-moment={paywall ? moment ?? "pricing" : undefined}
+      data-shipsite-offer={paywall ? offer ?? CHECKOUT_OFFER : undefined}
+      data-shipsite-variant={variant || undefined}
+    >
       {children}
     </article>
   );
@@ -132,14 +161,16 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
   // charged are one number.
   const freePlan = planById(FREE_PLAN_ID);
   const monthlyPlan = planFor(PRO_MONTHLY_PLAN_IDS, "monthly", "month");
-  const yearlyPlan = planFor(PRO_YEARLY_PLAN_IDS, "annual", "year");
+  const yearlyPlan = planFor(PRO_YEARLY_PLAN_IDS, "yearly", "year");
   const freeAmount = planAmount(freePlan, 0);
   const monthlyAmount = planAmount(monthlyPlan, PRO_MONTHLY_FALLBACK);
   const yearlyAmount = planAmount(yearlyPlan, PRO_YEARLY_FALLBACK);
   const monthlyInterval = planInterval(monthlyPlan, "month");
   const yearlyInterval = planInterval(yearlyPlan, "year");
-  const monthlyHref = monthlyPlan?.checkoutPath || CHECKOUT_MONTHLY_HREF;
-  const yearlyHref = yearlyPlan?.checkoutPath || CHECKOUT_YEARLY_HREF;
+  // Both purchase buttons share lib/checkout.ts's builder, so the URL always
+  // names the one offer the server sells (offer=pro) and one billing period.
+  const monthlyHref = checkoutHref(CHECKOUT_MONTHLY_PERIOD);
+  const yearlyHref = checkoutHref(CHECKOUT_YEARLY_PERIOD);
   const freePrice = money(freeAmount);
   const monthlyPrice = money(monthlyAmount);
   const yearlyPrice = money(yearlyAmount);
@@ -148,6 +179,24 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
   const [currentTier, setCurrentTier] = useState("");
   const [proUntil, setProUntil] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
+  // The paid card names the split-test arm this visitor was assigned, so the
+  // variants stay distinguishable in the markup and in the events a click
+  // carries. No live test: no attribute at all.
+  const [variantTag, setVariantTag] = useState("");
+  useEffect(() => {
+    const cfg = (config ?? {}) as unknown as { measurement?: unknown; conversion?: unknown };
+    const measurement = cfg.measurement;
+    const mode =
+      typeof measurement === "string"
+        ? measurement
+        : measurement && typeof measurement === "object"
+          ? (measurement as { mode?: string }).mode ?? null
+          : null;
+    const seed = experimentSeed(mode);
+    if (!seed) return;
+    const tag = experimentVariantTag(experimentAssignments(cfg.conversion, seed));
+    if (tag) setVariantTag(tag);
+  }, [config]);
   useEffect(() => {
     (async () => {
       if (new URLSearchParams(window.location.search).has("waffo_success")) {
@@ -219,7 +268,14 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   </a>
                 </PlanCard>
 
-                <PlanCard tierId={TIER_PRO} recommended>
+                <PlanCard
+                  tierId={TIER_PRO}
+                  recommended
+                  paywall
+                  moment="pricing"
+                  offer={CHECKOUT_OFFER}
+                  variant={variantTag}
+                >
                   <span className="tier-flag">Best value</span>
                   <h3>Pro</h3>
                   <p className="price">
@@ -241,8 +297,11 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     className="btn btn-primary"
                     href={monthlyHref}
                     data-shipsite-checkout
+                    data-shipsite-cta="checkout"
+                    data-shipsite-offer={CHECKOUT_OFFER}
+                    data-shipsite-moment="pricing"
                     data-product="monthly"
-                    onClick={(event) => onCheckoutClick(event, monthlyPlan, "monthly", monthlyAmount)}
+                    onClick={(event) => onCheckoutClick(event, CHECKOUT_MONTHLY_PERIOD, monthlyPlan, monthlyAmount)}
                   >
                     Upgrade to Pro — {monthlyPrice}/{monthlyInterval}
                   </a>
@@ -251,8 +310,11 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     <a
                       href={yearlyHref}
                       data-shipsite-checkout
+                      data-shipsite-cta="checkout"
+                      data-shipsite-offer={CHECKOUT_OFFER}
+                      data-shipsite-moment="pricing"
                       data-product="annual"
-                      onClick={(event) => onCheckoutClick(event, yearlyPlan, "annual", yearlyAmount)}
+                      onClick={(event) => onCheckoutClick(event, CHECKOUT_YEARLY_PERIOD, yearlyPlan, yearlyAmount)}
                     >
                       {yearlyPrice}/{yearlyInterval}
                     </a>{" "}
