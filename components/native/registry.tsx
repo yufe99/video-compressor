@@ -61,4 +61,5 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/compress-video-to-16mb/": CompressLandingPage,
   "/compress-video-to-20mb/": CompressLandingPage,
   "/compress-video-to-25mb/": CompressLandingPage,
+  "/compress-video-to-30mb/": CompressLandingPage,
 };
