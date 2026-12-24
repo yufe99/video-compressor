@@ -44,6 +44,9 @@ function clientIp(request) {
 }
 
 // --- Plans (the pricing contract's own numbers) ---------------------------
+// One paid plan, two billing periods: Pro is 9.00 USD a month or 90.00 USD a
+// year (about 7.50 a month). No monthly/yearly plan split and no first-month
+// offer; every paid checkout is charged one of these two amounts.
 export const PLANS = [
   {
     id: "free",
@@ -55,29 +58,20 @@ export const PLANS = [
   },
   {
     id: "pro",
-    name: "Pro Monthly",
-    priceMonthly: 4.99,
-    priceYearly: null,
+    name: "Pro",
+    priceMonthly: 9,
+    priceYearly: 90,
     billingPeriod: "monthly",
     limits: { compressionsPerMonth: 200, maxResolution: "4K", maxMinutes: 15, filesPerRun: 5, watermark: false, exactTarget: true },
-    features: ["200 compressions a month", "Up to 5 videos in one run", "Sources up to 4K and 15 minutes", "Exact custom target size", "No watermark"],
-  },
-  {
-    id: "pro-annual",
-    name: "Pro Yearly",
-    priceMonthly: 3.25,
-    priceYearly: 39,
-    billingPeriod: "yearly",
-    limits: { compressionsPerMonth: null, maxResolution: "4K", maxMinutes: 30, filesPerRun: 10, watermark: false, exactTarget: true },
-    features: ["Unlimited compressions", "Up to 10 videos in one run", "Sources up to 4K and 30 minutes", "Exact custom target size", "No watermark"],
+    features: ["200 compressions a month (unlimited on yearly billing)", "Up to 5 videos in one run", "Sources up to 4K and 15 minutes", "Exact custom target size", "No watermark"],
   },
 ];
 
 export const ENTRY_OFFER = {
   id: "pro",
   tierId: "pro",
-  button: "Start Pro — $4.99/month",
-  terms: "$4.99/month or $39/year. Cancel anytime.",
+  button: "Upgrade to Pro — $9/month",
+  terms: "$9/month or $90/year. Cancel anytime.",
   href: "/api/pay/checkout?plan=pro",
 };
 
@@ -124,8 +118,9 @@ async function contact(request, env) {
 // plan/pro_until are the entitlement fields a payment webhook will set.
 const SESSION_COOKIE = "vc_session";
 const HINT_COOKIE = "shipsite_session_hint";
-// Tier limits (2026-12-13): free 5/mo, Pro monthly 200/mo, Pro yearly
-// unlimited. null = unlimited.
+// Billing-period limits inside the one paid plan (2026-12-13): free 5/mo,
+// Pro on monthly billing 200/mo, Pro on yearly billing unlimited.
+// null = unlimited.
 const TIER_LIMITS = {
   free: { compressionsPerMonth: 5, maxOutputHeight: 720, maxMinutes: 5, filesPerRun: 1, watermark: true, exactTarget: false },
   monthly: { compressionsPerMonth: 200, maxOutputHeight: 2160, maxMinutes: 15, filesPerRun: 5, watermark: false, exactTarget: true },
@@ -227,7 +222,7 @@ async function authMe(request, env) {
     user: { email: user.email, name: user.name ?? null, picture: user.picture ?? null },
     plan,
     tier,
-    plan_label: tier === "yearly" ? "Pro Yearly" : tier === "monthly" ? "Pro Monthly" : "Free",
+    plan_label: tier === "free" ? "Free" : "Pro",
     billing_period: tier === "free" ? null : tier,
     limits,
     entitlements: {
@@ -372,8 +367,8 @@ function waffoMode(env) {
   };
 }
 const WAFFO_PRODUCTS = {
-  monthly: { name: "Video Compressor Pro — monthly", amount: "4.99", billingPeriod: "monthly", days: 31 },
-  yearly: { name: "Video Compressor Pro — yearly", amount: "39.00", billingPeriod: "yearly", days: 366 },
+  monthly: { name: "Video Compressor Pro — monthly", amount: "9.00", currency: "USD", billingPeriod: "monthly", days: 31 },
+  yearly: { name: "Video Compressor Pro — yearly", amount: "90.00", currency: "USD", billingPeriod: "yearly", days: 366 },
 };
 // Waffo's currentPeriodEnd is not trustworthy as an entitlement expiry (a
 // monthly TEST subscription reported +13 months, 2026-12-13), so cap it:
@@ -479,7 +474,7 @@ async function waffoCheckout(request, env) {
   const opened = await writeOrderRecord(env, order);
   if (!opened.ok) return json({ error: opened.error }, opened.status ?? 503);
   const sess = await waffoPost(env, "/v1/actions/checkout/create-session", {
-    productId: setup.products[planKey], currency: "USD", buyerEmail: order.email,
+    productId: setup.products[planKey], currency: WAFFO_PRODUCTS[planKey].currency || "USD", buyerEmail: order.email,
     orderMerchantExternalId: orderId, metadata: { plan: planKey, email: order.email, environment: mode.environment },
   });
   const d = unwrap(sess.data);
@@ -541,7 +536,8 @@ async function waffoWebhook(request, env) {
   if (order?.status === "credited" && !["subscription.renewed","subscription.recovered"].includes(type)) return done("already_credited");
   const meta = d.orderMetadata || d.metadata || {};
   const email = (order?.email || d.buyerEmail || meta.email || "").toLowerCase();
-  const planKey = order?.plan || meta.plan || (String(d.amount || d.chargedAmount || "").startsWith("39") ? "yearly" : "monthly");
+  const amountText = String(d.amount ?? d.chargedAmount ?? "");
+  const planKey = order?.plan || meta.plan || (/^90(?:\.|$)/.test(amountText) ? "yearly" : "monthly");
   if (!email || !WAFFO_PRODUCTS[planKey]) return done("no_buyer_or_plan", { warning: "no_buyer_or_plan" });
   // Test-mode payments credit only the owner, so a test checkout can never
   // hand a real visitor a free Pro. Marked source=test for easy cleanup.
