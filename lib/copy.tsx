@@ -41,3 +41,16 @@ export function renderCopy(text: string): ReactNode[] {
   if (last < text.length) nodes.push(...renderBold(text.slice(last), `c${key++}`));
   return nodes;
 }
+
+// The Pro price, stated once for the surfaces that are not the pricing page.
+// The pricing page and the checkout read content/pricing.json; the marketing
+// copy names the same two amounts from here, so no page can print a price the
+// catalog no longer charges.
+export const PRO_PRICE_MONTHLY = "$9";
+export const PRO_PRICE_YEARLY = "$90";
+export const PRO_PRICE_MONTHLY_EQUIVALENT = "$7.50";
+
+/** "Pro is $9/month or $90/year (about $7.50/month, billed yearly)." */
+export function proPriceLine(): string {
+  return `Pro is ${PRO_PRICE_MONTHLY}/month or ${PRO_PRICE_YEARLY}/year (about ${PRO_PRICE_MONTHLY_EQUIVALENT}/month, billed yearly).`;
+}

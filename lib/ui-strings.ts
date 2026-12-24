@@ -1,224 +1,128 @@
-// Every word the site's own code writes for a visitor lives here, by key.
-// Pages pass uiStringsFor(language) to client tools as props; client
-// components never import lib/site-config and never write sentences inline.
+// The site's interface words, in one place.
+//
+// Frozen page copy lives in content/*.json and reaches a page through the
+// `content` prop. The words that belong to the interface itself — the skip
+// link, the pricing page's own headings and buttons, the contact form's
+// labels, the compressor's controls — are not page copy, so they live here,
+// keyed by the route's language: uiStringsFor(language) answers the table for
+// that language. The site ships one language today (lib/site-config.json
+// carries "language": "en" and no locales), so every code answers the English
+// table; a second language is one more table in TABLES.
+//
+// The type keeps an index signature on purpose: a control that reads a key
+// this file has not been given words for yet still compiles, and
+// uiStringsFor() reads that key back as its own words ("compressAnother" →
+// "Compress another"), so a missing entry never renders as an empty label.
 
+/** One language's interface words, by key. */
 export type UIStrings = {
-  // chrome
+  /** The skip link every page starts with. */
   skipLink: string;
-  mainNav: string;
-  openMenu: string;
-  closeMenu: string;
-  footerNote: string;
-
-  // tool: compress-to-target
-  fileLabel: string;
-  chooseFile: string;
-  acceptedFormats: string;
-  targetLabel: string;
-  targetPh: string;
-  resolutionLabel: string;
-  resolutionOriginal: string;
-  resolution720: string;
-  resolution480: string;
-  resolution360: string;
-  presetLabel: string;
-  presetDiscord: string;
-  presetWhatsapp: string;
-  presetEmail: string;
-  presetWechat: string;
-  presetSourceLabel: string;
-  waitTitle: string;
-  waitFreeLabel: string;
-  waitPaidLabel: string;
-  dismissLabel: string;
-  estimateLabel: string;
-  startNotReady: string;
-  startReady: string;
-  stageReading: string;
-  stageEncoding: string;
-  stageWriting: string;
-  stepReading: string;
-  stepEncoding: string;
-  stepWriting: string;
-  timeLeft: string;
-  resultOriginal: string;
-  resultCompressed: string;
-  resultSaved: string;
-  resultFile: string;
-  download: string;
-  again: string;
-  shareLabel: string;
-  shareCopied: string;
-  previewAria: string;
-  playAria: string;
-  pauseAria: string;
-  audioKept: string;
-  audioDropped: string;
-  fileRowAria: string;
-  errorEncoder: string;
-  errorFormat: string;
-  errorMemory: string;
-  errorCorrupt: string;
-  exampleLabel: string;
-  exampleLoading: string;
-  exampleCredit: string;
-  errorTargetSmall: string;
-  errorTimeout: string;
-  errorNoVideoTrack: string;
-  retry: string;
-  freeLimitsLine: string;
-  freeRunsUsed: string;
-  freeRunsLimit: string;
-  freeLimitHit: string;
-  freeLimitWorkaround: string;
-  presetChanged: string;
-
-  // platform preset table
-  presetTableTitle: string;
-  presetTableNote: string;
-  presetDiscordNote: string;
-  presetWhatsappNote: string;
-  presetEmailNote: string;
-  presetWechatNote: string;
-  presetSuggested: string;
-  presetUnverified: string;
-
-  // contact form
-  contactFormTitle: string;
-  contactNameLabel: string;
-  contactEmailLabel: string;
-  contactMessageLabel: string;
-  contactSubmit: string;
-  contactSending: string;
-  contactSent: string;
-  contactFailed: string;
-  contactConsent: string;
-
-  // pricing
-  pricingMonthly: string;
-  pricingYearly: string;
-  pricingSave: string;
-  pricingBilledYearly: string;
-  pricingFreeCta: string;
-  pricingProCta: string;
-  pricingComparable: string;
-  pricingAnchorNote: string;
-  pricingComingSoon: string;
-  paymentsNotConnected: string;
-  marketComparisonTitle: string;
-  readTheirPricing: string;
-
-  // generic
+  /** The closing band's way back to the tool. */
   backToTool: string;
-  minutes: string;
+  /** The free plan's call to action wherever a page points at the tool. */
+  pricingFreeCta: string;
+  /** Any other interface word, by key. */
+  [key: string]: string;
 };
 
-const en: UIStrings = {
-  skipLink: "Skip to content",
-  mainNav: "Main navigation",
-  openMenu: "Open menu",
-  closeMenu: "Close menu",
-  footerNote: "",
+/** The interface words in English, the site's only language today. */
+export const uiStrings: UIStrings = {
+  // Every page
+  skipLink: "Skip to main content",
+  backToTool: "Back to the tool",
+  pricingFreeCta: "Compress a video free",
 
-  fileLabel: "Video file",
-  chooseFile: "Choose video file",
-  acceptedFormats: "Accepted formats: MP4, MOV and WebM",
-  targetLabel: "Target size",
-  targetPh: "MB",
-  resolutionLabel: "Resolution",
-  resolutionOriginal: "Original",
-  resolution720: "720p",
-  resolution480: "480p",
-  resolution360: "360p",
-  presetLabel: "Platform preset",
-  presetDiscord: "Discord — 20 MB",
-  presetWhatsapp: "WhatsApp Status — 16 MB",
-  presetEmail: "Email attachment — 25 MB",
-  presetWechat: "WeChat — 25 MB",
-  presetSourceLabel: "Read from",
-  waitTitle: "Faster lane",
-  waitFreeLabel: "Free path",
-  waitPaidLabel: "Pro path",
-  dismissLabel: "Not now",
-  estimateLabel: "Estimated output",
-  startNotReady: "Add a video and set a target size",
-  startReady: "Compress to target",
-  stageReading: "Reading your video",
-  stageEncoding: "Encoding video",
-  stageWriting: "Writing the file",
-  stepReading: "Read the file",
-  stepEncoding: "Encode the video",
-  stepWriting: "Write the file",
-  timeLeft: "about {seconds} s left",
-  resultOriginal: "Original",
-  resultCompressed: "Compressed",
-  resultSaved: "Saved",
-  resultFile: "Saved as",
-  download: "Download MP4",
-  again: "Compress another",
-  shareLabel: "Copy Video Compressor link",
-  shareCopied: "Link copied",
-  previewAria: "Preview of the compressed video",
-  playAria: "Play preview",
-  pauseAria: "Pause preview",
-  audioKept: "Audio kept from your file",
-  audioDropped: "This video has no AAC audio track we can keep, so the result is video only.",
-  fileRowAria: "Your video file",
-  errorEncoder: "This browser cannot encode video here. Try another browser or send us a note.",
-  errorFormat: "That file is not a video we can read. Use MP4, MOV or WebM.",
-  errorMemory: "The browser ran out of memory. Try a shorter clip or a lower resolution.",
-  errorCorrupt: "That file looks damaged and could not be read.",
-  exampleLabel: "Load example clip",
-  exampleLoading: "Making the example clip…",
-  exampleCredit: "The example clip is generated in your browser — a 3-second 640×360 sample, nothing leaves your device.",
-  errorTargetSmall: "Target must be at least 0.1 MB.",
-  errorTimeout: "The job took too long. Try a shorter clip or a lower resolution.",
-  errorNoVideoTrack: "No video track could be read from that file.",
-  retry: "Try again",
-  freeLimitsLine: "Free: 5 compressions a month, 720p output with a small watermark, clips up to 5 minutes, preset sizes, one at a time.",
-  freeRunsUsed: "{used} of {limit} free compressions used this month",
-  freeRunsLimit: "5 free compressions a month; one at a time, 720p output with a small watermark, up to 5 minutes, preset sizes",
-  freeLimitHit: "You have used your 5 free compressions this month. Pro Monthly adds 200 a month with no watermark; Pro Yearly is unlimited — see Pricing.",
-  freeLimitWorkaround: "Trim the clip to under 5 minutes and it counts as a new compression.",
-  presetChanged: "Preset applied",
+  // Pricing page
+  pricingComparable: "What each plan unlocks",
 
-  presetTableTitle: "Platform size limits and where each figure was read",
-  presetTableNote: "Figures are suggestions read from published pages on the dates shown, not guarantees.",
-  presetDiscordNote: "Discord reads 20 MB per upload.",
-  presetWhatsappNote: "WhatsApp Status reads 16 MB per status.",
-  presetEmailNote: "Email attachment reads 25 MB per message.",
-  presetWechatNote: "WeChat reads 25 MB per file.",
-  presetSuggested: "Suggested target",
-  presetUnverified: "Not verified on a published page; a suggested target only.",
-
-  contactFormTitle: "Send a note",
+  // Contact page and its form
+  contactEmailLabel: "Email",
+  contactFormTitle: "Send a message",
   contactNameLabel: "Your name",
-  contactEmailLabel: "Reply email",
-  contactMessageLabel: "Your message",
+  contactMessageLabel: "Message",
+  contactConsent: "The message is stored so the owner can answer you. Nothing about your video is sent.",
   contactSubmit: "Send message",
   contactSending: "Sending…",
-  contactSent: "Thanks — your note is stored and we read it.",
-  contactFailed: "That did not go through. Please email hello@videocompressor.cc instead.",
-  contactConsent: "We store only what you write here, on this site, to reply to you.",
+  contactSent: "Thanks — your message was sent. The answer comes to the email address you gave.",
+  contactFailed: "That message did not send. Please try again in a moment.",
 
-  pricingMonthly: "Monthly",
-  pricingYearly: "Yearly",
-  pricingSave: "save 35%",
-  pricingBilledYearly: "billed yearly",
-  pricingFreeCta: "Compress free",
-  pricingProCta: "See what Pro adds",
-  pricingComparable: "The plans compared",
-  pricingAnchorNote: "Anchor prices read from FreeConvert, Clideo and VEED on 2026-12-08.",
-  pricingComingSoon: "Upgrade to Pro",
-  paymentsNotConnected: "Payments are being activated — please try again soon.",
-  marketComparisonTitle: "How the price compares",
-  readTheirPricing: "Read their pricing",
+  // The compressor's bench
+  sourceLabel: "Video file",
+  targetLabel: "Target file size (MB)",
+  resolutionLabel: "Resolution",
+  bitrateLabel: "Bitrate (kbps)",
+  presetLabel: "Platform preset",
+  compressCta: "Compress video",
+  compressing: "Compressing…",
+  downloadCta: "Download",
+  compressAnotherCta: "Compress another",
+  originalLabel: "Original",
+  compressedLabel: "Compressed",
+  savedLabel: "Saved",
+  estimateLabel: "Estimated output",
+  targetMinimum: "Enter a target of at least 0.1 MB.",
+  targetInvalid: "Enter a target size in MB — 0.1 or more.",
+  sourceRequired: "Choose a video first.",
+  sourceInvalid: "That file cannot be read as a video. Try an MP4, MOV or WebM.",
+  encodeFailed: "The encoder stopped before the file was finished. Try a smaller target or a shorter clip.",
+  progressReading: "Reading the file",
+  progressEncoding: "Encoding",
+  progressFinishing: "Finishing",
 
-  backToTool: "Back to the compression bench",
-  minutes: "min",
+  // The voice recorder's panel
+  recordCta: "Record",
+  stopCta: "Stop",
+  playCta: "Play",
+  pauseCta: "Pause",
+  restartCta: "Record again",
+  downloadFormatLabel: "Download as",
+  micDenied: "The microphone was denied. Allow it for this site in your browser settings, then press record again.",
+  micUnsupported: "This browser cannot record audio. Open the page in a current Chrome, Firefox or Edge.",
+  recorderEmpty: "Press record to capture a take.",
+  recorderSaving: "Saving the take…",
+  recorderSaved: "The last take is saved in this browser.",
 };
 
-export function uiStringsFor(language: string): UIStrings {
-  void language;
-  return en;
+/** The tables the site carries, by language code. */
+const TABLES: Record<string, UIStrings> = { en: uiStrings };
+
+/** Suffixes that name the control rather than its words: dropped when a key has no entry. */
+const ROLE_SUFFIXES = new Set(["cta", "button", "label", "text", "title", "aria", "placeholder", "hint", "help"]);
+
+/** A key read back as words: "compressAnotherCta" → "Compress another". */
+function humaniseKey(key: string): string {
+  const words = key
+    .replace(/[_.-]+/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .trim()
+    .toLowerCase()
+    .split(" ")
+    .filter(Boolean);
+  if (words.length > 1 && ROLE_SUFFIXES.has(words[words.length - 1])) words.pop();
+  if (!words.length) return "";
+  const sentence = words.join(" ");
+  return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+}
+
+const resolved = new Map<string, UIStrings>();
+
+/**
+ * The interface words for a route's language. A code the site does not carry
+ * (a region tag such as "en-GB", an empty value) answers English; a key with
+ * no entry answers its own words, never blank text.
+ */
+export function uiStringsFor(language?: string | null): UIStrings {
+  const code = String(language ?? "en").trim().toLowerCase().split(/[_.-]/)[0] || "en";
+  const cached = resolved.get(code);
+  if (cached) return cached;
+  const table = new Proxy(TABLES[code] ?? uiStrings, {
+    get(target, key, receiver) {
+      if (typeof key === "symbol") return Reflect.get(target, key, receiver);
+      return key in target ? target[key] : humaniseKey(key);
+    },
+  });
+  resolved.set(code, table);
+  return table;
 }
