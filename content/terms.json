@@ -46,7 +46,7 @@
     {
       "id": "plans-and-limits",
       "title": "Plans, limits and what a paid plan adds",
-      "body": "The free tool and Pro carry different limits. The [Video Compressor pricing page](/pricing/) sets out what each plan buys.",
+      "body": "The free tool and the paid plans carry different limits. The [Video Compressor pricing page](/pricing/) sets out what each plan buys.",
       "items": [
         {
           "title": "Using the free tool",
@@ -54,7 +54,7 @@
         },
         {
           "title": "What a paid plan changes",
-          "body": "Pro is $9 a month or $90 a year. On monthly billing it allows 200 compressions a month with source limits up to 4K and 15 minutes and batches of up to 5; on annual billing the allowance is unlimited with 30-minute clips and batches of up to 10. Paid output has no watermark; free output carries a small watermark."
+          "body": "Pro Monthly allows 200 compressions a month with source limits up to 4K and 15 minutes and batches of up to 5; Pro Yearly is unlimited with 30-minute clips and batches of up to 10. Paid output has no watermark; free output carries a small watermark."
         },
         {
           "title": "How usage is counted",
