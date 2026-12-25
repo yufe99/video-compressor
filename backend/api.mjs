@@ -823,19 +823,29 @@ const EVENT_PROP_COUNT = 20;
 // Names only the Worker's own code writes (a provider checkout, a verified
 // payment, a paid task's transitions): a browser can send anything.
 const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "paid_task", "checkout_started", "checkout_completed", "checkout_expired", "payment_failed"]);
-// The event store without D1: one JSON object per event at events/<id>.json
-// (the key an earlier version already wrote) plus one time-ordered index entry
-// at event-index/<occurred_at>/<name>/<id>.json, so a window query lists keys
-// instead of reading every stored event. migrations/… records in the bucket
-// itself that events live in R2 because no database is bound.
+// The event store without D1: exactly one JSON object per accepted event at
+// events/<id>.json. Its custom metadata carries the event's name and time, so
+// a window query filters while listing and reads only the events it answers
+// with; no second object is written beside an event.
 const EVENT_ID_RE = /^evt_[0-9a-f]{16}$/;
 const EVENT_NAME_SHAPE = /^[a-z][a-z0-9_]{1,39}$/;
 const EVENT_RECORD_PREFIX = "events/";
-const EVENT_INDEX_PREFIX = "event-index/";
-const EVENT_INDEX_PAGE = 1000;
-const EVENT_INDEX_SCAN_LIMIT = 5000;
+const EVENT_LIST_PAGE = 1000;
+const EVENT_LIST_SCAN_LIMIT = 5000;
 const EVENT_WINDOW_DAYS = 90;
-const EVENT_MIGRATION_KEY = "migrations/site_events_r2.json";
+// One event body is small: a name, a path, a visit and a few short props. A
+// larger body is refused before it is parsed.
+const EVENT_BODY_LIMIT = 8 * 1024;
+// The page reports JSON (sendBeacon's Blob) or a plain string (sendBeacon's
+// string body); any other declared type is refused.
+const EVENT_MEDIA_TYPE = /^(?:application\/(?:[a-z0-9.+-]+\+)?json|text\/plain)$/;
+// The entrance's campaign labels and the placement code: short slugs only,
+// never an address, a query string or a fragment.
+const EVENT_CAMPAIGN_KEYS = new Set(["utm_source", "utm_medium", "utm_campaign", "utm_content"]);
+const EVENT_CAMPAIGN_VALUE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+// A request from an automated browser is a probe: its row never counts as
+// organic traffic.
+const EVENT_AUTOMATION_UA = /(?:headlesschrome|playwright|puppeteer|selenium|webdriver|phantomjs|lighthouse)/i;
 
 export function isEventName(name) {
   return typeof name === "string" && EVENT_NAME_SET.has(name);
@@ -894,6 +904,8 @@ function eventProps(value) {
     if (typeof raw === "string") {
       const text = raw.trim();
       if (!text || unsafePropValue(text)) continue;
+      // A campaign label is a short slug, never an address or a query string.
+      if (EVENT_CAMPAIGN_KEYS.has(key) && !EVENT_CAMPAIGN_VALUE.test(text)) continue;
       kept = text;
     } else if (typeof raw === "number") {
       if (!Number.isFinite(raw)) continue;
@@ -946,43 +958,15 @@ function eventRecord(env, id, event, props, occurredAt) {
   };
 }
 
-/** The index entry's key: its order is the event's order in time, its parts name the event. */
-function eventIndexKey(occurredAt, name, id) {
-  return `${EVENT_INDEX_PREFIX}${occurredAt}/${name}/${id}.json`;
-}
 
 /**
- * Record once per isolate that this environment stores events in R2 because no
- * D1 database is bound (the account's quota is full): migrations/… in the same
- * bucket, beside the events, never a database the account cannot create. A
- * failure here never fails an event.
- */
-let eventStoreMigrationChecked = false;
-async function recordEventStoreMigration(env) {
-  if (eventStoreMigrationChecked || !env?.EVENTS_BUCKET) return;
-  eventStoreMigrationChecked = true;
-  try {
-    if (await env.EVENTS_BUCKET.head(EVENT_MIGRATION_KEY)) return;
-    await env.EVENTS_BUCKET.put(EVENT_MIGRATION_KEY, JSON.stringify({
-      name: "site_events",
-      storage: "r2",
-      binding: "EVENTS_BUCKET",
-      reason: "no D1 database is bound (the account's D1 quota is full)",
-      environment: env.SHIPSITE_ENVIRONMENT ?? "unknown",
-      at: new Date().toISOString(),
-    }), { httpMetadata: { contentType: "application/json" } });
-  } catch (error) {
-    console.error(`site-events-migration-record-failed:${error?.name ?? "Error"}`);
-  }
-}
-
-/**
- * Write one normalized event. With a D1 binding the row goes to
- * shipsite_events; with no D1 (this account) the event is one JSON object in
- * the bucket bound as EVENTS_BUCKET, written at events/<id>.json and indexed by
- * time under event-index/, and the answer is the same success the D1 path
- * gives. Neither store reports site_db_unbound: the bucket is a complete store,
- * not a fallback that pretends.
+ * Write one normalized event, and only one object per event. With a D1 binding
+ * the row goes to shipsite_events; with no D1 (this account) the event is one
+ * JSON object in the bucket bound as EVENTS_BUCKET at events/<id>.json, whose
+ * custom metadata carries the name and the time for window reads. The caller
+ * learns the answer only after the write resolved: a failed write is a
+ * non-2xx, never an event reported as stored. Neither store reports
+ * site_db_unbound: the bucket is a complete store, not a fallback.
  */
 export async function writeSiteEvent(env, event, now = Date.now()) {
   const id = eventId();
@@ -1002,20 +986,19 @@ export async function writeSiteEvent(env, event, now = Date.now()) {
   if (env?.EVENTS_BUCKET) {
     const record = JSON.stringify(eventRecord(env, id, event, props, occurredAt));
     try {
-      await env.EVENTS_BUCKET.put(`${EVENT_RECORD_PREFIX}${id}.json`, record, { httpMetadata: { contentType: "application/json" } });
+      // Exactly one object per accepted event. Its custom metadata carries the
+      // name and the time, so a window is one listing that reads only the
+      // events it answers with. The write is awaited, and a write that does
+      // not resolve is a failure the caller sees: an event is never reported
+      // as stored when the bucket does not hold it.
+      await env.EVENTS_BUCKET.put(`${EVENT_RECORD_PREFIX}${id}.json`, record, {
+        httpMetadata: { contentType: "application/json" },
+        customMetadata: { name: event.name, occurred_at: occurredAt, sid: event.session || "" },
+      });
     } catch (error) {
       console.error(`site-events-bucket-failed:${error?.name ?? "Error"}`);
       return { ok: false, code: "storage_unavailable", error: "storage_unavailable", status: 503 };
     }
-    // The index entry is what makes a time window one listing. The event is
-    // already stored and readable by id, so a failed index write is logged and
-    // never turns a stored event into an error.
-    try {
-      await env.EVENTS_BUCKET.put(eventIndexKey(occurredAt, event.name, id), record, { httpMetadata: { contentType: "application/json" } });
-    } catch (error) {
-      console.error(`site-events-index-failed:${error?.name ?? "Error"}`);
-    }
-    await recordEventStoreMigration(env);
     return { ok: true, id, stored: "r2" };
   }
   return { ok: false, code: "events_storage_unbound", error: "events_storage_unbound", status: 503 };
@@ -1091,27 +1074,24 @@ async function readBucketEvent(env, id) {
   }
 }
 
-/** One index key's parts (time, name, id), or null for a key of another shape. */
-function eventIndexEntry(key) {
-  if (typeof key !== "string" || !key.startsWith(EVENT_INDEX_PREFIX)) return null;
-  const parts = key.slice(EVENT_INDEX_PREFIX.length).split("/");
-  if (parts.length !== 3) return null;
-  const [occurredAt, name, file] = parts;
-  if (!EVENT_ISO.test(occurredAt) || !EVENT_NAME_SHAPE.test(name) || !file.endsWith(".json")) return null;
-  const id = file.slice(0, -".json".length);
-  return EVENT_ID_RE.test(id) ? { occurredAt, name, id } : null;
+/** One stored object's key as its event id, or null for a key of another shape. */
+function eventRecordId(key) {
+  if (typeof key !== "string" || !key.startsWith(EVENT_RECORD_PREFIX) || !key.endsWith(".json")) return null;
+  const id = key.slice(EVENT_RECORD_PREFIX.length, -".json".length);
+  return EVENT_ID_RE.test(id) ? id : null;
 }
 
 /**
- * The events a window holds, newest first: the index's keys are listed from
- * `since` (startAfter) and filtered by name and `until` before any event is
- * read, so a query costs one listing plus one read per event it answers with,
- * never a read of every event ever stored. With no `since` the window is the
- * last 90 days; a window larger than the scan limit reports truncated: true.
+ * The events a window holds, newest first. Every event is one object under
+ * events/, and its custom metadata carries the name and the time, so a name or
+ * a time window is filtered while listing and only the events the answer holds
+ * are read. An object an older writer stored without that metadata is read
+ * once and filtered on its own fields. With no `since` the window is the last
+ * 90 days; a bucket larger than the scan limit reports truncated: true.
  */
 async function readBucketEventWindow(env, query) {
   const since = query.since || new Date(Date.now() - EVENT_WINDOW_DAYS * 24 * 3600 * 1000).toISOString();
-  const entries = [];
+  const listed = [];
   let cursor;
   let scanned = 0;
   let truncated = false;
@@ -1119,9 +1099,9 @@ async function readBucketEventWindow(env, query) {
     let page;
     try {
       page = await env.EVENTS_BUCKET.list({
-        prefix: EVENT_INDEX_PREFIX,
-        startAfter: `${EVENT_INDEX_PREFIX}${since}/`,
-        limit: EVENT_INDEX_PAGE,
+        prefix: EVENT_RECORD_PREFIX,
+        limit: EVENT_LIST_PAGE,
+        include: ["customMetadata"],
         ...(cursor ? { cursor } : {}),
       });
     } catch (error) {
@@ -1130,26 +1110,35 @@ async function readBucketEventWindow(env, query) {
     }
     for (const object of page.objects ?? []) {
       scanned += 1;
-      const entry = eventIndexEntry(object.key);
-      if (!entry) continue;
-      if (query.name && entry.name !== query.name) continue;
-      if (query.until && entry.occurredAt > query.until) continue;
-      entries.push(entry);
+      const id = eventRecordId(object.key);
+      if (!id) continue;
+      listed.push({ id, meta: object.customMetadata && typeof object.customMetadata === "object" ? object.customMetadata : null });
     }
     if (!page.truncated || !page.cursor) break;
-    if (scanned >= EVENT_INDEX_SCAN_LIMIT) {
+    if (scanned >= EVENT_LIST_SCAN_LIMIT) {
       truncated = true;
       break;
     }
     cursor = page.cursor;
   }
-  entries.sort((a, b) => (a.occurredAt === b.occurredAt ? (a.id < b.id ? 1 : -1) : a.occurredAt < b.occurredAt ? 1 : -1));
   const events = [];
-  for (const entry of entries.slice(0, query.limit)) {
+  for (const entry of listed) {
+    const occurredAt = typeof entry.meta?.occurred_at === "string" && EVENT_ISO.test(entry.meta.occurred_at) ? entry.meta.occurred_at : "";
+    const name = typeof entry.meta?.name === "string" ? entry.meta.name : "";
+    if (occurredAt) {
+      if (occurredAt < since) continue;
+      if (query.until && occurredAt > query.until) continue;
+      if (query.name && name !== query.name) continue;
+    }
     const event = await readBucketEvent(env, entry.id);
-    if (event) events.push(event);
+    if (!event) continue;
+    if (query.name && event.name !== query.name) continue;
+    if (event.ts < since) continue;
+    if (query.until && event.ts > query.until) continue;
+    events.push(event);
   }
-  return { ok: true, events, ...(truncated ? { truncated: true } : {}) };
+  events.sort((a, b) => (a.ts === b.ts ? (a.id < b.id ? 1 : -1) : a.ts < b.ts ? 1 : -1));
+  return { ok: true, events: events.slice(0, query.limit), ...(truncated ? { truncated: true } : {}) };
 }
 
 /**
@@ -1171,6 +1160,38 @@ export async function readSiteEvents(env, options = {}) {
   return readBucketEventWindow(env, query);
 }
 
+/** An answer that stored nothing: no body, and never cached. */
+function noContent() {
+  return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+}
+
+/** The event body, up to EVENT_BODY_LIMIT bytes; null when it is larger. */
+async function readEventBody(request) {
+  const declared = Number(request.headers.get("content-length") ?? "");
+  if (Number.isFinite(declared) && declared > EVENT_BODY_LIMIT) return null;
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > EVENT_BODY_LIMIT) {
+      try { await reader.cancel(); } catch { /* the client already left */ }
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 async function siteEvents(request, env) {
   if (request.method === "GET" || request.method === "HEAD") {
     const url = new URL(request.url);
@@ -1185,14 +1206,35 @@ async function siteEvents(request, env) {
     return json({ ok: true, events: result.events, ...(result.truncated ? { truncated: true } : {}) });
   }
   if (request.method !== "POST") return json({ ok: false, code: "method_not_allowed", error: "method_not_allowed" }, 405);
+  // DNT and GPC are the visitor's own answer, sent by the browser on every
+  // request: the event is acknowledged and stored nowhere.
+  if (request.headers.get("dnt") === "1" || request.headers.get("sec-gpc") === "1") {
+    return noContent();
+  }
   if (rateLimited(`events:${clientIp(request)}`, 120, 60 * 1000)) {
     return json({ ok: false, code: "rate_limited", error: "rate_limited" }, 429);
   }
+  const mediaType = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  if (mediaType && !EVENT_MEDIA_TYPE.test(mediaType)) {
+    return json({ ok: false, code: "unsupported_media_type", error: "unsupported_media_type" }, 415);
+  }
+  const text = await readEventBody(request);
+  if (text === null) {
+    return json({ ok: false, code: "payload_too_large", error: "payload_too_large" }, 413);
+  }
   let body = {};
   try {
-    body = await request.json();
+    body = JSON.parse(text);
   } catch {
     return json({ ok: false, code: "invalid_json", error: "invalid_json" }, 400);
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return json({ ok: false, code: "invalid_event", error: "invalid_event" }, 400);
+  }
+  // The page's own consent control answers in the body: an opt-out is
+  // acknowledged and stored nowhere.
+  if (body.consent === false || body.opt_out === true) {
+    return noContent();
   }
   const normalized = normalizeSiteEvent(body);
   if (!normalized.ok) {
@@ -1202,9 +1244,14 @@ async function siteEvents(request, env) {
   if (SERVER_ONLY_EVENTS.has(normalized.event.name)) {
     return json({ ok: false, code: "server_only_event", error: "server_only_event" }, 400);
   }
-  // An automated browser's or a check's request carries the probe marker: the
-  // stored row says so (probe: 1), the same way the Worker's own route marks it.
-  if (request.headers.get("x-shipsite-probe") === "1" || request.headers.get("x-shipsite-qa-visit") === "1") {
+  // A probe (a check's or a QA visit's header, or an automated browser) is
+  // marked on the row itself, so Shipsite's copy of the record never counts it
+  // as organic traffic.
+  if (
+    request.headers.get("x-shipsite-probe") === "1" ||
+    request.headers.get("x-shipsite-qa-visit") === "1" ||
+    EVENT_AUTOMATION_UA.test(request.headers.get("user-agent") ?? "")
+  ) {
     normalized.event.props.probe = 1;
   }
   const written = await writeSiteEvent(env, normalized.event);
