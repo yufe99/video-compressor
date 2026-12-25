@@ -171,11 +171,14 @@ export function cacheControlFor(pathname, status) {
 // a payment a page reported is no payment (run_qa_checks posts
 // checkout_completed and expects that 400). A body that does not fit the
 // contract is refused before anything is written.
-// No environment binds D1 (this account's database quota is full), so a
-// request normally returns null here and falls through to backend/api.mjs,
-// whose EVENTS_BUCKET path keeps the event as one JSON object beside its
-// time-ordered index entry and answers ok. The D1 branch below runs only on a
-// deployment that binds DB, and no request fails for want of a database.
+// This site binds no D1 (the account's database quota is full): with no
+// database the request is delegated to backend/api.mjs's event writer, whose
+// EVENTS_BUCKET path keeps the event as one JSON object beside its
+// time-ordered index entry and answers ok. With no store bound at all the
+// answer is an explicit 503 naming the missing binding, never a 200 or a
+// silent drop, and nothing is written. The D1 branch below runs only on a
+// deployment that binds DB; no answer ever borrows CONTACT_BUCKET, another
+// site's database or a preview binding.
 const SITE_EVENTS_PATH = "/api/_site/events";
 const EVENT_NAME = /^[a-z][a-z0-9_]{1,39}$/;
 const EVENT_SID = /^[0-9a-f]{16}$/;
@@ -312,10 +315,43 @@ function rateLimited(key, now) {
   return seen.count > EVENT_MAX_PER_WINDOW;
 }
 
-/** POST /api/_site/events on D1, or null when this Worker binds no D1 so backend/api.mjs's R2 path stores it and answers ok. */
+/**
+ * POST /api/_site/events is answered here, by the Worker, so it never falls
+ * through to the static assets and never 404s. The event store is the R2
+ * bucket bound as EVENTS_BUCKET; with no store bound the answer is an explicit
+ * 503 that names the missing binding and stores nothing — never a 200, never a
+ * silent drop, and never a write into CONTACT_BUCKET, a preview binding or
+ * another site's bucket. Every answer is non-cacheable.
+ */
 async function handleSiteEvents(request, env) {
-  if (!env.DB) return null;
-  if (request.method !== "POST") return eventJson(405, { ok: false, error: "method_not_allowed" });
+  if (request.method === "OPTIONS") {
+    const allow = env.DB ? "POST, OPTIONS" : "POST, GET, HEAD, OPTIONS";
+    return new Response(null, { status: 204, headers: { Allow: allow, "Cache-Control": "no-store" } });
+  }
+  if (!env.EVENTS_BUCKET && !env.DB) {
+    return eventJson(503, {
+      ok: false,
+      code: "events_storage_unbound",
+      error: "events_storage_unbound",
+      missing: ["EVENTS_BUCKET"],
+      hint: "Bind this site's event store as EVENTS_BUCKET on the Worker; until then nothing is stored.",
+    });
+  }
+  if (!env.DB) {
+    // The writer is backend/api.mjs's: one {name, path, props, sid} body is kept
+    // in EVENTS_BUCKET (events/<id>.json beside its time-ordered index entry),
+    // the Worker-only names are refused with a 400, and a body it cannot store
+    // is answered with a failure, never an ok.
+    const response = await handleApi(request, env);
+    const headers = new Headers(response.headers);
+    headers.set("Cache-Control", "no-store");
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  }
+  if (request.method !== "POST") {
+    const response = eventJson(405, { ok: false, error: "method_not_allowed" });
+    response.headers.set("Allow", "POST, OPTIONS");
+    return response;
+  }
   const now = Date.now();
   if (rateLimited(visitorKey(request), now)) return eventJson(429, { ok: false, error: "rate_limited" });
   const text = await readEventBody(request);
