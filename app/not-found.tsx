@@ -59,6 +59,7 @@ function notFoundCopy(language: string): NotFoundCopy {
 export const metadata = {
   title: `${notFoundCopy(documentLanguage(siteConfig.language)).title} — ${siteConfig.brandName}`,
   description: notFoundCopy(documentLanguage(siteConfig.language)).body,
+  robots: { index: false, follow: true },
 };
 
 export default function NotFound() {
@@ -71,8 +72,6 @@ export default function NotFound() {
         <meta charSet="utf-8" />
         <title>{`${copy.title} — ${siteConfig.brandName}`}</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        {/* A 404 is never indexable; links on it still are. */}
-        <meta name="robots" content="noindex, follow" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
