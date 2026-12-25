@@ -562,7 +562,7 @@ async function payCheckout(request, env, url) {
     return payJson(405, { ok: false, code: "method_not_allowed", error: "method_not_allowed" });
   }
   const body = method === "POST" ? await payReadJson(request) : {};
-  const requested = String(url.searchParams.get("plan") ?? body.plan ?? url.searchParams.get("tier") ?? body.tier ?? "").trim().toLowerCase();
+  const requested = String(url.searchParams.get("plan") ?? body.plan ?? url.searchParams.get("tier") ?? body.tier ?? url.searchParams.get("period") ?? body.period ?? "").trim().toLowerCase();
   const plan = payPlanFor(requested);
   if (!plan) {
     return payJson(400, {
