@@ -46,11 +46,11 @@ export function renderCopy(text: string): ReactNode[] {
 // The pricing page and the checkout read content/pricing.json; the marketing
 // copy names the same two amounts from here, so no page can print a price the
 // catalog no longer charges.
-export const PRO_PRICE_MONTHLY = "$9";
-export const PRO_PRICE_YEARLY = "$90";
-export const PRO_PRICE_MONTHLY_EQUIVALENT = "$7.50";
+export const PRO_PRICE_MONTHLY = "$4.99";
+export const PRO_PRICE_YEARLY = "$39";
+export const PRO_PRICE_MONTHLY_EQUIVALENT = "$3.25";
 
-/** "Pro is $9/month or $90/year (about $7.50/month, billed yearly)." */
+/** "Pro is $4.99/month or $39/year (about $3.25/month, billed yearly)." */
 export function proPriceLine(): string {
   return `Pro is ${PRO_PRICE_MONTHLY}/month or ${PRO_PRICE_YEARLY}/year (about ${PRO_PRICE_MONTHLY_EQUIVALENT}/month, billed yearly).`;
 }
