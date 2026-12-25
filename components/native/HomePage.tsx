@@ -1,8 +1,8 @@
 import ToolBench from "../tool/ToolBench";
 import { SiteHeader, SiteFooter } from "../site/SiteChrome";
 import { uiStringsFor } from "../../lib/ui-strings";
-import { proPriceLine, renderCopy } from "../../lib/copy";
-import { CHECKOUT_AMOUNTS, CHECKOUT_OFFER, checkoutHref } from "../../lib/checkout";
+import { PRO_PRICE_MONTHLY, PRO_PRICE_YEARLY, proPriceLine, renderCopy } from "../../lib/copy";
+import { CHECKOUT_OFFER, checkoutHref } from "../../lib/checkout";
 import { siteOrigin } from "../../lib/site-config";
 import type { NativeRouteProps } from "./registry";
 import type { PageSection } from "../../lib/content";
@@ -24,8 +24,8 @@ const FIGURES: Record<string, { src: string; alt: string }> = {
 
 /** The two Pro purchase links: one offer (Pro) on either billing period, built by lib/checkout.ts. */
 const PRO_PERIODS = [
-  { period: "monthly" as const, label: `Upgrade to Pro — ${CHECKOUT_AMOUNTS.monthly}/month` },
-  { period: "yearly" as const, label: `Upgrade to Pro — ${CHECKOUT_AMOUNTS.yearly}/year` },
+  { period: "monthly" as const, label: `Upgrade to Pro — ${PRO_PRICE_MONTHLY}/month` },
+  { period: "yearly" as const, label: `Upgrade to Pro — ${PRO_PRICE_YEARLY}/year` },
 ];
 
 /** The funnel variant the purchase links carry (data-shipsite-variant), when the page content names one. */
