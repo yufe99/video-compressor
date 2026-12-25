@@ -1,5 +1,5 @@
 import type { Route, SiteConfig, SiteLocale } from "../lib/site-config";
-import { absoluteSiteUrl, hreflangAlternates, isPreviewDeployment, localeNav, localeNavGroups, localeNavMore, normalizeRoutePath, ogLocaleFor } from "../lib/site-config";
+import { absoluteSiteUrl, hreflangAlternates, localeNav, localeNavGroups, localeNavMore, normalizeRoutePath, ogLocaleFor } from "../lib/site-config";
 import type { PageContent } from "../lib/content";
 import { recipeStyles } from "./native/recipe-styles";
 import { staticAssetHref } from "../lib/static-assets";
@@ -262,7 +262,6 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // Locale pages get the primary nav projected into their language; nothing
   // else about the composition contract changes per locale.
   const renderConfig = locale ? { ...config, nav: localeNav(locale), navGroups: localeNavGroups(locale), navMore: localeNavMore(locale) } : config;
-  const preview = isPreviewDeployment();
   const deployedVersionId = process.env.NEXT_PUBLIC_SHIPSITE_VERSION_ID ?? "unversioned";
   // No analytics, ads, sign-in or checkout script, preview notice or skip
   // link is stamped here (owner 2026-11-20): the site's own code adds each
@@ -389,7 +388,6 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
           : null}
         <link rel="canonical" href={canonical} />
         {alternates.map((alt) => <link key={alt.hrefLang} rel="alternate" hrefLang={alt.hrefLang} href={alt.href} />)}
-        <meta name="robots" content={preview ? "noindex, nofollow" : route.index ? "index, follow" : "noindex, follow"} />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
