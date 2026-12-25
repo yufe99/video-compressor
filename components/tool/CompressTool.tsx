@@ -863,7 +863,7 @@ export default function CompressTool({
                   Pro — ${checkoutAmount("yearly")}/year
                 </a>
               </div>
-              <p className="bench-paywall-terms">$9/month or $90/year. Cancel anytime.</p>
+              <p className="bench-paywall-terms">$4.99/month or $39/year. Cancel anytime.</p>
             </section>
           ) : null}
         </div>
