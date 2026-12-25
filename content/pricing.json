@@ -126,7 +126,10 @@
         "name": "Video Compressor Free",
         "description": "Free video compression in your browser: 5 compressions a month at 720p with a small watermark.",
         "image": "https://videocompressor.cc/images/derived/share/home-bench-hero.b30a48fe.1200x630.jpg",
-        "brand": { "@type": "Brand", "name": "Video Compressor" },
+        "brand": {
+          "@type": "Brand",
+          "name": "Video Compressor"
+        },
         "offers": [
           {
             "@type": "Offer",
@@ -161,9 +164,18 @@
   "h1": "Video Compressor pricing",
   "heroText": "The free plan is built for the occasional clip; Pro at $4.99 a month — or $39 a year, about $3.25 a month — is built for the people who send one every day. Every plan runs in your browser — nothing is uploaded.",
   "ctas": [
-    { "label": "Compress a video free", "href": "/" },
-    { "label": "See the plans", "href": "/pricing/" },
-    { "label": "Read the refund terms", "href": "/refunds/" }
+    {
+      "label": "Compress a video free",
+      "href": "/"
+    },
+    {
+      "label": "See the plans",
+      "href": "/pricing/"
+    },
+    {
+      "label": "Read the refund terms",
+      "href": "/refunds/"
+    }
   ],
   "pageType": "pricing",
   "sections": [
@@ -171,15 +183,19 @@
       "id": "plans",
       "heading": "The plans",
       "headingLevel": 2,
-      "body": "There are two plans. Free is the default and stays free forever. Pro is $4.99 a month, or $39 a year billed once (about $3.25 a month) — one Pro plan, two ways to pay for it. Every plan runs the same encoder in your browser; the plans differ in how much they let through.",
+      "body": "Three plans, side by side. Free is the default and stays free forever. Pro Monthly is $4.99 a month; Pro Yearly is $39 a year billed once (about $3.25 a month) and removes the caps. Every plan runs the same encoder in your browser; the plans differ in how much they let through.",
       "items": [
         {
           "title": "Free — for the occasional clip",
           "body": "$0. Five compressions a month, one file at a time, output up to 720p with a small watermark, preset target sizes, and clips up to 5 minutes. This is the plan most visitors should start on; it is not a trial that ends."
         },
         {
-          "title": "Pro — for people sending clips every week",
-          "body": "$4.99 a month, or $39 a year billed once (about $3.25 a month). 200 compressions a month, up to 5 videos in one run, sources up to 4K, clips up to 15 minutes, an exact custom target size and no watermark. If you compress more than 5 clips a month, Pro is the plan to be on."
+          "title": "Pro Monthly — for people sending clips every week",
+          "body": "$4.99 a month, billed monthly. 200 compressions a month, up to 5 videos in one run, sources up to 4K, clips up to 15 minutes, an exact custom target size and no watermark."
+        },
+        {
+          "title": "Pro Yearly — best value, no caps",
+          "body": "$39 a year, billed once (about $3.25 a month). Unlimited compressions, up to 10 videos in one run, sources up to 4K, clips up to 30 minutes, an exact custom target size and no watermark."
         }
       ]
     },
@@ -189,43 +205,93 @@
       "headingLevel": 2,
       "body": "The plans differ in how much they let through; the encoder and the privacy promise do not change. The only outside services used as comparison anchors on this page are FreeConvert, Clideo and VEED, and no competitor price is quoted here.",
       "table": {
-        "columns": ["", "Free", "Pro"],
+        "columns": [
+          "",
+          "Free",
+          "Pro Monthly",
+          "Pro Yearly"
+        ],
         "rows": [
           {
             "recordKey": "price",
-            "cells": ["Price", "$0, free forever", "$4.99 a month, or $39 a year"]
+            "cells": [
+              "Price",
+              "$0, free forever",
+              "$4.99 a month",
+              "$39 a year (about $3.25 a month)"
+            ]
           },
           {
             "recordKey": "monthly-allowance",
-            "cells": ["Compressions a month", "5", "200"]
+            "cells": [
+              "Compressions a month",
+              "5",
+              "200",
+              "Unlimited"
+            ]
           },
           {
             "recordKey": "files-per-run",
-            "cells": ["Videos in one run", "1", "Up to 5"]
+            "cells": [
+              "Videos in one run",
+              "1",
+              "Up to 5",
+              "Up to 10"
+            ]
           },
           {
             "recordKey": "source-resolution",
-            "cells": ["Resolution", "Up to 720p output", "Up to 4K"]
+            "cells": [
+              "Resolution",
+              "Up to 720p output",
+              "Up to 4K",
+              "Up to 4K"
+            ]
           },
           {
             "recordKey": "clip-length",
-            "cells": ["Clip length", "Up to 5 minutes", "Up to 15 minutes"]
+            "cells": [
+              "Clip length",
+              "Up to 5 minutes",
+              "Up to 15 minutes",
+              "Up to 30 minutes"
+            ]
           },
           {
             "recordKey": "encoding-path",
-            "cells": ["Encoding path", "In your browser", "In your browser"]
+            "cells": [
+              "Encoding path",
+              "In your browser",
+              "In your browser",
+              "In your browser"
+            ]
           },
           {
             "recordKey": "target-size",
-            "cells": ["Target size", "Preset targets", "Exact custom target"]
+            "cells": [
+              "Target size",
+              "Preset targets",
+              "Exact custom target",
+              "Exact custom target"
+            ]
           },
           {
             "recordKey": "watermark",
-            "cells": ["Watermark", "Small watermark", "None"]
+            "cells": [
+              "Watermark",
+              "Small watermark",
+              "None",
+              "None"
+            ]
           },
           {
             "recordKey": "support",
-            "cells": ["Support", "Standard email", "Priority email"]
+            "cells": [
+              "Support",
+              "Standard email",
+              "Priority email",
+              "Priority email"
+            ]
           }
         ],
         "lastCheckedAt": "2026-12-08",
