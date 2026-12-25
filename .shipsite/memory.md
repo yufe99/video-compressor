@@ -8,6 +8,7 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
+- 2026-12-25 · 定价纠正（覆盖下方所有 $9/$90 旧条）：Pro $4.99/月、$39/年（best value），Free 5次/月·720p·水印，月付200次·4K·批量5，年付不限次·4K·批量10·30分钟。Waffo 生产已按此开卖。任何合入/构建不得带回 $9/$90，合入后必查首页/pricing/pay-status。 — why: Alexander 2026-12-14 定版切生产，后续多次被合入带回旧价。
 - 2026-12-10 · 2026-12-10 Alexander 选 B：产品方案 v9 不再改动、不再重跑「产品方案」步骤。7 条逐项确认已核对并全部在线上成立：①定价锚点只用 FreeConvert $9.99–29.99/月、Clideo $9/月、VEED $12/月，Pro $9/月、$90/年，不拿 Kapwing 套件价对标（/pricing/ 已上线）；②平台预设 Discord 20MB、邮件 25MB、微信 25MB、WhatsApp 16 — owner's words: "选 B：不动产品方案 v9，不重跑「产品方案」这一步；把 7 条逐项确认记到站点备注里；这轮先把站做完——「做网站」继续往下推，质检 3 项未通过继续修。" — why: 站长改选 B：v9 文档不动，7 条确认改为记入站点备注；核对结果全部 live，后续轮次以本条为权威口径。 (from dijiang:turn_9d5173367b124dc2abe2)
 - 2026-12-07 · Alexander 定版修正（以此为准，覆盖产品方案/定价方案 v1）：① Pro 定价 $9/月、$90/年，锚点只用同任务纯压缩工具 FreeConvert $9.99–29.99/月、Clideo $9/月、VEED $12/月，不再用 123apps $6/$48、不拿 Kapwing $16 套件价对标；② 平台上限定版 Discord 20MB、邮件 25MB、微信 25MB、WhatsApp 16MB，首屏含微信 25MB — owner's words: "①定价改为 Pro $9/月、$90/年，对标 FreeConvert $9.99–29.99/月、Clideo $9/月、VEED $12/月，不拿 Kapwing 套件价对标；②平台上限定版为 Discord 20MB、邮件/微信 25MB、WhatsApp 16MB，并补微信 25MB 预设；③明确避开 GPL 组件（如 libx264）；④补与 videotoaudio.site 的分工与互链；⑤补 mp4 compressor 专页" — why: 所有者逐项核对 v1 文档后定版，5 条修正是产品与定价方案的权威输入 (from dijiang:turn_4ac3c3ae0a0a4201b1c0)
 
