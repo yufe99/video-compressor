@@ -12,7 +12,7 @@ import type { NativeRouteProps } from "./registry";
 
 // The pricing page's job: a visitor who has hit the free allowance reads what
 // the paid plan adds, in the contract's own numbers. There are two plans and
-// only two: Free at $0 and Pro at $9 a month, or $90 a year (about $7.50 a
+// only two: Free at $0 and Pro at $4.99 a month, or $39 a year (about $3.25 a
 // month on the yearly billing). Pro is one plan sold on two billing periods,
 // never a monthly tier beside a yearly one. Checkout is live: each purchase
 // button takes its href from lib/checkout.ts, the one builder every surface
@@ -25,7 +25,7 @@ import type { NativeRouteProps } from "./registry";
 
 // The amounts below are read from content/pricing.json — the same catalog its
 // schema.org offers repeat and the Worker prices /api/pay/checkout from
-// ($9.00 a month, $90.00 a year). Edit the catalog, not this file; the literals
+// ($4.99 a month, $39.00 a year). Edit the catalog, not this file; the literals
 // here are only fallbacks for a plan the catalog does not carry.
 const TIER_FREE = "free";
 const TIER_PRO = "pro";
@@ -38,8 +38,8 @@ const PRO_YEARLY_PLAN_IDS = ["pro-yearly", "pro-annual"];
 // pair the home page and the paywall use and backend/api.mjs resolves.
 const CHECKOUT_MONTHLY_PERIOD: CheckoutPeriod = "monthly";
 const CHECKOUT_YEARLY_PERIOD: CheckoutPeriod = "yearly";
-const PRO_MONTHLY_FALLBACK = 9;
-const PRO_YEARLY_FALLBACK = 90;
+const PRO_MONTHLY_FALLBACK = 4.99;
+const PRO_YEARLY_FALLBACK = 39;
 
 /** One plan of content/pricing.json, as this page reads it. */
 type CatalogPlan = {
@@ -76,7 +76,7 @@ function planAmount(plan: CatalogPlan | undefined, fallback: number): number {
   return plan && typeof plan.amount === "number" && Number.isFinite(plan.amount) && plan.amount >= 0 ? plan.amount : fallback;
 }
 
-/** "$0", "$9", "$7.50": one price, written the way the catalog carries it. */
+/** "$0", "$4.99", "$3.25": one price, written the way the catalog carries it. */
 function money(amount: number): string {
   return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`;
 }
