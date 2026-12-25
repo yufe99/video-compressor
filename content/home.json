@@ -253,7 +253,7 @@
     },
     {
       "question": "Is compressing here free?",
-      "answer": "Yes. The free plan gives 5 compressions a month at 720p with a small watermark, and it is not a trial. Pro is $9 a month, or $90 a year (about $7.50 a month, billed once), and adds 200 compressions a month, 4K sources, 15-minute clips, batch runs, exact target sizes and no watermark. The [pricing page](/pricing/) explains both plans. The [refunds and cancellation terms](/refunds/) explain changing your mind later."
+      "answer": "Yes. The free plan gives 5 compressions a month at 720p with a small watermark, and it is not a trial. Pro is $4.99 a month, or $39 a year (about $3.25 a month, billed once), and adds 200 compressions a month, 4K sources, 15-minute clips, batch runs, exact target sizes and no watermark. The [pricing page](/pricing/) explains both plans. The [refunds and cancellation terms](/refunds/) explain changing your mind later."
     }
   ],
   "schema": {
@@ -329,7 +329,7 @@
             "name": "Is compressing here free?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The free plan gives 5 compressions a month at 720p with a small watermark. Pro is $9 a month, or $90 a year billed once (about $7.50 a month), and sells headroom: 200 compressions a month, 4K sources, longer clips, batch runs, exact target sizes and no watermark."
+              "text": "The free plan gives 5 compressions a month at 720p with a small watermark. Pro is $4.99 a month, or $39 a year billed once (about $3.25 a month), and sells headroom: 200 compressions a month, 4K sources, longer clips, batch runs, exact target sizes and no watermark."
             }
           }
         ]
