@@ -11,10 +11,10 @@ import pricingCatalog from "../../content/pricing.json";
 import type { NativeRouteProps } from "./registry";
 
 // The pricing page's job: a visitor who has hit the free allowance reads what
-// the paid plan adds, in the contract's own numbers. There are two plans and
-// only two: Free at $0 and Pro at $4.99 a month, or $39 a year (about $3.25 a
-// month on the yearly billing). Pro is one plan sold on two billing periods,
-// never a monthly tier beside a yearly one. Checkout is live: each purchase
+// the paid plans add, in the contract's own numbers. Three cards stand side
+// by side — Free at $0, Pro Monthly at $4.99 a month and Pro Yearly at $39 a
+// year (about $3.25 a month, best value) — so no price hides in small print
+// or behind a billing toggle. Checkout is live: each purchase
 // button takes its href from lib/checkout.ts, the one builder every surface
 // shares, so it carries offer=pro&period=monthly or offer=pro&period=yearly —
 // the pair backend/api.mjs resolves to its Waffo product key. That URL signs
@@ -269,29 +269,26 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                 </PlanCard>
 
                 <PlanCard
-                  tierId={TIER_PRO}
-                  recommended
+                  tierId="pro-monthly"
+                  recommended={false}
                   paywall
                   moment="pricing"
                   offer={CHECKOUT_OFFER}
                   variant={variantTag}
                 >
-                  <span className="tier-flag">Best value</span>
-                  <h3>Pro</h3>
+                  <h3>Pro Monthly</h3>
                   <p className="price">
                     {monthlyPrice}
                     <span className="per"> / {monthlyInterval}</span>
                   </p>
-                  <p className="tier-note">
-                    Or {yearlyPrice} a year — about {yearlyPerMonth}/month
-                  </p>
+                  <p className="tier-note">Billed monthly, cancel anytime</p>
                   <ul>
-                    <li>No watermark</li>
+                    <li>200 compressions a month</li>
+                    <li>Up to 5 videos in one run</li>
+                    <li>Sources up to 4K and 15 minutes</li>
                     <li>Exact custom target size</li>
-                    <li>Every video in one run, with sources up to 4K</li>
-                    <li>Clips longer than the free plan allows</li>
+                    <li>No watermark</li>
                     <li>Priority email support</li>
-                    <li>Monthly or yearly billing, cancel anytime</li>
                   </ul>
                   <a
                     className="btn btn-primary"
@@ -305,21 +302,43 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   >
                     Upgrade to Pro — {monthlyPrice}/{monthlyInterval}
                   </a>
-                  <p className="tier-note">
-                    Or pay yearly —{" "}
-                    <a
-                      href={yearlyHref}
-                      data-shipsite-checkout
-                      data-shipsite-cta="checkout"
-                      data-shipsite-offer={CHECKOUT_OFFER}
-                      data-shipsite-moment="pricing"
-                      data-product="annual"
-                      onClick={(event) => onCheckoutClick(event, CHECKOUT_YEARLY_PERIOD, yearlyPlan, yearlyAmount)}
-                    >
-                      {yearlyPrice}/{yearlyInterval}
-                    </a>{" "}
-                    (about {yearlyPerMonth}/{monthlyInterval})
+                </PlanCard>
+
+                <PlanCard
+                  tierId="pro-yearly"
+                  recommended
+                  paywall
+                  moment="pricing"
+                  offer={CHECKOUT_OFFER}
+                  variant={variantTag}
+                >
+                  <span className="tier-flag">Best value</span>
+                  <h3>Pro Yearly</h3>
+                  <p className="price">
+                    {yearlyPrice}
+                    <span className="per"> / {yearlyInterval}</span>
                   </p>
+                  <p className="tier-note">Billed once a year — about {yearlyPerMonth}/month</p>
+                  <ul>
+                    <li>Unlimited compressions</li>
+                    <li>Up to 10 videos in one run</li>
+                    <li>Sources up to 4K and 30 minutes</li>
+                    <li>Exact custom target size</li>
+                    <li>No watermark</li>
+                    <li>Priority email support</li>
+                  </ul>
+                  <a
+                    className="btn btn-primary"
+                    href={yearlyHref}
+                    data-shipsite-checkout
+                    data-shipsite-cta="checkout"
+                    data-shipsite-offer={CHECKOUT_OFFER}
+                    data-shipsite-moment="pricing"
+                    data-product="annual"
+                    onClick={(event) => onCheckoutClick(event, CHECKOUT_YEARLY_PERIOD, yearlyPlan, yearlyAmount)}
+                  >
+                    Upgrade to Pro — {yearlyPrice}/{yearlyInterval}
+                  </a>
                 </PlanCard>
 
               </div>
