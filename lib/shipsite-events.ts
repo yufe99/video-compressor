@@ -183,6 +183,27 @@ export function probeRequest(): boolean {
   }
 }
 
+/** A build made for testing: its traffic is test traffic, never a visitor's. */
+function testBuild(): boolean {
+  return process.env.NEXT_PUBLIC_BUILD_ENV === "test" || process.env.NEXT_PUBLIC_BUILD_ENV === "development";
+}
+
+/**
+ * The probe contexts, in which every event is marked: a page served for a request that carried x-shipsite-probe: 1 or
+ * x-shipsite-qa-visit: 1, an automated browser (Shipsite's own checks, and any bot that runs the page), and a build
+ * made for testing. Such a page reports nobody's visit.
+ */
+export function probeContext(): boolean {
+  return probeRequest() || automated() || testBuild();
+}
+
+/**
+ * The build the platform serves as production. A probe is a check, never a visit: it is marked (x-shipsite-probe: 1 in
+ * the header, probe: 1 in its props) and never posted from this build, so no probe or test row ever reaches
+ * production's record or the owner's vendors. Preview and local builds still send it, marked, so QA reads the preview.
+ */
+const PRODUCTION_BUILD = process.env.NEXT_PUBLIC_BUILD_ENV === "production";
+
 /** Whether events may leave the page: never in "none", never for a visitor opted out through DNT or GPC, in "session" only after consent. */
 function mayReport(): boolean {
   if (measurementMode === "none") return false;
@@ -289,7 +310,9 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean 
   const path = w.location.pathname || "/";
   const body = safeProps(props);
   if (/^task_/.test(cleanName) && !body.attempt_id) body.attempt_id = attemptId();
-  if (probeRequest() || automated()) body.probe = 1;
+  // A probe, an automated browser or a test build says so in its props and in the header, so Shipsite never counts it.
+  const probe = probeContext();
+  if (probe) body.probe = 1;
   const key = `${cleanName}|${path}|${String(body.attempt_id ?? "")}`;
   const now = Date.now();
   const recorded: Recorded = { name: cleanName, path, at: new Date(now).toISOString(), props: body, ...(options.kit ? { kit: true } : {}) };
@@ -297,19 +320,23 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean 
   last.set(key, now);
   (w.__shipsiteEvents ||= []).push(recorded);
   if (!mayReport()) return { ok: true, event: recorded };
+  // A probe, an automated browser or a test build is a check, not a visit: it was marked above, and it is never sent
+  // from the production build (never post probes or tests to production). Preview and local builds still send it.
+  if (probe && PRODUCTION_BUILD) return { ok: true, event: recorded };
   if (process.env.NEXT_PUBLIC_BUILD_ENV === "production") {
     try { w.gtag?.("event", cleanName, body); } catch { /* a vendor's failure is never the page's */ }
     try { w.plausible?.(cleanName, { props: body }); } catch { /* idem */ }
     try { w.clarity?.("event", cleanName); w.clarity?.("set", "funnel_step", cleanName); } catch { /* idem */ }
   }
   const payload = JSON.stringify({ name: cleanName, path, props: body, sid: visitId(), ts: new Date(now).toISOString() });
+  // One POST per event, at the moment it happens: a keepalive fetch, never a beacon (a beacon carries the visitor's
+  // cookies and cannot say x-shipsite-probe). Credentials are omitted, and the answer's body is cancelled so a request
+  // whose answer is never read does not keep the page from going idle.
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (probe) headers["x-shipsite-probe"] = "1";
   kitSending = true;
   try {
-    try {
-      if (w.navigator?.sendBeacon?.(ROUTE, new Blob([payload], { type: "application/json" }))) return { ok: true, event: recorded };
-    } catch { /* falls through to fetch */ }
-    // A keepalive fetch whose answer is never read stays open, and the page never goes idle: its body is cancelled.
-    w.fetch(ROUTE, { method: "POST", body: payload, keepalive: true, headers: { "content-type": "application/json" } })
+    w.fetch(ROUTE, { method: "POST", body: payload, keepalive: true, credentials: "omit", headers })
       .then((response: Response) => response.body?.cancel()).catch(() => undefined);
   } finally {
     kitSending = false;

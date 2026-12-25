@@ -164,9 +164,17 @@ function watch(): void {
   try { installShipsiteFunnel((name, props) => track(name, props, { kit: true })); } catch { /* the page keeps working */ }
 }
 
+/** The page the kit last reported a view of: however many watchers are mounted, one page view is one event. */
+let lastPageView = "";
+
 export function SiteEvents() {
   const path = usePathname();
   useEffect(() => { watch(); }, []);
-  useEffect(() => { pageView(); }, [path]);
+  useEffect(() => {
+    // One page_view per page, at the moment it is shown: a second mounted watcher or a re-render reports nothing.
+    if (!path || lastPageView === path) return;
+    lastPageView = path;
+    pageView();
+  }, [path]);
   return null;
 }
