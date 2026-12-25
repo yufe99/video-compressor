@@ -44,9 +44,9 @@ function clientIp(request) {
 }
 
 // --- Plans (the pricing contract's own numbers) ---------------------------
-// One paid plan, two billing periods: Pro is 9.00 USD a month or 90.00 USD a
-// year (about 3.25 a month). No monthly/yearly plan split and no first-month
-// offer; every paid checkout is charged one of these two amounts.
+// Pro Monthly is 4.99 USD a month; Pro Yearly is 39.00 USD a year (about
+// 3.25 a month). No first-month offer; every paid checkout is charged one
+// of these two amounts.
 export const PLANS = [
   {
     id: "free",
