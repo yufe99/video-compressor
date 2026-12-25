@@ -45,7 +45,7 @@ function clientIp(request) {
 
 // --- Plans (the pricing contract's own numbers) ---------------------------
 // One paid plan, two billing periods: Pro is 9.00 USD a month or 90.00 USD a
-// year (about 7.50 a month). No monthly/yearly plan split and no first-month
+// year (about 3.25 a month). No monthly/yearly plan split and no first-month
 // offer; every paid checkout is charged one of these two amounts.
 export const PLANS = [
   {
@@ -72,8 +72,8 @@ export const ENTRY_OFFER = {
   tierId: "pro",
   offer: "pro",
   periods: ["monthly", "yearly"],
-  button: "Upgrade to Pro — $9/month",
-  terms: "$9/month or $90/year. Cancel anytime.",
+  button: "Upgrade to Pro — $4.99/month",
+  terms: "$4.99/month or $39/year. Cancel anytime.",
   href: "/api/pay/checkout?offer=pro&period=monthly",
 };
 
@@ -369,8 +369,8 @@ function waffoMode(env) {
   };
 }
 const WAFFO_PRODUCTS = {
-  monthly: { name: "Video Compressor Pro — monthly", amount: "9.00", currency: "USD", billingPeriod: "monthly", days: 31 },
-  yearly: { name: "Video Compressor Pro — yearly", amount: "90.00", currency: "USD", billingPeriod: "yearly", days: 366 },
+  monthly: { name: "Video Compressor Pro — monthly", amount: "4.99", currency: "USD", billingPeriod: "monthly", days: 31 },
+  yearly: { name: "Video Compressor Pro — yearly", amount: "39.00", currency: "USD", billingPeriod: "yearly", days: 366 },
 };
 
 // --- One checkout contract -------------------------------------------------
@@ -665,7 +665,7 @@ async function waffoWebhook(request, env) {
   const meta = d.orderMetadata || d.metadata || {};
   const email = (order?.email || d.buyerEmail || meta.email || "").toLowerCase();
   const amountText = String(d.amount ?? d.chargedAmount ?? "");
-  const planKey = order?.plan || meta.plan || (/^90(?:\.|$)/.test(amountText) ? "yearly" : "monthly");
+  const planKey = order?.plan || meta.plan || (/^39(?:\.|$)/.test(amountText) ? "yearly" : "monthly");
   if (!email || !WAFFO_PRODUCTS[planKey]) return done("no_buyer_or_plan", { warning: "no_buyer_or_plan" });
   // Test-mode payments credit only the owner, so a test checkout can never
   // hand a real visitor a free Pro. Marked source=test for easy cleanup.
