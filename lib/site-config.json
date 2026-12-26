@@ -582,6 +582,34 @@
    "verdict": "not_applicable",
    "publicExposure": true,
    "lastModified": "2026-12-20"
+  },
+  {
+   "path": "/online-video-compression-tool/",
+   "contentKey": "online-video-compression-tool",
+   "title": "Online Video Compression Tool — Free, No Upload, No Sign-Up",
+   "description": "Free online video compression tool that runs in your browser: drop an MP4, MOV or WebM, pick a target size, download a smaller MP4. Nothing is uploaded.",
+   "index": true,
+   "canonical": "/online-video-compression-tool/",
+   "navLabel": "Online Tool",
+   "role": "tool",
+   "routeArchetype": "article_guide",
+   "indexPolicy": "index",
+   "routeCompositionRequired": true,
+   "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
+   "coverageMode": "inherited_template",
+   "representativeScreenId": null,
+   "designIrHash": null,
+   "requiredStates": [
+    "ready"
+   ],
+   "requiredActions": [
+    "navigate_context",
+    "follow_contextual_cta"
+   ],
+   "copyContractRef": null,
+   "verdict": "not_applicable",
+   "publicExposure": true,
+   "lastModified": "2026-12-26"
   }
  ],
  "nav": [
@@ -598,6 +626,10 @@
   {
    "label": "Tools",
    "items": [
+    {
+     "label": "Online Compression Tool",
+     "href": "/online-video-compression-tool/"
+    },
     {
      "label": "Compress for Discord",
      "href": "/compress-video-for-discord/"
@@ -2380,6 +2412,10 @@
     {
      "label": "Video Compressor",
      "href": "/"
+    },
+    {
+     "label": "Online Compression Tool",
+     "href": "/online-video-compression-tool/"
     },
     {
      "label": "MP4 Compressor",
