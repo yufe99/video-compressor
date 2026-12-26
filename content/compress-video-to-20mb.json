@@ -2,7 +2,7 @@
  "title": "Compress Video to 20MB — Free Online, No Upload",
  "description": "Compress any video to 20MB or smaller in your browser. Target preset to 19.5MB for a safety margin; MP4 output, nothing uploaded.",
  "h1": "Compress Video to 20MB",
- "heroText": "Set the ceiling once and the compressor re-encodes until the file fits. This page presets the target to 19.5MB — just under 20MB — and runs entirely in your browser.",
+ "heroText": "Keep the built-in 19.5MB target and the compressor re-encodes your file to an MP4 that clears 20MB, all in your browser.",
  "ctas": [
   {
    "label": "Compress a video free",
@@ -13,8 +13,8 @@
  "sections": [
   {
    "id": "how-it-works",
-   "title": "How it works",
-   "body": "Three steps, all in your browser — the file never leaves your device.",
+   "title": "Getting to 20MB: the 19.5MB preset and three steps",
+   "body": "This page ships a 19.5MB preset, half a megabyte under the 20MB ceiling, so the export clears a hard 20MB limit instead of landing on it. Three steps, all in your browser, and the file never leaves your device.",
    "steps": [
     {
      "title": "Drop your video",
@@ -31,43 +31,98 @@
    ]
   },
   {
+   "id": "worked-example",
+   "title": "Worked example: a 1080p clip compressed to 19.5MB",
+   "body": "Illustrative sample, not a benchmark: the figures below are worked out from bitrate math, so a real file lands within a few percent rather than exactly on the numbers. Input, budget and output:",
+   "items": [
+    {
+     "title": "Input (sample)",
+     "body": "A 60-second 1080p30 phone clip at 8 Mbps video with 128 kbps AAC audio. That is 488 Mbit, about 61MB, three times the target."
+    },
+    {
+     "title": "The budget",
+     "body": "19.5MB is about 156 Mbit, so 60 seconds can carry roughly 2.6 Mbps in total. Reserve 128 kbps for audio and the video stream gets about 2,470 kbps."
+    },
+    {
+     "title": "Output (sample)",
+     "body": "1080p30 at ~2,470 kbps with 128 kbps AAC, still 60 seconds, about 19.5MB as an MP4. On a longer clip the same budget looks better spent at 720p."
+    },
+    {
+     "title": "Editable",
+     "body": "Nothing here is fixed. Change the resolution or the bitrate in the tool at the top of this page, re-encode, and download the MP4; the output size follows the same bitrate math. [Run the 19.5MB preset](#tool) on your own file."
+    }
+   ]
+  },
+  {
+   "id": "discord-20mb-limit",
+   "title": "Discord free tier 20MB: just over the line and the upload fails",
+   "body": "The discord 20mb video limit is the free plan's cap on a single file, and it counts every byte of that file rather than the size of the message. A clip at 20.1MB is rejected the same way a 40MB one is, which is why the preset here stops at 19.5MB: half a megabyte of headroom absorbs the gap between a bitrate estimate and the bytes the encoder actually writes.",
+   "items": [
+    {
+     "title": "Per file, not per message",
+     "body": "Split a long recording into two clips and each one has to clear 20MB on its own."
+    },
+    {
+     "title": "Aim under, not at, the cap",
+     "body": "The 19.5MB target keeps a margin; raising it to exactly 20MB buys seconds you cannot see."
+    },
+    {
+     "title": "For Discord specifically",
+     "body": "The Discord page on this site presets 19MB and 720p for the same upload box."
+    }
+   ]
+  },
+  {
    "id": "bitrate-table",
-   "title": "What fits in 20MB",
-   "body": "File size is bitrate times duration. Rough total bitrates (video + audio) that land at this size:",
+   "title": "How many seconds fit in 20MB (bitrate table)",
+   "body": "File size is bitrate times duration. A 20MB budget is about 160 Mbit, so the same bytes buy a short sharp 1080p clip or a long watchable 480p one. Rough total bitrates (video plus audio) with the resolution that makes them look right:",
    "table": {
-    "caption": "Bitrate by duration for 20MB",
+    "caption": "Bitrate, resolution and duration for a 20MB budget",
     "columns": [
-     "Video length",
+     "Resolution",
      "Total bitrate",
+     "Fits in 20MB",
      "Typical look"
     ],
     "rows": [
      {
       "cells": [
-       "30 seconds",
+       "1080p",
        "~5.2 Mbps",
+       "~31 seconds",
        "Sharp 1080p"
       ]
      },
      {
       "cells": [
-       "1 minute",
+       "1080p",
        "~2.6 Mbps",
+       "~1 minute",
        "Good 1080p"
       ]
      },
      {
       "cells": [
-       "2 minutes",
+       "720p",
        "~1.3 Mbps",
+       "~2 minutes",
        "Crisp 720p"
       ]
      },
      {
       "cells": [
-       "5 minutes",
+       "720p",
        "~520 kbps",
+       "~5 minutes",
        "Watchable 720p"
+      ]
+     },
+     {
+      "cells": [
+       "480p",
+       "~300 kbps",
+       "~9 minutes",
+       "Fine on a phone screen"
       ]
      }
     ]
@@ -75,8 +130,8 @@
   },
   {
    "id": "quality-tips",
-   "title": "Getting the best quality at this size",
-   "body": "Resolution and duration trade against each other at a fixed size.",
+   "title": "Quality trade-offs and cropping",
+   "body": "At a fixed 20MB budget, resolution, duration and motion compete for the same bytes. Spend them where the eye looks.",
    "items": [
     {
      "title": "Match resolution to length",
@@ -85,6 +140,10 @@
     {
      "title": "Trim first",
      "body": "Cutting intros and dead air gives the remaining seconds more bitrate."
+    },
+    {
+     "title": "Crop instead of downscaling",
+     "body": "Cropping to the subject keeps detail at full resolution while the encoder pays for fewer pixels, so a cropped 1080p frame beats a full 720p one at the same size."
     },
     {
      "title": "Audio is cheap",
@@ -101,7 +160,11 @@
  "faq": [
   {
    "question": "Will the result be exactly 20MB?",
-   "answer": "It will be at or below the 19.5MB preset target, so safely under 20MB. Raise the target if you want to use the full allowance."
+   "answer": "It will be at or below the 19.5MB preset target, so safely under 20MB. A clip that needs fewer bits comes out smaller, because the preset is a ceiling rather than a quota."
+  },
+  {
+   "question": "How do I compress video to 19.5mb?",
+   "answer": "Keep the preset on this page and the export targets 19.5MB, which is half a megabyte under Discord's 20MB cap. Change the resolution or bitrate if you want a different trade-off."
   },
   {
    "question": "Does compressing hurt quality?",
@@ -113,7 +176,11 @@
   },
   {
    "question": "Is 20MB the Discord limit?",
-   "answer": "Yes, Discord free accounts allow 20MB per file since August 2026. The Discord page presets 19MB."
+   "answer": "Yes, the discord 20mb video limit is the free tier's per-file cap since August 2026. The preset here targets 19.5MB for headroom; the Discord page presets 19MB."
+  },
+  {
+   "question": "What if the file is still rejected after download?",
+   "answer": "Check the size of the downloaded MP4 first. If it sits just over 20MB, re-encode with the 19MB Discord preset or trim a second, and it will pass."
   }
  ]
 }
