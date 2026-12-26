@@ -41,6 +41,9 @@ export default function CompressLandingPage({ content, config, route }: NativeRo
   const s = uiStringsFor(config.language);
   const { h1, heroText, sections, faq } = content;
   const preset = PRESETS[route.path] ?? { targetMb: 10, resolution: "original" as const };
+  // One short hint under the H1 keeps the upload area in the first screen
+  // (320×568 and desktop); the authored hero paragraph is not stacked here.
+  const hint = `Pick a video — it re-encodes to ${preset.targetMb}MB in your browser, nothing uploaded.`;
 
   return (
     <>
@@ -51,9 +54,9 @@ export default function CompressLandingPage({ content, config, route }: NativeRo
 
       <main id="main" className="page">
         <div className="wrap">
-          <header className="page-head">
+          <header className="page-head page-head--tool">
             <h1>{h1}</h1>
-            <p className="lede">{renderCopy(heroText)}</p>
+            <p className="page-hint">{hint}</p>
           </header>
 
           <div id="tool">
@@ -64,6 +67,8 @@ export default function CompressLandingPage({ content, config, route }: NativeRo
               initialResolution={preset.resolution}
             />
           </div>
+
+          {heroText ? <p className="tool-lead">{renderCopy(heroText)}</p> : null}
 
           <PageSections sections={sections ?? []} />
 
