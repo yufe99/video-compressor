@@ -233,32 +233,70 @@ export function findRoute(path: string): Route | undefined {
   return siteConfig.routes.find((route) => normalizeRoutePath(route.path) === target);
 }
 
-export function siteOrigin(): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (configured) {
-    try {
-      return new URL(configured).origin;
-    } catch {
-      // Fall through to the contract domain when the build-time override is invalid.
-    }
+/** The site's own production address: what every canonical, sitemap entry and
+ *  robots.txt line names. lib/site-config.json's `domain` is this address once
+ *  the site is live; it is written here as well because one exported dist/ is
+ *  built once and served as production, so a preview hostname must never be
+ *  baked in as the canonical origin. */
+export const PRODUCTION_SITE_ORIGIN = "https://videocompressor.cc";
+
+/** Hostnames that serve a preview, never the site itself. */
+const PREVIEW_HOSTNAMES = ["shipsite-preview.dev", "shipsite.dev", "workers.dev", "pages.dev"];
+const LOCAL_HOSTNAME = /^(?:localhost|[\d.]+|\[[0-9a-f:.]+\]|.*\.localhost)$/i;
+
+function isPreviewHostname(hostname: string): boolean {
+  const host = hostname.trim().toLowerCase();
+  if (!host || LOCAL_HOSTNAME.test(host)) return true;
+  return PREVIEW_HOSTNAMES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
+}
+
+/** An origin a canonical may name: null for anything that is not an http(s)
+ *  address, or that points at a preview host. */
+function canonicalOrigin(value: string | null | undefined): string | null {
+  const text = String(value ?? "").trim();
+  if (!text) return null;
+  try {
+    const url = new URL(text);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return isPreviewHostname(url.hostname) ? null : url.origin;
+  } catch {
+    return null;
   }
-  return `https://${siteConfig.domain}`;
+}
+
+/** The origin every absolute URL this site writes starts with: the build's own
+ *  NEXT_PUBLIC_SITE_URL when it names a real address, then the contract's
+ *  domain, and otherwise the site's production origin. A preview hostname is
+ *  skipped in both places, so a preview build can never become the address a
+ *  page's canonical or the sitemap names. */
+export function siteOrigin(): string {
+  return (
+    canonicalOrigin(process.env.NEXT_PUBLIC_SITE_URL) ??
+    canonicalOrigin(`https://${String(siteConfig.domain ?? "").trim()}`) ??
+    PRODUCTION_SITE_ORIGIN
+  );
 }
 
 /** The deployment this build belongs to, read from the environment rather than
  *  written into the repository. SHIPSITE_ENVIRONMENT is the Worker's own flag,
  *  set per environment in wrangler.toml ([env.production.vars] "production",
  *  [env.preview.vars] "preview"); the build-time flags Next inlines are the
- *  fallback. Anything unset or unrecognized is a preview, so a missing
- *  variable can never make a preview indexable. Evaluated at build time, where
- *  the exported HTML's robots meta and robots.txt are written. */
+ *  fallback. An explicit preview, staging or dev value keeps the build out of
+ *  search, and anything else — including a build that carries no flag at all,
+ *  which is how the exported dist/ is produced — is the production build this
+ *  site serves. The preview Worker does not depend on that default: it answers
+ *  every response with its own X-Robots-Tag read from SHIPSITE_ENVIRONMENT at
+ *  request time (worker.mjs robotsTagFor), so a preview stays out of search
+ *  even though one dist/ is served for both environments. Evaluated at build
+ *  time, where the exported HTML's robots meta and robots.txt are written. */
 export function siteEnvironment(): "production" | "preview" {
   const raw = String(
     process.env.SHIPSITE_ENVIRONMENT ?? process.env.NEXT_PUBLIC_SHIPSITE_ENVIRONMENT ?? process.env.NEXT_PUBLIC_BUILD_ENV ?? "",
   )
     .trim()
     .toLowerCase();
-  return raw === "production" || raw === "prod" || raw === "live" ? "production" : "preview";
+  if (raw === "preview" || raw === "staging" || raw === "dev" || raw === "development" || raw === "test") return "preview";
+  return "production";
 }
 
 /** Preview deployments must never look indexable; production is the

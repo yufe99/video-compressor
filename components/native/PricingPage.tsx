@@ -11,10 +11,10 @@ import pricingCatalog from "../../content/pricing.json";
 import type { NativeRouteProps } from "./registry";
 
 // The pricing page's job: a visitor who has hit the free allowance reads what
-// the paid plans add, in the contract's own numbers. Three cards stand side
-// by side — Free at $0, Pro Monthly at $4.99 a month and Pro Yearly at $39 a
-// year (about $3.25 a month, best value) — so no price hides in small print
-// or behind a billing toggle. Checkout is live: each purchase
+// the paid plan adds, in the contract's own numbers. Two cards stand side by
+// side — Free at $0 and Pro at $9 a month or $90 a year, the two billing
+// options of the one paid plan — so no price hides in small print or behind
+// a billing toggle. Checkout is live: each purchase
 // button takes its href from lib/checkout.ts, the one builder every surface
 // shares, so it carries offer=pro&period=monthly or offer=pro&period=yearly —
 // the pair backend/api.mjs resolves to its Waffo product key. That URL signs
@@ -25,23 +25,22 @@ import type { NativeRouteProps } from "./registry";
 
 // The amounts below are read from content/pricing.json — the same catalog its
 // schema.org offers repeat and the Worker prices /api/pay/checkout from
-// ($4.99 a month, $39.00 a year). Edit the catalog, not this file; the literals
+// ($9 a month, $90.00 a year). Edit the catalog, not this file; the literals
 // here are only fallbacks for a plan the catalog does not carry.
 const TIER_FREE = "free";
 const TIER_PRO = "pro";
 const FREE_PLAN_ID = "free";
-const PRO_MONTHLY_PLAN_IDS = ["pro", "pro-monthly"];
-const PRO_YEARLY_PLAN_IDS = ["pro-yearly", "pro-annual"];
+const PRO_PLAN_IDS = ["pro", "pro-monthly", "pro-yearly"];
 // The two billing periods of the one paid plan. The href is never written
 // here: checkoutHref() from lib/checkout.ts builds
 // /api/pay/checkout?offer=pro&period=monthly and ...&period=yearly, the same
 // pair the home page and the paywall use and backend/api.mjs resolves.
 const CHECKOUT_MONTHLY_PERIOD: CheckoutPeriod = "monthly";
 const CHECKOUT_YEARLY_PERIOD: CheckoutPeriod = "yearly";
-const PRO_MONTHLY_FALLBACK = 4.99;
-const PRO_YEARLY_FALLBACK = 39;
+const PRO_MONTHLY_FALLBACK = 9;
+const PRO_YEARLY_FALLBACK = 90;
 
-/** One plan of content/pricing.json, as this page reads it. */
+/** One plan of content/pricing.json, as this page reads it. The paid plan carries its annual option. */
 type CatalogPlan = {
   id: string;
   name: string;
@@ -49,9 +48,18 @@ type CatalogPlan = {
   amountMinor: number;
   currency: string;
   billingInterval?: string | null;
-  checkoutPlan: string | null;
-  checkoutPath: string | null;
+  checkoutPlan?: string | null;
+  checkoutPath?: string | null;
+  annual?: {
+    amount: number;
+    billingInterval?: string | null;
+    checkoutPlan?: string | null;
+    checkoutPath?: string | null;
+  } | null;
 };
+
+/** One billing option's numbers: the plan itself, or its annual entry. */
+type CatalogPrice = { amount?: unknown; billingInterval?: unknown };
 
 const CATALOG_PLANS = pricingCatalog.plans as unknown as CatalogPlan[];
 
@@ -59,30 +67,27 @@ function planById(id: string): CatalogPlan | undefined {
   return CATALOG_PLANS.find((plan) => plan.id === id);
 }
 
-/** Pro's entry for one billing period: the catalog's own plan, by id, by its checkout plan or by its interval. */
-function planFor(ids: readonly string[], checkout: string, interval: string): CatalogPlan | undefined {
-  for (const id of ids) {
+/** The one paid plan: the catalog's own Pro entry, by id or by its monthly checkout plan. */
+function paidPlan(): CatalogPlan | undefined {
+  for (const id of PRO_PLAN_IDS) {
     const plan = planById(id);
     if (plan) return plan;
   }
-  return (
-    CATALOG_PLANS.find((plan) => plan.checkoutPlan === checkout) ??
-    CATALOG_PLANS.find((plan) => (plan.billingInterval ?? "").trim() === interval)
-  );
+  return CATALOG_PLANS.find((plan) => plan.checkoutPlan === "monthly");
 }
 
 /** The catalog's amount, or the page's own number for a plan the catalog does not carry. */
-function planAmount(plan: CatalogPlan | undefined, fallback: number): number {
+function planAmount(plan: CatalogPrice | null | undefined, fallback: number): number {
   return plan && typeof plan.amount === "number" && Number.isFinite(plan.amount) && plan.amount >= 0 ? plan.amount : fallback;
 }
 
-/** "$0", "$4.99", "$3.25": one price, written the way the catalog carries it. */
+/** "$0", "$9", "$90": one price, written the way the catalog carries it. */
 function money(amount: number): string {
-  return Number.isInteger(amount) ? `$${amount}` : `$${amount.toFixed(2)}`;
+  return Number.isInteger(amount) ? `${amount}` : `${amount.toFixed(2)}`;
 }
 
 /** "month", "year": the catalog's billing interval, or the page's own word. */
-function planInterval(plan: CatalogPlan | undefined, fallback: string): string {
+function planInterval(plan: CatalogPrice | null | undefined, fallback: string): string {
   const interval = typeof plan?.billingInterval === "string" ? plan.billingInterval.trim() : "";
   return interval || fallback;
 }
@@ -90,7 +95,7 @@ function planInterval(plan: CatalogPlan | undefined, fallback: string): string {
 /** The props both checkout events carry: the one offer, the period and the amount the server charges. */
 function checkoutEventProps(period: CheckoutPeriod, plan: CatalogPlan | undefined, amount: number) {
   return {
-    plan: plan?.checkoutPlan ?? period,
+    plan: period,
     product: CHECKOUT_OFFER,
     period,
     amount_minor: Math.round(amount * 100),
@@ -160,13 +165,12 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
   // the Worker prices /api/pay/checkout from, so the page and the amount
   // charged are one number.
   const freePlan = planById(FREE_PLAN_ID);
-  const monthlyPlan = planFor(PRO_MONTHLY_PLAN_IDS, "monthly", "month");
-  const yearlyPlan = planFor(PRO_YEARLY_PLAN_IDS, "yearly", "year");
+  const proPlan = paidPlan();
   const freeAmount = planAmount(freePlan, 0);
-  const monthlyAmount = planAmount(monthlyPlan, PRO_MONTHLY_FALLBACK);
-  const yearlyAmount = planAmount(yearlyPlan, PRO_YEARLY_FALLBACK);
-  const monthlyInterval = planInterval(monthlyPlan, "month");
-  const yearlyInterval = planInterval(yearlyPlan, "year");
+  const monthlyAmount = planAmount(proPlan, PRO_MONTHLY_FALLBACK);
+  const yearlyAmount = planAmount(proPlan?.annual, PRO_YEARLY_FALLBACK);
+  const monthlyInterval = planInterval(proPlan, "month");
+  const yearlyInterval = planInterval(proPlan?.annual, "year");
   // Both purchase buttons share lib/checkout.ts's builder, so the URL always
   // names the one offer the server sells (offer=pro) and one billing period.
   const monthlyHref = checkoutHref(CHECKOUT_MONTHLY_PERIOD);
@@ -174,7 +178,6 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
   const freePrice = money(freeAmount);
   const monthlyPrice = money(monthlyAmount);
   const yearlyPrice = money(yearlyAmount);
-  const yearlyPerMonth = money(Number((yearlyAmount / 12).toFixed(2)));
   const [currentPlan, setCurrentPlan] = useState("");
   const [currentTier, setCurrentTier] = useState("");
   const [proUntil, setProUntil] = useState<number | null>(null);
@@ -269,19 +272,21 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                 </PlanCard>
 
                 <PlanCard
-                  tierId="pro-monthly"
-                  recommended={false}
+                  tierId={TIER_PRO}
+                  recommended
                   paywall
                   moment="pricing"
                   offer={CHECKOUT_OFFER}
                   variant={variantTag}
                 >
-                  <h3>Pro Monthly</h3>
+                  <h3>Pro</h3>
                   <p className="price">
                     {monthlyPrice}
                     <span className="per"> / {monthlyInterval}</span>
                   </p>
-                  <p className="tier-note">Billed monthly, cancel anytime</p>
+                  <p className="tier-note">
+                    or {yearlyPrice} / {yearlyInterval}, billed once
+                  </p>
                   <ul>
                     <li>200 compressions a month</li>
                     <li>Up to 5 videos in one run</li>
@@ -298,35 +303,10 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     data-shipsite-offer={CHECKOUT_OFFER}
                     data-shipsite-moment="pricing"
                     data-product="monthly"
-                    onClick={(event) => onCheckoutClick(event, CHECKOUT_MONTHLY_PERIOD, monthlyPlan, monthlyAmount)}
+                    onClick={(event) => onCheckoutClick(event, CHECKOUT_MONTHLY_PERIOD, proPlan, monthlyAmount)}
                   >
                     Upgrade to Pro — {monthlyPrice}/{monthlyInterval}
                   </a>
-                </PlanCard>
-
-                <PlanCard
-                  tierId="pro-yearly"
-                  recommended
-                  paywall
-                  moment="pricing"
-                  offer={CHECKOUT_OFFER}
-                  variant={variantTag}
-                >
-                  <span className="tier-flag">Best value</span>
-                  <h3>Pro Yearly</h3>
-                  <p className="price">
-                    {yearlyPrice}
-                    <span className="per"> / {yearlyInterval}</span>
-                  </p>
-                  <p className="tier-note">Billed once a year — about {yearlyPerMonth}/month</p>
-                  <ul>
-                    <li>Unlimited compressions</li>
-                    <li>Up to 10 videos in one run</li>
-                    <li>Sources up to 4K and 30 minutes</li>
-                    <li>Exact custom target size</li>
-                    <li>No watermark</li>
-                    <li>Priority email support</li>
-                  </ul>
                   <a
                     className="btn btn-primary"
                     href={yearlyHref}
@@ -335,7 +315,7 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                     data-shipsite-offer={CHECKOUT_OFFER}
                     data-shipsite-moment="pricing"
                     data-product="annual"
-                    onClick={(event) => onCheckoutClick(event, CHECKOUT_YEARLY_PERIOD, yearlyPlan, yearlyAmount)}
+                    onClick={(event) => onCheckoutClick(event, CHECKOUT_YEARLY_PERIOD, proPlan, yearlyAmount)}
                   >
                     Upgrade to Pro — {yearlyPrice}/{yearlyInterval}
                   </a>

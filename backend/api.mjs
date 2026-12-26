@@ -44,9 +44,14 @@ function clientIp(request) {
 }
 
 // --- Plans (the pricing contract's own numbers) ---------------------------
-// Pro Monthly is 4.99 USD a month; Pro Yearly is 39.00 USD a year (about
-// 3.25 a month). No first-month offer; every paid checkout is charged one
-// of these two amounts.
+// Pro is 9 USD a month, or 90 USD a year billed once, in USD. Every amount
+// this Worker quotes or charges for Pro — the plan list, the entry offer's
+// words, the Waffo product prices and the checkout order record — is derived
+// from these two constants, so content/pricing.json, the schema.org offers
+// and the backend stay one number. No first-month offer: a paid checkout is
+// charged exactly one of these two amounts.
+export const priceMonthly = 9;
+export const priceAnnual = 90;
 export const PLANS = [
   {
     id: "free",
@@ -59,8 +64,8 @@ export const PLANS = [
   {
     id: "pro",
     name: "Pro",
-    priceMonthly: 9,
-    priceYearly: 90,
+    priceMonthly,
+    priceYearly: priceAnnual,
     billingPeriod: "monthly",
     limits: { compressionsPerMonth: 200, maxResolution: "4K", maxMinutes: 15, filesPerRun: 5, watermark: false, exactTarget: true },
     features: ["200 compressions a month (unlimited on yearly billing)", "Up to 5 videos in one run", "Sources up to 4K and 15 minutes", "Exact custom target size", "No watermark"],
@@ -72,8 +77,8 @@ export const ENTRY_OFFER = {
   tierId: "pro",
   offer: "pro",
   periods: ["monthly", "yearly"],
-  button: "Upgrade to Pro — $4.99/month",
-  terms: "$4.99/month or $39/year. Cancel anytime.",
+  button: `Upgrade to Pro — ${priceMonthly}/month`,
+  terms: `${priceMonthly}/month or ${priceAnnual}/year. Cancel anytime.`,
   href: "/api/pay/checkout?offer=pro&period=monthly",
 };
 
@@ -368,10 +373,17 @@ function waffoMode(env) {
     setupKey: test ? "waffo/setup-test.json" : "waffo/setup-live.json",
   };
 }
+// The Waffo products' prices are the plan constants written the way Waffo
+// takes them (a decimal string): $9.00 a month, $90.00 a year.
 const WAFFO_PRODUCTS = {
-  monthly: { name: "Video Compressor Pro — monthly", amount: "4.99", currency: "USD", billingPeriod: "monthly", days: 31 },
-  yearly: { name: "Video Compressor Pro — yearly", amount: "39.00", currency: "USD", billingPeriod: "yearly", days: 366 },
+  monthly: { name: "Video Compressor Pro — monthly", amount: priceMonthly.toFixed(2), currency: "USD", billingPeriod: "monthly", days: 31 },
+  yearly: { name: "Video Compressor Pro — yearly", amount: priceAnnual.toFixed(2), currency: "USD", billingPeriod: "yearly", days: 366 },
 };
+
+// A charged amount that is the annual price ("90", "90.00") reads as yearly;
+// anything else ("9", "9.00") is the monthly price.
+const ANNUAL_AMOUNT = new RegExp(`^${priceAnnual}(?:\\.\\d{1,2})?$`);
+const isAnnualAmount = (text) => ANNUAL_AMOUNT.test(String(text ?? "").trim());
 
 // --- One checkout contract -------------------------------------------------
 // Every purchase button sends the same pair: one paid offer (Pro) and one
@@ -665,7 +677,7 @@ async function waffoWebhook(request, env) {
   const meta = d.orderMetadata || d.metadata || {};
   const email = (order?.email || d.buyerEmail || meta.email || "").toLowerCase();
   const amountText = String(d.amount ?? d.chargedAmount ?? "");
-  const planKey = order?.plan || meta.plan || (/^39(?:\.|$)/.test(amountText) ? "yearly" : "monthly");
+  const planKey = order?.plan || meta.plan || (isAnnualAmount(amountText) ? "yearly" : "monthly");
   if (!email || !WAFFO_PRODUCTS[planKey]) return done("no_buyer_or_plan", { warning: "no_buyer_or_plan" });
   // Test-mode payments credit only the owner, so a test checkout can never
   // hand a real visitor a free Pro. Marked source=test for easy cleanup.
