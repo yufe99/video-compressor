@@ -1,8 +1,8 @@
 {
- "title": "Compress Video to 10MB, 16MB or 20MB — Free Online, No Upload",
- "description": "Compress video to 10MB, 16MB or 20MB in your browser. Switch between 9.5MB, 15.5MB and 19.5MB targets and download the compressed MP4 locally.",
- "h1": "Compress Video to 10MB, 16MB or 20MB",
- "heroText": "Choose a 10MB, 16MB or 20MB target and compress the video in your browser. The tool supports 9.5MB, 15.5MB and 19.5MB safety-margin presets, estimates the output, and downloads an MP4 without uploading the source.",
+ "title": "Compress Video to 10MB or 16MB — Free Online, No Upload",
+ "description": "Compress video to 10MB or 16MB in your browser. Switch between 9.5MB and 15.5MB targets and download the compressed MP4 locally.",
+ "h1": "Compress Video to 10MB or 16MB",
+ "heroText": "Choose a 10MB or 16MB target and compress the video in your browser. The tool supports 9.5MB and 15.5MB safety-margin presets, estimates the output, and downloads an MP4 without uploading the source.",
  "ctas": [
   {
    "label": "Compress a video free",
@@ -22,7 +22,7 @@
     },
     {
      "title": "Choose a target and quality",
-     "body": "Switch between the 9.5MB, 15.5MB and 19.5MB targets, then adjust the resolution or bitrate to trade size for detail."
+     "body": "Switch between the 9.5MB and 15.5MB targets, then adjust the resolution or bitrate to trade size for detail."
     },
     {
      "title": "Download and send",
@@ -32,10 +32,10 @@
   },
   {
    "id": "size-comparison",
-   "title": "10MB vs 16MB vs 20MB",
-   "body": "These are approximate total bitrates for common clip lengths. Choose the smallest limit that still gives you enough duration and quality.",
+   "title": "10MB vs 16MB",
+   "body": "These are approximate total bitrates for common clip lengths. Choose the smallest limit that still gives you enough duration and quality. Compressing to 20MB instead? Use the 20MB page at /compress-video-to-20mb/.",
    "table": {
-    "caption": "10MB, 16MB and 20MB targets compared",
+    "caption": "10MB and 16MB targets compared",
     "columns": [
      "Target",
      "30 seconds",
@@ -61,15 +61,6 @@
        "Good 720p (~1.0 Mbps)",
        "Soft; consider 480p (~420 kbps)"
       ]
-     },
-     {
-      "cells": [
-       "20MB (19.5MB preset)",
-       "Sharp 1080p (~5.2 Mbps)",
-       "Good 1080p (~2.6 Mbps)",
-       "Crisp 720p (~1.3 Mbps)",
-       "Watchable 720p (~520 kbps)"
-      ]
      }
     ]
    }
@@ -93,7 +84,7 @@
     },
     {
      "title": "Use a safety margin",
-     "body": "The 9.5MB, 15.5MB and 19.5MB presets leave room below the advertised 10MB, 16MB and 20MB limits."
+     "body": "The 9.5MB and 15.5MB presets leave room below the advertised 10MB and 16MB limits."
     }
    ]
   },
@@ -115,12 +106,12 @@
  ],
  "faq": [
   {
-   "question": "Can I compress a video to 10MB, 16MB or 20MB?",
-   "answer": "Yes. Use the tool's target control to choose 9.5MB, 15.5MB or 19.5MB, each with a safety margin below the corresponding limit. The site estimates the output and encodes an MP4 in your browser for download."
+   "question": "Can I compress a video to 10MB or 16MB?",
+   "answer": "Yes. Use the tool's target control to choose 9.5MB or 15.5MB, each with a safety margin below the corresponding limit. The site estimates the output and encodes an MP4 in your browser for download."
   },
   {
    "question": "Will the result be exactly the selected size?",
-   "answer": "The output is designed to stay at or below the selected target. The safety-margin presets avoid crossing the common 10MB, 16MB or 20MB limit, but the final size can vary slightly with the source."
+   "answer": "The output is designed to stay at or below the selected target. The safety-margin presets avoid crossing the common 10MB or 16MB limit, but the final size can vary slightly with the source."
   },
   {
    "question": "Does compressing hurt quality?",
@@ -131,12 +122,16 @@
    "answer": "No. The browser reads the selected file and performs the compression locally, then provides the resulting MP4 for download."
   },
   {
-   "question": "What is the difference between the 10MB, 16MB and 20MB presets?",
-   "answer": "The target controls how much total bitrate is available. A larger target can retain more detail or duration, while a smaller target is useful for stricter upload limits."
+   "question": "What is the difference between the 10MB and 16MB presets?",
+   "answer": "The target controls how much total bitrate is available. The 15.5MB preset can retain more detail or duration, while the 9.5MB preset is useful for stricter upload limits."
   },
   {
    "question": "Where is a 16MB limit common?",
    "answer": "WhatsApp media and Status commonly use a 16MB limit. The 15.5MB preset leaves a safety margin for that use case."
+  },
+  {
+   "question": "What if I need to compress a video to 20MB?",
+   "answer": "Use the 20MB page at /compress-video-to-20mb/ instead. It presets the target to 19.5MB and covers the 20MB upload limits, including Discord's 20MB limit on the free plan."
   }
  ]
 }
