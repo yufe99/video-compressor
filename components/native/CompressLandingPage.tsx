@@ -19,9 +19,11 @@ const PRESETS: Record<string, { targetMb: number; resolution: "720" | "original"
   "/compress-video-to-20mb/": { targetMb: 19.5, resolution: "original" },
   "/compress-video-to-25mb/": { targetMb: 24, resolution: "original" },
   "/compress-video-to-30mb/": { targetMb: 29, resolution: "original" },
+  "/online-video-compression-tool/": { targetMb: 10, resolution: "original" },
 };
 
 const SIBLINGS = [
+  { label: "Online video compression tool", href: "/online-video-compression-tool/" },
   { label: "Compress video for Discord", href: "/compress-video-for-discord/" },
   { label: "Compress video for WhatsApp", href: "/compress-video-for-whatsapp/" },
   { label: "Compress video for email", href: "/compress-video-for-email/" },
