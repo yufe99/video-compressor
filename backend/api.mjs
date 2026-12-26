@@ -44,9 +44,14 @@ function clientIp(request) {
 }
 
 // --- Plans (the pricing contract's own numbers) ---------------------------
-// Pro Monthly is 4.99 USD a month; Pro Yearly is 39.00 USD a year (about
-// 3.25 a month). No first-month offer; every paid checkout is charged one
-// of these two amounts.
+// Pro is 9 USD a month, or 90 USD a year billed once, in USD. Every amount
+// this Worker quotes or charges for Pro — the plan list, the entry offer's
+// words, the Waffo product prices and the checkout order record — is derived
+// from these two constants, so content/pricing.json, the schema.org offers
+// and the backend stay one number. No first-month offer: a paid checkout is
+// charged exactly one of these two amounts.
+export const priceMonthly = 9;
+export const priceAnnual = 90;
 export const PLANS = [
   {
     id: "free",
@@ -59,8 +64,8 @@ export const PLANS = [
   {
     id: "pro",
     name: "Pro",
-    priceMonthly: 9,
-    priceYearly: 90,
+    priceMonthly,
+    priceYearly: priceAnnual,
     billingPeriod: "monthly",
     limits: { compressionsPerMonth: 200, maxResolution: "4K", maxMinutes: 15, filesPerRun: 5, watermark: false, exactTarget: true },
     features: ["200 compressions a month (unlimited on yearly billing)", "Up to 5 videos in one run", "Sources up to 4K and 15 minutes", "Exact custom target size", "No watermark"],
@@ -72,8 +77,8 @@ export const ENTRY_OFFER = {
   tierId: "pro",
   offer: "pro",
   periods: ["monthly", "yearly"],
-  button: "Upgrade to Pro — $4.99/month",
-  terms: "$4.99/month or $39/year. Cancel anytime.",
+  button: `Upgrade to Pro — ${priceMonthly}/month`,
+  terms: `${priceMonthly}/month or ${priceAnnual}/year. Cancel anytime.`,
   href: "/api/pay/checkout?offer=pro&period=monthly",
 };
 
@@ -368,10 +373,392 @@ function waffoMode(env) {
     setupKey: test ? "waffo/setup-test.json" : "waffo/setup-live.json",
   };
 }
+// The Waffo products' prices are the plan constants written the way Waffo
+// takes them (a decimal string): $9.00 a month, $90.00 a year.
 const WAFFO_PRODUCTS = {
-  monthly: { name: "Video Compressor Pro — monthly", amount: "4.99", currency: "USD", billingPeriod: "monthly", days: 31 },
-  yearly: { name: "Video Compressor Pro — yearly", amount: "39.00", currency: "USD", billingPeriod: "yearly", days: 366 },
+  monthly: { name: "Video Compressor Pro — monthly", amount: priceMonthly.toFixed(2), currency: "USD", billingPeriod: "monthly", days: 31 },
+  yearly: { name: "Video Compressor Pro — yearly", amount: priceAnnual.toFixed(2), currency: "USD", billingPeriod: "yearly", days: 366 },
 };
+
+// A charged amount that is the annual price ("90", "90.00") reads as yearly;
+// anything else ("9", "9.00") is the monthly price.
+const ANNUAL_AMOUNT = new RegExp(`^${priceAnnual}(?:\\.\\d{1,2})?// The site's API surface (backend-contract.md). Every route answers honestly
+// for the environment it runs in: with no payment provider and no Google
+// credentials bound, paid and signed-in paths say so instead of pretending.
+// The contact form is the one route that must always work, so it stores in R2;
+// no route needs a D1 database (this account's D1 quota is full).
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function json(body, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", ...extraHeaders },
+  });
+}
+
+function wantsBrowser(request) {
+  return (request.headers.get("accept") ?? "").includes("text/html");
+}
+
+function notConnectedResponse(request, path) {
+  // A visitor who opens the address by hand gets a page, not raw JSON; a
+  // script gets the machine-readable error the contract names.
+  if (wantsBrowser(request)) {
+    return Response.redirect(new URL(`${path}?payments_not_connected=1`, request.url).toString(), 303);
+  }
+  return json({ error: "payments_not_connected" }, 503);
+}
+
+// --- Rate limiting (in-memory; one isolate serves many requests) ----------
+const hitWindows = new Map();
+function rateLimited(key, limit, windowMs) {
+  const now = Date.now();
+  const entry = hitWindows.get(key);
+  if (!entry || now - entry.start > windowMs) {
+    hitWindows.set(key, { start: now, count: 1 });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > limit;
+}
+
+function clientIp(request) {
+  return request.headers.get("cf-connecting-ip") ?? "unknown";
+}
+
+// --- Plans (the pricing contract's own numbers) ---------------------------
+// Pro is 9 USD a month, or 90 USD a year billed once, in USD. Every amount
+// this Worker quotes or charges for Pro — the plan list, the entry offer's
+// words, the Waffo product prices and the checkout order record — is derived
+// from these two constants, so content/pricing.json, the schema.org offers
+// and the backend stay one number. No first-month offer: a paid checkout is
+// charged exactly one of these two amounts.
+export const priceMonthly = 9;
+export const priceAnnual = 90;
+export const PLANS = [
+  {
+    id: "free",
+    name: "Free",
+    priceMonthly: 0,
+    priceYearly: 0,
+    limits: { compressionsPerMonth: 5, maxResolution: "720p", maxMinutes: 5, filesPerRun: 1, watermark: true, exactTarget: false },
+    features: ["5 compressions a month", "One file at a time", "Output up to 720p, clips up to 5 minutes", "Preset target sizes (Discord, WhatsApp, Email)", "Small watermark on free output", "Nothing uploaded, no ads"],
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    priceMonthly,
+    priceYearly: priceAnnual,
+    billingPeriod: "monthly",
+    limits: { compressionsPerMonth: 200, maxResolution: "4K", maxMinutes: 15, filesPerRun: 5, watermark: false, exactTarget: true },
+    features: ["200 compressions a month (unlimited on yearly billing)", "Up to 5 videos in one run", "Sources up to 4K and 15 minutes", "Exact custom target size", "No watermark"],
+  },
+];
+
+export const ENTRY_OFFER = {
+  id: "pro",
+  tierId: "pro",
+  offer: "pro",
+  periods: ["monthly", "yearly"],
+  button: `Upgrade to Pro — ${priceMonthly}/month`,
+  terms: `${priceMonthly}/month or ${priceAnnual}/year. Cancel anytime.`,
+  href: "/api/pay/checkout?offer=pro&period=monthly",
+};
+
+export function paymentsConnected(env) {
+  return Boolean(env.PAYMENT_PROVIDER && (env.STRIPE_SECRET_KEY || env.PAYMENT_SECRET_KEY));
+}
+
+// --- Contact ---------------------------------------------------------------
+// Stored as one JSON object per message in the R2 contact bucket. D1 could
+// not be created on this account (the account's database limit was already
+// reached by the owner's other projects), so the one route that must always
+// work stores in R2 instead; the bucket is recorded in wrangler.toml for
+// both environments.
+async function contact(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (rateLimited(`contact:${clientIp(request)}`, 10, 60 * 60 * 1000)) {
+    return json({ error: "rate_limited" }, 429);
+  }
+  let body = {};
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "invalid_json" }, 400);
+  }
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  const email = typeof body.email === "string" ? body.email.trim() : "";
+  if (!message || message.length < 1 || message.length > 5000) {
+    return json({ error: "message_required" }, 422);
+  }
+  if (!EMAIL_RE.test(email)) {
+    return json({ error: "invalid_email" }, 422);
+  }
+  const id = crypto.randomUUID();
+  const record = { id, email, message, submitted_at: new Date().toISOString() };
+  await env.CONTACT_BUCKET.put(`contact/${id}.json`, JSON.stringify(record), {
+    httpMetadata: { contentType: "application/json" },
+  });
+  return json({ ok: true, id });
+}
+
+// --- Auth ------------------------------------------------------------------
+// Google OAuth + HMAC session cookie. Users and monthly usage live as JSON
+// objects in the R2 contact bucket (no D1/KV bound on this account).
+// plan/pro_until are the entitlement fields a payment webhook will set.
+const SESSION_COOKIE = "vc_session";
+const HINT_COOKIE = "shipsite_session_hint";
+// Billing-period limits inside the one paid plan (2026-12-13): free 5/mo,
+// Pro on monthly billing 200/mo, Pro on yearly billing unlimited.
+// null = unlimited.
+const TIER_LIMITS = {
+  free: { compressionsPerMonth: 5, maxOutputHeight: 720, maxMinutes: 5, filesPerRun: 1, watermark: true, exactTarget: false },
+  monthly: { compressionsPerMonth: 200, maxOutputHeight: 2160, maxMinutes: 15, filesPerRun: 5, watermark: false, exactTarget: true },
+  yearly: { compressionsPerMonth: null, maxOutputHeight: 2160, maxMinutes: 30, filesPerRun: 10, watermark: false, exactTarget: true },
+};
+
+export function googleConnected(env) {
+  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.SESSION_SECRET);
+}
+
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64urlJson = (obj) => b64url(new TextEncoder().encode(JSON.stringify(obj)));
+function unb64url(str) {
+  const pad = str.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (str.length % 4)) % 4);
+  return Uint8Array.from(atob(pad), (c) => c.charCodeAt(0));
+}
+async function hmac(env, data) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.SESSION_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return b64url(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data)));
+}
+async function makeSession(env, email) {
+  const payload = b64urlJson({ email, exp: Date.now() + 30 * 24 * 3600 * 1000 });
+  return `${payload}.${await hmac(env, payload)}`;
+}
+async function readSession(request, env) {
+  if (!env.SESSION_SECRET) return null;
+  const cookie = request.headers.get("cookie") ?? "";
+  let token = null;
+  for (const part of cookie.split(";")) {
+    const [k, ...v] = part.trim().split("=");
+    if (k === SESSION_COOKIE) token = decodeURIComponent(v.join("="));
+  }
+  if (!token || !token.includes(".")) return null;
+  const [payload, sig] = token.split(".");
+  if ((await hmac(env, payload)) !== sig) return null;
+  try {
+    const data = JSON.parse(new TextDecoder().decode(unb64url(payload)));
+    if (!data.email || data.exp < Date.now()) return null;
+    return data;
+  } catch { return null; }
+}
+function sessionCookies(token) {
+  return [
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${30 * 24 * 3600}`,
+    `${HINT_COOKIE}=1; Path=/; Secure; SameSite=Lax; Max-Age=${30 * 24 * 3600}`,
+  ];
+}
+function clearCookies() {
+  return [
+    `${SESSION_COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`,
+    `${HINT_COOKIE}=; Path=/; Secure; SameSite=Lax; Max-Age=0`,
+    `sid=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0`,
+  ];
+}
+const userKey = (email) => `users/${encodeURIComponent(email.toLowerCase())}.json`;
+const monthKey = (email) => `usage/${encodeURIComponent(email.toLowerCase())}/${new Date().toISOString().slice(0, 7)}.json`;
+async function r2Json(env, key) {
+  if (!env.CONTACT_BUCKET) return null;
+  const obj = await env.CONTACT_BUCKET.get(key);
+  return obj ? JSON.parse(await obj.text()) : null;
+}
+async function r2Put(env, key, value) {
+  await env.CONTACT_BUCKET.put(key, JSON.stringify(value), { httpMetadata: { contentType: "application/json" } });
+}
+function planOf(user, env) {
+  if (user?.plan !== "pro") return "free";
+  // A Pro granted by a Waffo TEST payment (pro_source/pro_environment=test)
+  // must not carry into production: once WAFFO_ENVIRONMENT=prod it reads as
+  // free again until a real payment credits it. The record itself is left
+  // untouched so test history stays auditable.
+  const testGranted = user.pro_source === "test" || user.pro_environment === "test";
+  if (testGranted && env && String(env.WAFFO_ENVIRONMENT || "test").trim().toLowerCase() === "prod") return "free";
+  if (!user.pro_until || user.pro_until > Date.now()) return "pro";
+  return "free";
+}
+// Billing-period tier: free | monthly | yearly. A Pro record with no
+// period on file reads as monthly (the smaller allowance), never yearly.
+function tierOf(user, env) {
+  if (planOf(user, env) !== "pro") return "free";
+  const period = user.billing_period || user.waffo_plan;
+  return period === "yearly" ? "yearly" : "monthly";
+}
+async function usageOf(env, email, tier = "free") {
+  const rec = await r2Json(env, monthKey(email));
+  return { used: rec?.used ?? 0, limit: TIER_LIMITS[tier].compressionsPerMonth, month: new Date().toISOString().slice(0, 7) };
+}
+
+async function authMe(request, env) {
+  const session = await readSession(request, env);
+  if (!session) return json({ signedIn: false, error: "no_session" }, 401);
+  const user = (await r2Json(env, userKey(session.email))) ?? { email: session.email, plan: "free" };
+  const plan = planOf(user, env);
+  const tier = tierOf(user, env);
+  const limits = TIER_LIMITS[tier];
+  const usage = await usageOf(env, user.email, tier);
+  const proUntil = plan === "pro" ? (user.pro_until ?? null) : null;
+  return json({
+    signedIn: true,
+    user: { email: user.email, name: user.name ?? null, picture: user.picture ?? null },
+    plan,
+    tier,
+    plan_label: tier === "free" ? "Free" : "Pro",
+    billing_period: tier === "free" ? null : tier,
+    limits,
+    entitlements: {
+      compressions_per_month: limits.compressionsPerMonth,
+      max_output_height: limits.maxOutputHeight,
+      resolution: limits.maxOutputHeight >= 2160 ? "4K" : `${limits.maxOutputHeight}p`,
+      max_minutes_per_file: limits.maxMinutes,
+      files_per_run: limits.filesPerRun,
+      watermark: limits.watermark,
+      exact_target_size: limits.exactTarget,
+    },
+    pro_until: proUntil,
+    pro_until_iso: proUntil ? new Date(proUntil).toISOString() : null,
+    waffo_plan: user.waffo_plan ?? null,
+    subscription: plan === "pro",
+    usage: { ...usage, remaining: usage.limit == null ? null : Math.max(0, usage.limit - usage.used) },
+  });
+}
+
+async function logout(request, env) {
+  const headers = new Headers();
+  for (const c of clearCookies()) headers.append("set-cookie", c);
+  if (wantsBrowser(request) && request.headers.get("x-requested-with") !== "fetch") {
+    headers.set("location", new URL("/", request.url).toString());
+    return new Response(null, { status: 303, headers });
+  }
+  headers.set("content-type", "application/json; charset=utf-8");
+  return new Response(JSON.stringify({ ok: true }), { status: 200, headers });
+}
+
+async function usageConsume(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  const session = await readSession(request, env);
+  if (!session) return json({ error: "auth_required" }, 401);
+  let body = {};
+  try { body = await request.json(); } catch { /* default 1 */ }
+  const count = Math.max(1, Math.min(10, Number(body.count) || 1));
+  const user = (await r2Json(env, userKey(session.email))) ?? { email: session.email, plan: "free" };
+  const plan = planOf(user, env);
+  const tier = tierOf(user, env);
+  const limits = TIER_LIMITS[tier];
+  // Server-side check of the declared job shape against the tier. The
+  // encode itself runs in the browser, so these fields are what the
+  // server can verify; the tool enforces the same limits before encoding.
+  if (count > limits.filesPerRun) {
+    return json({ error: "batch_limit_exceeded", plan, tier, limits }, 403);
+  }
+  const durationSec = Number(body.durationSec);
+  if (Number.isFinite(durationSec) && durationSec > limits.maxMinutes * 60) {
+    return json({ error: "duration_limit_exceeded", plan, tier, limits }, 403);
+  }
+  const outputHeight = Number(body.outputHeight);
+  if (Number.isFinite(outputHeight) && outputHeight > limits.maxOutputHeight) {
+    return json({ error: "resolution_limit_exceeded", plan, tier, limits }, 403);
+  }
+  if (body.exactTarget === true && !limits.exactTarget) {
+    return json({ error: "exact_target_pro_only", plan, tier, limits }, 403);
+  }
+  const usage = await usageOf(env, session.email, tier);
+  if (limits.compressionsPerMonth != null && usage.used + count > limits.compressionsPerMonth) {
+    return json({ error: tier === "free" ? "free_limit_reached" : "monthly_limit_reached", plan, tier, usage }, 402);
+  }
+  const next = { used: usage.used + count, updated_at: new Date().toISOString() };
+  await r2Put(env, monthKey(session.email), next);
+  return json({ ok: true, plan, tier, limits, usage: { used: next.used, limit: limits.compressionsPerMonth } });
+}
+
+async function googleCallback(request, env, url) {
+  const code = url.searchParams.get("code");
+  const state = url.searchParams.get("state");
+  const cookie = request.headers.get("cookie") ?? "";
+  let expected = null, returnTo = "/";
+  for (const part of cookie.split(";")) {
+    const [k, ...v] = part.trim().split("=");
+    if (k === "vc_oauth_state") {
+      try { const d = JSON.parse(new TextDecoder().decode(unb64url(decodeURIComponent(v.join("="))))); expected = d.state; returnTo = d.returnTo || "/"; } catch { /* invalid */ }
+    }
+  }
+  if (!code || !state || state !== expected) return json({ error: "oauth_state_invalid" }, 400);
+  if (!googleConnected(env)) return json({ error: "google_auth_not_configured" }, 400);
+  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code,
+      client_id: env.GOOGLE_CLIENT_ID,
+      client_secret: env.GOOGLE_CLIENT_SECRET,
+      redirect_uri: `${url.origin}/api/auth/google/callback`,
+      grant_type: "authorization_code",
+    }),
+  });
+  if (!tokenRes.ok) return json({ error: "google_token_exchange_failed" }, 502);
+  const tokens = await tokenRes.json();
+  const infoRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+    headers: { authorization: `Bearer ${tokens.access_token}` },
+  });
+  if (!infoRes.ok) return json({ error: "google_userinfo_failed" }, 502);
+  const info = await infoRes.json();
+  if (!info.email || info.email_verified === false) return json({ error: "google_email_unverified" }, 403);
+  const existing = await r2Json(env, userKey(info.email));
+  const user = {
+    ...(existing ?? {}),
+    email: info.email.toLowerCase(),
+    name: info.name ?? null,
+    picture: info.picture ?? null,
+    plan: existing?.plan ?? "free",
+    pro_until: existing?.pro_until ?? null,
+    created_at: existing?.created_at ?? new Date().toISOString(),
+    last_login_at: new Date().toISOString(),
+  };
+  await r2Put(env, userKey(user.email), user);
+  const headers = new Headers({ location: new URL(returnTo.startsWith("/") ? returnTo : "/", url.origin).toString() });
+  for (const c of sessionCookies(await makeSession(env, user.email))) headers.append("set-cookie", c);
+  headers.append("set-cookie", "vc_oauth_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+  return new Response(null, { status: 302, headers });
+}
+
+
+// --- Waffo subscription checkout -------------------------------------------
+// Sealed until owner runs /api/waffo/admin-setup (creates Pro monthly/yearly
+// subscription products + webhook in the Waffo store, setup record in R2).
+// Dual mode via WAFFO_ENVIRONMENT=test|prod (default test — Alexander:
+// test-mode verification before production, 2026-12-13):
+//   test: WAFFO_TEST_PRIVATE_KEY (secret) + WAFFO_TEST_STORE_ID (var),
+//         setup record R2 waffo/setup-test.json, test webhook (testMode:true).
+//         Test checkout/webhook credit ONLY the owner email, marked source=test.
+//   prod: WAFFO_PRIVATE_KEY (secret) + WAFFO_STORE_ID (var),
+//         setup record R2 waffo/setup-live.json, live webhook.
+// WAFFO_MERCHANT_ID is account-wide. Store ID may also come from
+// ?storeId=STO_... on the first admin-setup run of that mode.
+const WAFFO_OWNER = "yufe99@gmail.com";
+function waffoMode(env) {
+  const test = String(env.WAFFO_ENVIRONMENT || "test").trim().toLowerCase() !== "prod";
+  return {
+    test,
+    environment: test ? "test" : "prod",
+    privateKey: test ? env.WAFFO_TEST_PRIVATE_KEY : env.WAFFO_PRIVATE_KEY,
+    privateKeyName: test ? "WAFFO_TEST_PRIVATE_KEY" : "WAFFO_PRIVATE_KEY",
+    storeId: test ? env.WAFFO_TEST_STORE_ID : env.WAFFO_STORE_ID,
+    storeIdName: test ? "WAFFO_TEST_STORE_ID" : "WAFFO_STORE_ID",
+    setupKey: test ? "waffo/setup-test.json" : "waffo/setup-live.json",
+  };
+}
+);
+const isAnnualAmount = (text) => ANNUAL_AMOUNT.test(String(text ?? "").trim());
 
 // --- One checkout contract -------------------------------------------------
 // Every purchase button sends the same pair: one paid offer (Pro) and one
@@ -665,7 +1052,7 @@ async function waffoWebhook(request, env) {
   const meta = d.orderMetadata || d.metadata || {};
   const email = (order?.email || d.buyerEmail || meta.email || "").toLowerCase();
   const amountText = String(d.amount ?? d.chargedAmount ?? "");
-  const planKey = order?.plan || meta.plan || (/^39(?:\.|$)/.test(amountText) ? "yearly" : "monthly");
+  const planKey = order?.plan || meta.plan || (isAnnualAmount(amountText) ? "yearly" : "monthly");
   if (!email || !WAFFO_PRODUCTS[planKey]) return done("no_buyer_or_plan", { warning: "no_buyer_or_plan" });
   // Test-mode payments credit only the owner, so a test checkout can never
   // hand a real visitor a free Pro. Marked source=test for easy cleanup.
