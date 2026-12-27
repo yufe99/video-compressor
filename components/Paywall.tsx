@@ -47,11 +47,11 @@ export type PaywallOffer = {
   id: string;
   /** The plan's tier id (data-product). */
   tierId: string;
-  /** The button's words with today's price: "Get Pro — $9/month". */
+  /** The button's words with today's price: "Get Pro — $4.99/month". */
   button: string;
-  /** The terms line under it: "$9/month or $90/year; cancel anytime"; null when nothing follows today's price. */
+  /** The terms line under it: "$4.99/month or $39/year; cancel anytime"; null when nothing follows today's price. */
   terms: string | null;
-  /** Straight to the plan's checkout: "/api/pay/checkout?offer=pro&period=monthly" (Pro's $90 year is period=yearly). */
+  /** Straight to the plan's checkout: "/api/pay/checkout?offer=pro&period=monthly" (Pro's $39 year is period=yearly). */
   href: string;
 };
 
