@@ -144,6 +144,10 @@ export function estimateMb(opts: {
   return Math.min(targetMb, ((videoKbps + audio) * seconds) / 8000);
 }
 
+// The 25 MB preset used on the size-targeted tool pages lands just under the
+// cap: a 24 MB target leaves room for container overhead on a 25 MB limit.
+export const PRESET_TARGET_25MB_MB = 24;
+
 export const TARGET_MIN_MB = 0.1;
 export const TARGET_MAX_MB = 10000;
 

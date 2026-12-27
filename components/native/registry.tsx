@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import type { Route, SiteConfig } from "../../lib/site-config";
-import type { PageContent } from "../../lib/content";
+import type { PageContent, PageSection } from "../../lib/content";
 
 // The native authoring agent's route mount point — the one platform file that
 // ships empty on purpose.
@@ -41,6 +41,39 @@ import MovCompressorPage from "./MovCompressorPage";
 import VoiceRecorderPage from "./VoiceRecorderPage";
 import VideoSizeLimitsPage from "./VideoSizeLimitsPage";
 import CompressLandingPage from "./CompressLandingPage";
+import {
+  AdjustmentLadderSection,
+  DefaultSection,
+  FaqSection,
+  MeasuredExportSection,
+  ToolReturnSection,
+  UnitComparisonSection,
+  sectionKindFor,
+  type SectionKind,
+  type SectionProps,
+} from "./PageSections";
+
+// The authored section shapes the tool landing pages use, each mapped to the
+// component that renders it: the unit comparison, the measured-vs-calculated
+// export table (its 实测/推算 badge column), the ordered adjustment ladder, the
+// FAQ block and the closing tool-return block. PageSections dispatches through
+// the same table, so a section id listed here renders as a typed section;
+// every other section keeps the default markup on every page.
+export const nativeSectionRenderers: Record<SectionKind, ComponentType<SectionProps>> = {
+  "unit-comparison": UnitComparisonSection,
+  "measured-export": MeasuredExportSection,
+  "adjustment-ladder": AdjustmentLadderSection,
+  faq: FaqSection,
+  "tool-return": ToolReturnSection,
+  default: DefaultSection,
+};
+
+// Which shape a content section renders as. Ids are explicit (PageSection has
+// no `type` field); the measured table is also recognised by its 标注 column,
+// so the shape survives an id change.
+export function sectionKindOf(section: PageSection): SectionKind {
+  return sectionKindFor(section);
+}
 
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/": HomePage,

@@ -985,7 +985,7 @@ a { color: var(--accent); }
 /* ---------- home sections below the tool ---------- */
 .band { padding-block: clamp(32px, 4.5vw, 48px); border-top: 1px solid var(--hairline); }
 .lead { font-size: 16.5px; line-height: 1.6; color: #2c333b; max-width: 72ch; margin: 0 0 20px; }
-.blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
+.blocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 16px; list-style: none; margin: 0; padding: 0; }
 .blocks > li { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card); padding: 20px; }
 .blocks h3 a { color: var(--text); text-decoration: none; }
 .blocks h3 a:hover { color: var(--accent); }
@@ -1073,4 +1073,56 @@ a { color: var(--accent); }
   .bench-upload-icon { width: 30px; height: 30px; margin-bottom: 6px; }
   .bench-drop-title { font-size: 17px; margin-bottom: 2px; }
   .bench-drop-formats { font-size: 12px; line-height: 1.4; }
+}
+
+/* ---------- authored section shapes (tool landing pages) ----------
+   The 25MB page adds a unit comparison, a measured-vs-calculated table, an
+   ordered adjustment ladder, a FAQ block and a closing tool-return block.
+   All of it stacks on a phone: the comparison table never scrolls sideways
+   and nothing above the drop zone takes a fixed height, so the file input
+   stays in the first viewport at 320×568. */
+.unit-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 16px;
+  margin: 0;
+}
+.unit-compare > div {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+}
+.unit-compare dt { font-family: var(--font-display); font-size: 17px; font-weight: 650; margin: 0 0 6px; }
+.unit-compare dd { margin: 0; font-size: 15px; line-height: 1.55; color: #2c333b; overflow-wrap: anywhere; }
+
+.compare-table td { overflow-wrap: anywhere; }
+.compare-table tr[data-badge="measured"] { background: #fbf7ec; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 10px;
+  border-radius: var(--radius-tag);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.badge--measured { background: var(--accent); color: var(--accent-contrast); }
+.badge--estimated { background: #eef1f5; color: var(--text); border: 1px solid var(--hairline); }
+
+.steps.ladder { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+
+.tool-return-action { margin: 0 0 20px; }
+.tool-return .blocks { margin-top: 4px; }
+
+@media (max-width: 720px) {
+  .preset-table-wrap { overflow-x: visible; }
+  .preset-table td { overflow-wrap: anywhere; }
+}
+@media (max-height: 620px) {
+  .page-head--tool { padding-block: 8px 6px; }
+  .page-head--tool h1 { margin-bottom: 4px; }
 }
