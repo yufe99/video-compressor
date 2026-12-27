@@ -2,7 +2,7 @@
  "title": "Compress Video to 25MB — Free Online, No Upload",
  "description": "Compress any video to 25MB or smaller in your browser. Target preset to 24MB for a safety margin; MP4 output, nothing uploaded.",
  "h1": "Compress Video to 25MB",
- "heroText": "Set the ceiling once and the compressor re-encodes until the file fits. This page presets the target to 24MB — just under 25MB — and runs entirely in your browser.",
+ "heroText": "Target preset to 24MB, encoded locally as an MP4 — nothing is uploaded.",
  "ctas": [
   {
    "label": "Compress a video free",
@@ -11,6 +11,152 @@
   }
  ],
  "sections": [
+  {
+   "id": "units-mb-vs-mib",
+   "title": "25MB 是 25 MiB 还是 25,000,000 字节：两种数字（decimal MB vs MiB）",
+   "body": "The same “25MB” can be two different numbers, about 4.9% apart, and most upload boxes never say which one they mean. 25 MiB is 25 × 1,048,576 = 26,214,400 bytes — the figure a binary counter such as Windows Explorer labels “25 MB”. Decimal 25MB is 25,000,000 bytes, or 23.84 MiB, and it is what most mail providers, cloud drives and attachment limits actually count. A browser reports a file as a byte count, so this compressor compares bytes too. The 24MB preset clears both readings at once: 24,000,000 bytes is 1MB under the decimal cap and 2,214,400 bytes under the binary one, which is why you can compress video to 25mb here without betting on which unit the upload box uses.",
+   "items": [
+    {
+     "title": "25 MiB（二进制）",
+     "body": "25 × 1,048,576 = 26,214,400 bytes. Interfaces that divide by 1024 show this as 25 MB, so the same file looks like it sits exactly on the line."
+    },
+    {
+     "title": "25 MB（十进制）",
+     "body": "25 × 1,000,000 = 25,000,000 bytes, or 23.84 MiB. Most attachment caps, cloud drives and platform upload limits are written in this unit."
+    },
+    {
+     "title": "为什么工具按字节比",
+     "body": "The browser hands over a byte count and the export is measured the same way, so the 24MB preset is a hard 24,000,000-byte ceiling rather than a rounded label."
+    }
+   ]
+  },
+  {
+   "id": "measured-export-25mb",
+   "title": "实测导出：输入文件、设置、导出大小、压缩比（measured vs calculated）",
+   "body": "Only the first row is a measured export, and it is the one the home page already records; the other two are 推算, worked out from those same numbers instead of from a new test. A real file can land a few percent away, because the encoder rounds off on its last keyframe and the MP4 container adds its index.",
+   "table": {
+    "caption": "200MB → 25MB：一行实测，两行推算",
+    "columns": [
+     "输入文件",
+     "设置",
+     "导出大小",
+     "压缩比",
+     "标注"
+    ],
+    "rows": [
+     {
+      "cells": [
+       "200MB, one-minute 1080p30 MP4 (H.264 video + AAC audio)",
+       "25MB target, 720p output, 30fps kept, audio 96 kbps, average total bitrate about 1.65 Mbps",
+       "24.7MB, 0.3MB under target",
+       "87.7%, as the home page reported it",
+       "实测"
+      ]
+     },
+     {
+      "cells": [
+       "Same 200MB clip",
+       "This page's 24MB preset, 720p, 30fps, audio 96 kbps",
+       "about 24.0MB, the same budget minus 1MB",
+       "about 88.0%",
+       "推算"
+      ]
+     },
+     {
+      "cells": [
+       "Same 200MB clip trimmed to 30 seconds",
+       "24MB preset, 720p, 30fps, audio 96 kbps",
+       "about 24.0MB, with more bits for each remaining second",
+       "about 88.0%",
+       "推算"
+      ]
+     }
+    ]
+   },
+   "items": [
+    {
+     "title": "Row one is the measured export",
+     "body": "It is the home page's recorded test: 200MB in, 24.7MB out, 87.7% reported, with 720p output, 30fps kept and 96 kbps audio. Nothing on this page repeats or extends that test."
+    },
+    {
+     "title": "Rows two and three are 推算",
+     "body": "They keep the same input and settings and change one variable each, so the export size and the ratio are arithmetic on the measured row, not new measurements."
+    }
+   ]
+  },
+  {
+   "id": "over-25mb-ladder",
+   "title": "压不到 25MB 以下时的三档调整顺序（three-step ladder）",
+   "body": "If the export still comes out over 25MB, move one rung at a time and re-export in between, so you can see which change did the work instead of guessing at five settings at once.",
+   "steps": [
+    {
+     "title": "第一档：先降码率与分辨率",
+     "body": "Send the output to 720p and let the encoder derive the bitrate from the 24MB target, the same move the home page's measured 200MB → 25MB export made before it landed at 24.7MB."
+    },
+    {
+     "title": "第二档：再降帧率与音频",
+     "body": "Halve the frame rate to 30fps and drop the audio to 96 kbps, which cuts the frames the encoder has to pay for and trims the soundtrack without touching the picture."
+    },
+    {
+     "title": "第三档：最后才裁时长",
+     "body": "Delete intros, pauses and dead air, because every second you cut hands its share of the 24MB budget to the seconds that remain."
+    }
+   ]
+  },
+  {
+   "id": "faq-25mb",
+   "title": "常见问题（FAQ）",
+   "body": "The questions that come up most when a file has to clear 25MB in one go.",
+   "items": [
+    {
+     "title": "25MB 和 25 MiB 差多少？",
+     "body": "About 4.9%: 25 MiB is 26,214,400 bytes and decimal 25MB is 25,000,000 bytes, and the 24MB preset sits under both, so you never have to know which unit the upload box uses."
+    },
+    {
+     "title": "为什么目标写 24MB 而不是 25MB？",
+     "body": "The 1MB gap absorbs the MP4 container's index and the keyframe rounding at the end of the encode, which is how a 24.7MB export still clears a hard 25MB check."
+    },
+    {
+     "title": "Can I compress video to 25 mb on a phone?",
+     "body": "Yes: the encoder runs in the browser, so the clip is read and re-encoded on the phone itself, and a long clip simply takes longer instead of needing a laptop."
+    },
+    {
+     "title": "Is a browser 25mb video compressor worse than an upload service?",
+     "body": "It uses the same H.264 and AAC encoders, and the footage never leaves your device; the trade-off is that the work happens on your own CPU, so a very long clip waits for your phone rather than a server queue."
+    },
+    {
+     "title": "What if the upload still fails after compression?",
+     "body": "Check the downloaded file's real byte count first; if it is under 25MB and the upload still fails, the cause is usually the format or the channel rather than the size, and the [video size limits page](/video-size-limits/) walks through that order."
+    }
+   ]
+  },
+  {
+   "id": "back-to-tool-25mb",
+   "title": "回到工具：25MB 预设直接压（back to the tool）",
+   "body": "The tool at the top of this page already ships the 25MB preset: the target is filled in at 24MB, the MP4 is encoded locally in your browser, and the result panel shows the original size, the compressed size and the compression ratio so you can check all three before you send anything. If all you want is to compress video to 25mb, that is one file pick away.",
+   "items": [
+    {
+     "title": "25MB 预设（目标 24MB）",
+     "body": "Jump to the tool on this page and keep the preset: 24MB target, browser-local MP4 encode, original size, compressed size and ratio on screen.",
+     "url": "#tool"
+    },
+    {
+     "title": "回到首页工具",
+     "body": "Open the main compressor on the home page when you want a different target, resolution or bitrate.",
+     "url": "/"
+    },
+    {
+     "title": "Video size limits",
+     "body": "Compare the Discord, WhatsApp, email and WeChat caps before you pick a target.",
+     "url": "/video-size-limits/"
+    },
+    {
+     "title": "mp4 compressor",
+     "body": "Read what the MP4 container carries when the output format matters as much as the size.",
+     "url": "/mp4-compressor/"
+    }
+   ]
+  },
   {
    "id": "how-it-works",
    "title": "How it works",

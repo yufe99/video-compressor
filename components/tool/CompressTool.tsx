@@ -5,6 +5,7 @@ import { EncodeError } from "@/lib/compress/encode";
 import { capabilityRunners } from "@/lib/capabilities";
 import {
   FREE_LIMITS,
+  PRESET_TARGET_25MB_MB,
   limitsFor as tierLimitsFor,
   type Tier,
   estimateMb,
@@ -50,14 +51,46 @@ type JobResult = {
   name: string;
 };
 
-type PresetKey = "discord" | "whatsapp" | "email" | "wechat";
+type PresetKey = "mb25" | "discord" | "whatsapp" | "email" | "wechat";
 
-const PRESETS: Record<PresetKey, { mb: number; resolution: ResolutionChoice; label: string; href: string; date: string }> = {
+// The 25 MB preset targets 24 MB so the export lands safely under a 25 MB
+// limit; every other preset keeps the target it always had.
+const PRESETS: Record<PresetKey, { mb: number; resolution: ResolutionChoice; label: string; href?: string; date?: string }> = {
+  mb25: { mb: PRESET_TARGET_25MB_MB, resolution: "720", label: "25 MB (24 MB target)" },
   discord: { mb: 20, resolution: "720", label: "Discord — 20 MB", href: "https://discord.com", date: "2026-12-08" },
   whatsapp: { mb: 16, resolution: "720", label: "WhatsApp Status — 16 MB", href: "https://whatsapp.com", date: "2026-12-08" },
   email: { mb: 25, resolution: "720", label: "Email attachment — 25 MB", href: "https://support.google.com/mail/answer/6580", date: "2026-12-08" },
   wechat: { mb: 25, resolution: "720", label: "WeChat — 25 MB", href: "https://weixin.qq.com/", date: "2026-12-08" },
 };
+
+// Links elsewhere on a page (for example the "back to the tool" section on
+// the 25MB page) can name a preset by key, alias or target size.
+const PRESET_ALIASES: Record<string, PresetKey> = {
+  "25": "mb25",
+  "25mb": "mb25",
+  "mb25": "mb25",
+  "target25": "mb25",
+  "preset25": "mb25",
+  discord: "discord",
+  whatsapp: "whatsapp",
+  email: "email",
+  wechat: "wechat",
+};
+
+function presetForTarget(mb: number | null | undefined): PresetKey | null {
+  if (mb == null || !Number.isFinite(mb)) return null;
+  for (const key of Object.keys(PRESETS) as PresetKey[]) {
+    if (Math.abs(PRESETS[key]!.mb - mb) < 0.001) return key;
+  }
+  return null;
+}
+
+function presetFromAlias(raw: string | null | undefined): PresetKey | null {
+  if (!raw) return null;
+  const k = raw.toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (!k) return null;
+  return PRESET_ALIASES[k] ?? presetForTarget(parseFloat(raw));
+}
 
 // QuickTime files reach the picker under several MIME spellings
 // (video/quicktime from macOS/iOS, video/x-quicktime or video/mov from some
@@ -115,7 +148,7 @@ export default function CompressTool({
   const [targetMb, setTargetMb] = useState(initialTargetMb ?? 10);
   const [resolution, setResolution] = useState<ResolutionChoice>(initialResolution ?? "original");
   const [bitrate, setBitrate] = useState(800);
-  const [preset, setPreset] = useState<PresetKey | null>(null);
+  const [preset, setPreset] = useState<PresetKey | null>(() => presetForTarget(initialTargetMb));
   const [progress, setProgress] = useState<Progress | null>(null);
   const [result, setResult] = useState<JobResult | null>(null);
   const [batchResults, setBatchResults] = useState<JobResult[]>([]);
@@ -194,9 +227,29 @@ export default function CompressTool({
       const t = parseFloat(q.get("t") || "");
       const r = q.get("r");
       const b = parseInt(q.get("b") || "", 10);
-      if (Number.isFinite(t) && t >= 0.1) setTargetMb(t);
+      const p = q.get("preset") ?? q.get("p");
+      if (Number.isFinite(t) && t >= 0.1) {
+        setTargetMb(t);
+        const matched = presetForTarget(t);
+        if (matched) setPreset(matched);
+      }
       if (r && ["original", "720", "480", "360"].includes(r)) setResolution(r as ResolutionChoice);
       if (Number.isFinite(b) && b >= 100 && b <= 20000) setBitrate(b);
+      const key = presetFromAlias(p);
+      if (key) {
+        setTargetMb(PRESETS[key]!.mb);
+        setResolution(PRESETS[key]!.resolution);
+        setPreset(key);
+      } else if (
+        !Number.isFinite(t) &&
+        initialTargetMb == null &&
+        /compress-video-to-25mb/.test(window.location.pathname || "")
+      ) {
+        // The 25MB page's own preset: a 24MB target that lands under the limit.
+        setTargetMb(PRESETS.mb25.mb);
+        setResolution(PRESETS.mb25.resolution);
+        setPreset("mb25");
+      }
     } catch {
       // no shared settings
     }
@@ -324,14 +377,56 @@ export default function CompressTool({
     [readMeta, strings],
   );
 
-  const applyPreset = (key: PresetKey) => {
-    const p = PRESETS[key];
-    setTargetMb(p.mb);
-    setResolution(p.resolution);
-    setPreset(key);
-    setPresetToast(strings.presetChanged + " — " + p.label);
-    setTimeout(() => setPresetToast(null), 4000);
-  };
+  const applyPreset = useCallback(
+    (key: PresetKey, announce = true) => {
+      const p = PRESETS[key]!;
+      setTargetMb(p.mb);
+      setResolution(p.resolution);
+      setPreset(key);
+      if (announce) {
+        setPresetToast(strings.presetChanged + " — " + p.label);
+        setTimeout(() => setPresetToast(null), 4000);
+      }
+    },
+    [strings],
+  );
+
+  // The "back to the tool" section on a size-targeted page can carry
+  // data-tool-preset / data-preset / data-preset-target; selecting it here
+  // makes that link land on the same preset the tool is preset to.
+  useEffect(() => {
+    const onClick = (ev: MouseEvent) => {
+      const node = ev.target as Element | null;
+      const el =
+        node && typeof node.closest === "function"
+          ? node.closest("[data-tool-preset], [data-preset], [data-preset-target]")
+          : null;
+      if (!el || el.closest("form.bench-form")) return;
+      const key =
+        presetFromAlias(el.getAttribute("data-tool-preset")) ??
+        presetFromAlias(el.getAttribute("data-preset")) ??
+        presetFromAlias(el.getAttribute("data-preset-target"));
+      if (!key) return;
+      applyPreset(key);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, [applyPreset]);
+
+  // A hash link such as #tool?preset=25mb or #tool?t=24 also selects it.
+  useEffect(() => {
+    const applyHash = () => {
+      const hash = window.location.hash || "";
+      const idx = hash.indexOf("?");
+      if (idx < 0) return;
+      const q = new URLSearchParams(hash.slice(idx + 1));
+      const key = presetFromAlias(q.get("preset") ?? q.get("p") ?? q.get("t"));
+      if (key) applyPreset(key, false);
+    };
+    window.addEventListener("hashchange", applyHash);
+    applyHash();
+    return () => window.removeEventListener("hashchange", applyHash);
+  }, [applyPreset]);
 
   const appendRuns = () => {
     setRunsUsed((n) => {
@@ -679,6 +774,7 @@ export default function CompressTool({
                   className="bench-chip"
                   data-chip
                   data-preset={key}
+                  data-preset-target={PRESETS[key]!.mb}
                   aria-pressed={preset === key}
                   onClick={() => applyPreset(key)}
                 >
@@ -686,12 +782,13 @@ export default function CompressTool({
                 </button>
               ))}
             </div>
-            {preset ? (
+            {preset && PRESETS[preset]!.href ? (
               <p className="bench-preset-source">
                 {strings.presetSourceLabel}:{" "}
                 <a href={PRESETS[preset]!.href} target="_blank" rel="noopener noreferrer">
-                  {PRESETS[preset]!.href.replace("https://", "")}
-                </a> · {PRESETS[preset]!.date}
+                  {PRESETS[preset]!.href!.replace("https://", "")}
+                </a>
+                {PRESETS[preset]!.date ? ` · ${PRESETS[preset]!.date}` : ""}
               </p>
             ) : null}
           </fieldset>
@@ -801,6 +898,14 @@ export default function CompressTool({
             <figure className="bench-number">
               <figcaption>{strings.resultSaved}</figcaption>
               <strong>{Math.max(0, result.inBytes - result.bytes) > 0 ? `−${formatBytes(Math.max(0, result.inBytes - result.bytes))}` : "0 MB"}</strong>
+            </figure>
+            <figure className="bench-number" data-result-ratio>
+              <figcaption>Compression ratio</figcaption>
+              <strong>
+                {result.bytes > 0 && result.inBytes > 0
+                  ? `${(result.inBytes / result.bytes).toFixed(result.inBytes / result.bytes >= 10 ? 0 : 1)}×`
+                  : "—"}
+              </strong>
             </figure>
           </div>
 
