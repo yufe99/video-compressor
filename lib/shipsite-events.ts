@@ -370,10 +370,20 @@ function utm(params: URLSearchParams, key: string): string {
   return CAMPAIGN.test(value) ? value : "";
 }
 
-/** page_view for the page now shown; a visit's first page says where it came from (a host and validated campaign labels, never an address). */
+/**
+ * The navigation this page load last reported a view of, as pathname + search: marked before anything is sent, so a
+ * second mounted watcher, a re-render, React's strict-mode double invoke or a re-hydration of the same navigation
+ * sends nothing. A full page load starts a new module, and its own navigation is a new view.
+ */
+let lastNavigation = "";
+
+/** page_view for the page now shown, once per navigation (pathname + search); a visit's first page says where it came from (a host and validated campaign labels, never an address). */
 export function pageView(): void {
   const w = win();
   if (!w) return;
+  const shown = `${w.location.pathname || "/"}${w.location.search}`;
+  if (shown === lastNavigation) return;
+  lastNavigation = shown;
   const props: Props = {};
   let host = "";
   try { host = w.document.referrer ? new URL(w.document.referrer).hostname.toLowerCase() : ""; } catch { host = ""; }

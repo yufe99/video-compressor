@@ -164,16 +164,14 @@ function watch(): void {
   try { installShipsiteFunnel((name, props) => track(name, props, { kit: true })); } catch { /* the page keeps working */ }
 }
 
-/** The page the kit last reported a view of: however many watchers are mounted, one page view is one event. */
-let lastPageView = "";
-
 export function SiteEvents() {
   const path = usePathname();
   useEffect(() => { watch(); }, []);
   useEffect(() => {
-    // One page_view per page, at the moment it is shown: a second mounted watcher or a re-render reports nothing.
-    if (!path || lastPageView === path) return;
-    lastPageView = path;
+    // One page_view per navigation (pathname + search): pageView marks the navigation before it sends, so a second
+    // mounted watcher, React's strict-mode double invoke, a re-render or a re-hydration reports nothing, and the
+    // route never receives a second event (or a retry) for one navigation.
+    if (!path) return;
     pageView();
   }, [path]);
   return null;
