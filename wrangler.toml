@@ -22,6 +22,19 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-34a959dd-619-video-compresso.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
 
+# Top-level bindings are what a plain `wrangler deploy` (no --env) uses, and
+# this Worker's top-level name and vars are production's. They carry the same
+# stores as [env.production], so every deploy path writes production's own
+# event store and keeps contact messages, sign-in users and order records on
+# the existing contact bucket. No D1 database is bound in any environment.
+[[r2_buckets]]
+binding = "CONTACT_BUCKET"
+bucket_name = "video-compressor-contact"
+
+[[r2_buckets]]
+binding = "EVENTS_BUCKET"
+bucket_name = "video-compressor-events-production"
+
 [env.preview]
 name = "shipsite-site-prj-34a959dd-619-video-compresso-preview"
 workers_dev = true
