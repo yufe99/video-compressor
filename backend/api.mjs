@@ -44,14 +44,14 @@ function clientIp(request) {
 }
 
 // --- Plans (the pricing contract's own numbers) ---------------------------
-// Pro is 9 USD a month, or 90 USD a year billed once, in USD. Every amount
+// Pro is 4.99 USD a month, or 39 USD a year billed once, in USD. Every amount
 // this Worker quotes or charges for Pro — the plan list, the entry offer's
 // words, the Waffo product prices and the checkout order record — is derived
 // from these two constants, so content/pricing.json, the schema.org offers
 // and the backend stay one number. No first-month offer: a paid checkout is
 // charged exactly one of these two amounts.
-export const priceMonthly = 9;
-export const priceAnnual = 90;
+export const priceMonthly = 4.99;
+export const priceAnnual = 39;
 export const PLANS = [
   {
     id: "free",
@@ -374,14 +374,14 @@ function waffoMode(env) {
   };
 }
 // The Waffo products' prices are the plan constants written the way Waffo
-// takes them (a decimal string): $9.00 a month, $90.00 a year.
+// takes them (a decimal string): $4.99 a month, $39.00 a year.
 const WAFFO_PRODUCTS = {
   monthly: { name: "Video Compressor Pro — monthly", amount: priceMonthly.toFixed(2), currency: "USD", billingPeriod: "monthly", days: 31 },
   yearly: { name: "Video Compressor Pro — yearly", amount: priceAnnual.toFixed(2), currency: "USD", billingPeriod: "yearly", days: 366 },
 };
 
-// A charged amount that is the annual price ("90", "90.00") reads as yearly;
-// anything else ("9", "9.00") is the monthly price.
+// A charged amount that is the annual price ("39", "39.00") reads as yearly;
+// anything else ("4.99") is the monthly price.
 const ANNUAL_AMOUNT = new RegExp(`^${priceAnnual}(?:\\.\\d{1,2})?$`);
 const isAnnualAmount = (text) => ANNUAL_AMOUNT.test(String(text ?? "").trim());
 
