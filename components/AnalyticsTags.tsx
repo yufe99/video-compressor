@@ -1,17 +1,32 @@
 "use client";
 
 import { useEffect } from "react";
-import { siteConfig } from "@/lib/site-config";
+import { PRODUCTION_SITE_ORIGIN, siteConfig } from "@/lib/site-config";
 
 // The owner's analytics tags (lib/site-config.json, key analyticsTags), loaded
 // only on the production build: a preview never reports to them. The component
 // renders nothing; the effect appends each vendor's tag to document.head, with
 // the vendor's own bootstrap written as ordinary code (never script text).
+// The gate is a build-time constant (below), so a preview build loads no
+// analytics script at all.
 type WindowWithAnalytics = typeof window & {
   dataLayer?: unknown[];
   gtag?: (...args: unknown[]) => void;
   clarity?: { q?: unknown[] } & ((...args: unknown[]) => void);
 };
+
+/**
+ * Whether this is the production site's own build. NEXT_PUBLIC_BUILD_ENV is the platform's build flag ("production"
+ * for the site itself; "preview", "test" or "development" for anything else); a build that carries no flag falls back
+ * to the address it was built for, and only the production origin loads the tags. Both signals are NEXT_PUBLIC_*, so
+ * Next inlines them at build time and the exported HTML and the bundle answer the same everywhere.
+ */
+const PRODUCTION_BUILD = (() => {
+  const buildEnv = String(process.env.NEXT_PUBLIC_BUILD_ENV ?? "").trim().toLowerCase();
+  if (buildEnv) return buildEnv === "production";
+  const siteUrl = String(process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/\/+$/, "");
+  return siteUrl === PRODUCTION_SITE_ORIGIN;
+})();
 
 function appendScript(src: string, attributes: Record<string, string> = {}) {
   const script = document.createElement("script");
@@ -25,7 +40,7 @@ function appendScript(src: string, attributes: Record<string, string> = {}) {
 
 export function AnalyticsTags() {
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production") return;
+    if (!PRODUCTION_BUILD) return;
     const tags = siteConfig.analyticsTags;
     if (!tags) return;
 
