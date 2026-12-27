@@ -800,10 +800,11 @@ async function payPlan() {
 
 // --- Events (owner-accounts.md "Events") ------------------------------------
 // The site's event contract: the plan's page events are stored as one JSON
-// object per event in the R2 bucket bound as EVENTS_BUCKET, and in
-// shipsite_events (migrations/0002_shipsite_events.sql) when a Worker also
-// binds D1. No environment needs D1: this account's database quota is full, so
-// the bucket is the store a deployment relies on. A browser's page_view,
+// object per event in the R2 bucket bound as EVENTS_BUCKET, and that binding is
+// the only store this route reads or writes: no D1 database, no CONTACT_BUCKET
+// and no other site's or preview's bucket is a fallback. No environment needs
+// D1: this account's database quota is full, so the bucket is the store a
+// deployment relies on. A browser's page_view,
 // task_start, task_complete, task_error, export, tool_job, paywall_shown,
 // cta_click and checkout_start are written by the page; purchase is written
 // only by the Worker's own payment code. Every event is normalized before it
@@ -972,29 +973,19 @@ function eventRecord(env, id, event, props, occurredAt) {
 
 
 /**
- * Write one normalized event, and only one object per event. With a D1 binding
- * the row goes to shipsite_events; with no D1 (this account) the event is one
+ * Write one normalized event, and only one object per event. The event is one
  * JSON object in the bucket bound as EVENTS_BUCKET at events/<id>.json, whose
- * custom metadata carries the name and the time for window reads. The caller
- * learns the answer only after the write resolved: a failed write is a
- * non-2xx, never an event reported as stored. Neither store reports
- * site_db_unbound: the bucket is a complete store, not a fallback.
+ * custom metadata carries the name and the time for window reads. That binding
+ * is the only store this route writes: no D1 database, no CONTACT_BUCKET, no
+ * order store and no other site's or preview's bucket is ever a fallback, so a
+ * deployment that forgets the binding fails loudly instead of writing
+ * somewhere else. The caller learns the answer only after the write resolved:
+ * a failed write is a non-2xx, never an event reported as stored.
  */
 export async function writeSiteEvent(env, event, now = Date.now()) {
   const id = eventId();
   const occurredAt = new Date(now).toISOString();
   const props = JSON.stringify(event.props ?? {});
-  if (env?.DB) {
-    try {
-      await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
-        .bind(id, event.name, event.path, props, occurredAt, event.session || "")
-        .run();
-    } catch (error) {
-      console.error(`site-events-insert-failed:${error?.name ?? "Error"}`);
-      return { ok: false, code: "storage_unavailable", error: "storage_unavailable", status: 503 };
-    }
-    return { ok: true, id, stored: "d1" };
-  }
   if (env?.EVENTS_BUCKET) {
     const record = JSON.stringify(eventRecord(env, id, event, props, occurredAt));
     try {
@@ -1046,23 +1037,6 @@ function eventQuery(options) {
   }
   const limit = Math.min(200, Math.max(1, Number(options.limit) || 50));
   return { ok: true, id, name, since, until, limit };
-}
-
-async function readD1SiteEvents(env, query) {
-  const clauses = [];
-  const binds = [];
-  if (query.id) { clauses.push("id = ?"); binds.push(query.id); }
-  if (query.name) { clauses.push("name = ?"); binds.push(query.name); }
-  if (query.since) { clauses.push("occurred_at >= ?"); binds.push(query.since); }
-  if (query.until) { clauses.push("occurred_at <= ?"); binds.push(query.until); }
-  const sql = `SELECT id, name, path, props, occurred_at, sid FROM shipsite_events${clauses.length ? ` WHERE ${clauses.join(" AND ")}` : ""} ORDER BY occurred_at DESC LIMIT ?`;
-  try {
-    const rows = await env.DB.prepare(sql).bind(...binds, query.limit).all();
-    return { ok: true, events: (rows.results ?? []).map(eventRow) };
-  } catch (error) {
-    console.error(`site-events-read-failed:${error?.name ?? "Error"}`);
-    return { ok: false, code: "storage_unavailable", error: "storage_unavailable", status: 503 };
-  }
 }
 
 /** One bucket record as the read path answers it; null when it is missing or unreadable. */
@@ -1155,15 +1129,14 @@ async function readBucketEventWindow(env, query) {
 
 /**
  * Read the latest events by id, name and time window. Fields returned: name, ts
- * (occurred_at), path and session (sid), plus id and safe props. A D1 binding
- * reads shipsite_events; with no D1 the bucket bound as EVENTS_BUCKET answers
- * from the JSON objects writeSiteEvent stored. Neither reports site_db_unbound:
- * no environment needs a database.
+ * (occurred_at), path and session (sid), plus id and safe props. The bucket
+ * bound as EVENTS_BUCKET answers from the JSON objects writeSiteEvent stored;
+ * no database and no other binding is read, and a missing binding is the
+ * explicit events_storage_unbound failure.
  */
 export async function readSiteEvents(env, options = {}) {
   const query = eventQuery(options);
   if (!query.ok) return query;
-  if (env?.DB) return readD1SiteEvents(env, query);
   if (!env?.EVENTS_BUCKET) return { ok: false, code: "events_storage_unbound", error: "events_storage_unbound", status: 503 };
   if (query.id) {
     const event = await readBucketEvent(env, query.id);
@@ -1218,6 +1191,11 @@ async function siteEvents(request, env) {
     return json({ ok: true, events: result.events, ...(result.truncated ? { truncated: true } : {}) });
   }
   if (request.method !== "POST") return json({ ok: false, code: "method_not_allowed", error: "method_not_allowed" }, 405);
+  // No store bound: fail before reading the body, and write nothing anywhere
+  // else (never CONTACT_BUCKET, an order store, a database or another bucket).
+  if (!env?.EVENTS_BUCKET) {
+    return json({ ok: false, code: "events_storage_unbound", error: "events_storage_unbound" }, 503);
+  }
   // DNT and GPC are the visitor's own answer, sent by the browser on every
   // request: the event is acknowledged and stored nowhere.
   if (request.headers.get("dnt") === "1" || request.headers.get("sec-gpc") === "1") {

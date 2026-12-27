@@ -1,4 +1,5 @@
 import rawSiteConfig from "./site-config.json";
+import pricingCatalog from "../content/pricing.json";
 
 export type Route = {
   path: string;
@@ -217,6 +218,25 @@ export type AnalyticsTags = {
 };
 
 export const siteConfig = rawSiteConfig as unknown as SiteConfig;
+
+type PricingCatalogPlan = {
+  id?: string;
+  amount?: number;
+  annual?: { amount?: number } | null;
+};
+
+const PRO_PRICING_PLAN = (pricingCatalog.plans as unknown as PricingCatalogPlan[]).find((plan) => plan.id === "pro");
+const PRO_MONTHLY_AMOUNT = PRO_PRICING_PLAN?.amount;
+const PRO_YEARLY_AMOUNT = PRO_PRICING_PLAN?.annual?.amount;
+if (typeof PRO_MONTHLY_AMOUNT !== "number" || typeof PRO_YEARLY_AMOUNT !== "number") {
+  throw new Error("content/pricing.json must define Pro monthly and yearly amounts");
+}
+
+/** The paid plan's two prices, read from content/pricing.json: $4.99/month and $39/year. */
+export const SITE_PRICING = {
+  proMonthly: PRO_MONTHLY_AMOUNT,
+  proYearly: PRO_YEARLY_AMOUNT,
+} as const;
 
 // Route paths are compared after normalization. The catch-all segment array
 // never carries a trailing slash, while route contracts frequently do
