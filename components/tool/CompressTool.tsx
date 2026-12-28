@@ -5,6 +5,7 @@ import { EncodeError } from "@/lib/compress/encode";
 import { capabilityRunners } from "@/lib/capabilities";
 import {
   FREE_LIMITS,
+  PRESET_TARGET_5MB_MB,
   PRESET_TARGET_25MB_MB,
   limitsFor as tierLimitsFor,
   type Tier,
@@ -51,11 +52,13 @@ type JobResult = {
   name: string;
 };
 
-type PresetKey = "mb25" | "discord" | "whatsapp" | "email" | "wechat";
+type PresetKey = "mb5" | "mb25" | "discord" | "whatsapp" | "email" | "wechat";
 
-// The 25 MB preset targets 24 MB so the export lands safely under a 25 MB
-// limit; every other preset keeps the target it always had.
+// The 5 MB preset targets 4.5 MB and the 25 MB preset targets 24 MB so each
+// export lands safely under its limit; every other preset keeps the target it
+// always had.
 const PRESETS: Record<PresetKey, { mb: number; resolution: ResolutionChoice; label: string; href?: string; date?: string }> = {
+  mb5: { mb: PRESET_TARGET_5MB_MB, resolution: "720", label: "5 MB (4.5 MB target)" },
   mb25: { mb: PRESET_TARGET_25MB_MB, resolution: "720", label: "25 MB (24 MB target)" },
   discord: { mb: 20, resolution: "720", label: "Discord — 20 MB", href: "https://discord.com", date: "2026-12-08" },
   whatsapp: { mb: 16, resolution: "720", label: "WhatsApp Status — 16 MB", href: "https://whatsapp.com", date: "2026-12-08" },
@@ -66,6 +69,11 @@ const PRESETS: Record<PresetKey, { mb: number; resolution: ResolutionChoice; lab
 // Links elsewhere on a page (for example the "back to the tool" section on
 // the 25MB page) can name a preset by key, alias or target size.
 const PRESET_ALIASES: Record<string, PresetKey> = {
+  "5": "mb5",
+  "5mb": "mb5",
+  mb5: "mb5",
+  target5: "mb5",
+  preset5: "mb5",
   "25": "mb25",
   "25mb": "mb25",
   "mb25": "mb25",
@@ -240,6 +248,15 @@ export default function CompressTool({
         setTargetMb(PRESETS[key]!.mb);
         setResolution(PRESETS[key]!.resolution);
         setPreset(key);
+      } else if (
+        !Number.isFinite(t) &&
+        initialTargetMb == null &&
+        /compress-video-to-5mb/.test(window.location.pathname || "")
+      ) {
+        // The 5MB page's own preset: a 4.5MB target that lands under 5MB.
+        setTargetMb(PRESETS.mb5.mb);
+        setResolution(PRESETS.mb5.resolution);
+        setPreset("mb5");
       } else if (
         !Number.isFinite(t) &&
         initialTargetMb == null &&
