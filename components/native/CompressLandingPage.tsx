@@ -10,6 +10,7 @@ import type { NativeRouteProps } from "./registry";
 // to the target size the visitor searched for, plus scenario copy from
 // content/*.json. Presets keep a safety margin under each platform limit.
 const PRESETS: Record<string, { targetMb: number; resolution: "720" | "original" }> = {
+  "/compress-video-to-5mb/": { targetMb: 4.5, resolution: "720" },
   "/compress-video-for-discord/": { targetMb: 19, resolution: "720" },
   "/compress-video-for-whatsapp/": { targetMb: 15, resolution: "720" },
   "/compress-video-for-email/": { targetMb: 22, resolution: "720" },
@@ -27,6 +28,7 @@ const SIBLINGS = [
   { label: "Compress video for Discord", href: "/compress-video-for-discord/" },
   { label: "Compress video for WhatsApp", href: "/compress-video-for-whatsapp/" },
   { label: "Compress video for email", href: "/compress-video-for-email/" },
+  { label: "Compress video to 5MB", href: "/compress-video-to-5mb/" },
   { label: "Compress video to 8MB", href: "/compress-video-to-8mb/" },
   { label: "Compress video to 10MB", href: "/compress-video-to-10mb/" },
   { label: "Compress video to 16MB", href: "/compress-video-to-16mb/" },
