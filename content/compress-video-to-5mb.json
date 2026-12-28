@@ -1,0 +1,289 @@
+{
+  "title": "Compress Video to 5MB — Free Online, No Upload",
+  "description": "Free 5MB video compressor in your browser: the 4.5MB preset keeps your MP4 under 5MB for email attachments, web forms and platform uploads. No upload — encoding runs on your device.",
+  "h1": "Compress Video to 5MB",
+  "heroText": "Set the 4.5MB preset to compress the video to under 5MB and let the browser do the encoding. Nothing is uploaded: the source is read on your device and the finished MP4 is downloaded from it.",
+  "ctas": [
+    {
+      "label": "Compress a video free",
+      "href": "#tool",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-it-works",
+      "title": "How it works",
+      "body": "Three steps, all in your browser — the 4.5MB preset keeps the finished file under 5MB, and the source is never uploaded. The same local encoder runs from the [video compressor home page](/).",
+      "steps": [
+        {
+          "title": "Drop your video",
+          "body": "Pick an MP4, MOV or WebM file. Nothing is uploaded; the browser reads the file and compresses it locally."
+        },
+        {
+          "title": "Use the 4.5MB preset",
+          "body": "The preset targets 4.5MB, half a megabyte below the 5MB limit, so the encoded MP4 fits under both 5 MiB and 5,000,000 bytes."
+        },
+        {
+          "title": "Download and send",
+          "body": "The tool estimates the output, encodes it on your device and hands you the compressed MP4 to download."
+        }
+      ]
+    },
+    {
+      "id": "unit-conversion",
+      "title": "How big is 5MB? 5 MiB vs 5,000,000 bytes",
+      "body": "5MB is written two ways. In binary units, 5 MiB = 5,242,880 bytes. In decimal units, 5 MB = 5,000,000 bytes. The gap is about 4.9%, so a file that passes one check can fail the other: phone file managers usually count 5 MiB, while many upload forms and APIs count 5,000,000 bytes. The 4.5MB preset targets a file below both figures, so the downloaded MP4 clears either reading.",
+      "table": {
+        "caption": "Two readings of a 5MB limit",
+        "columns": [
+          "Reading",
+          "Bytes",
+          "Where you meet it"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "5 MiB (binary)",
+              "5,242,880 bytes",
+              "5 × 1,024 × 1,024; what most phone file managers show as 5MB"
+            ]
+          },
+          {
+            "cells": [
+              "5 MB (decimal)",
+              "5,000,000 bytes",
+              "5 × 1,000,000; what many upload forms and APIs count"
+            ]
+          },
+          {
+            "cells": [
+              "4.5MB preset",
+              "about 4,500,000 bytes",
+              "What the tool aims for; under both 5,000,000 and 5,242,880 bytes"
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "title": "Which reading the limit uses",
+          "body": "Unless the page states the bytes, plan for the smaller reading, 5,000,000 bytes. A file under 5,000,000 bytes also passes a 5 MiB check, because 5,242,880 is the larger number."
+        },
+        {
+          "title": "Check the downloaded file",
+          "body": "Open the file's properties after download. A 4.5MB preset result should read between 4.0MB and 4.6MB, which is under both 5,000,000 and 5,242,880 bytes."
+        }
+      ]
+    },
+    {
+      "id": "size-comparison",
+      "title": "5MB compared with the 8MB, 10MB, 16MB, 20MB and 25MB presets",
+      "body": "These are approximate total bitrates for common clip lengths. A 4.5MB budget is roughly 0.6Mbps for a one-minute clip, which is why the smallest target suits short clips and trimmed takes. Compare against the [8MB target](/compress-video-to-8mb/), the [10MB target](/compress-video-to-10mb/), the [16MB target](/compress-video-to-16mb/), the [20MB target](/compress-video-to-20mb/) and the [25MB target](/compress-video-to-25mb/), and check the platform figures in the [video size limits guide](/video-size-limits/).",
+      "table": {
+        "caption": "5MB, 8MB and 10MB targets compared",
+        "columns": [
+          "Target",
+          "30 seconds",
+          "1 minute",
+          "2 minutes",
+          "5 minutes"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "5MB (4.5MB preset)",
+              "Crisp 480p / soft 720p (~1.2 Mbps)",
+              "Good 480p (~600 kbps)",
+              "Watchable 360–480p (~300 kbps)",
+              "Low; trim or split (~120 kbps)"
+            ]
+          },
+          {
+            "cells": [
+              "8MB (7.5MB preset)",
+              "Crisp 720p / soft 1080p (~2.0 Mbps)",
+              "Good 720p (~1.0 Mbps)",
+              "Watchable 480–720p (~500 kbps)",
+              "Low; trim or split (~200 kbps)"
+            ]
+          },
+          {
+            "cells": [
+              "10MB (9.5MB preset)",
+              "Crisp 720p / soft 1080p (~2.5 Mbps)",
+              "Good 720p (~1.3 Mbps)",
+              "Watchable 480–720p (~650 kbps)",
+              "Low; trim or split (~260 kbps)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "measured-example",
+      "title": "Measured and extrapolated: 200MB to 5MB",
+      "body": "Measured case: the home page's test compressed a 200MB, one-minute 1080p MP4 (30fps, H.264 video, AAC audio) with a 25MB target and 720p output. The exported MP4 was 24.7MB, 0.3MB below the target, and the reported compression ratio was 87.7%. At 24.7MB for one minute, that file is about 3.3Mbps. Extrapolated 5MB case: the same arithmetic puts a 4.5MB budget for one minute at about 0.6Mbps, so the 5MB row below is calculated from the measured run, not measured itself. Extrapolation limits: 0.6Mbps is less than a fifth of the measured 3.3Mbps, so it holds only for short clips of screen recordings or low-motion footage at 720p. Longer clips, high-motion footage and higher frame rates will look softer, and the 25MB test does not promise the 5MB row's quality. Check the downloaded file before sending.",
+      "table": {
+        "caption": "25MB measured vs 5MB extrapolated (one-minute 1080p source, 720p output)",
+        "columns": [
+          "Target",
+          "Finished file bitrate",
+          "Exported file",
+          "Basis"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "25MB",
+              "about 3.3 Mbps",
+              "24.7MB, compression ratio 87.7%",
+              "Measured — home page test"
+            ]
+          },
+          {
+            "cells": [
+              "5MB (4.5MB preset)",
+              "about 0.6 Mbps",
+              "about 4.5MB, under 5,000,000 and 5,242,880 bytes",
+              "Extrapolated — calculated from the measured file, not measured"
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "title": "What the tool reports",
+          "body": "After encoding, the page shows the original size, the compressed size and the compression ratio next to the preview, so you can compare the real result with this table."
+        },
+        {
+          "title": "Why the extrapolation is capped",
+          "body": "File size is bitrate times duration. A 4.5MB budget gives one minute about 0.6Mbps and two minutes about 0.3Mbps, so past a couple of minutes the picture gets soft quickly."
+        }
+      ]
+    },
+    {
+      "id": "over-5mb-order",
+      "title": "If the result is still over 5MB: adjust in this order",
+      "body": "When the downloaded MP4 still exceeds 5MB, change one setting at a time in this order: resolution first, then bitrate, then duration or trimming. Stop as soon as the file fits, because each later step costs more than the one before it.",
+      "steps": [
+        {
+          "title": "1. Lower the resolution",
+          "body": "Drop from 1080p to 720p, then to 480p. Resolution is the cheapest lever: at a fixed size budget, fewer pixels usually mean a cleaner picture than the same bytes starved at 1080p."
+        },
+        {
+          "title": "2. Lower the bitrate",
+          "body": "If the clip is already at 480p and still over 5MB, reduce the video bitrate and drop AAC audio to 64–96kbps. Dialogue stays clear at those audio rates."
+        },
+        {
+          "title": "3. Shorten or trim the clip",
+          "body": "Trim intros, pauses and dead air last. Every second removed gives the rest more of the 5MB budget, but it changes what the clip contains, so do it only after the first two steps."
+        }
+      ]
+    },
+    {
+      "id": "quality-tips",
+      "title": "Resolution and duration trade-offs at 5MB",
+      "body": "At 5MB the budget is tight for anything longer than a minute, so resolution, duration and bitrate cannot all be maximized at once.",
+      "items": [
+        {
+          "title": "Match resolution to length",
+          "body": "A 30-second clip can hold 480p comfortably; a clip of several minutes usually looks better at 360p than a starved 720p image."
+        },
+        {
+          "title": "Keep audio small",
+          "body": "AAC audio at 96kbps takes about 0.7MB per minute, a visible share of a 4.5MB budget. Dropping to 64kbps frees about 0.2MB more."
+        },
+        {
+          "title": "Use the safety margin",
+          "body": "The 4.5MB preset leaves half a megabyte below 5MB, enough for container overhead and for the gap between 5,000,000 and 5,242,880 bytes."
+        },
+        {
+          "title": "Compare before sending",
+          "body": "Play the downloaded MP4 once before you send it. If faces or text look blocky, go back one step in the adjustment order rather than shrinking the target further."
+        }
+      ]
+    },
+    {
+      "id": "free-and-pro",
+      "title": "Free and Pro differences",
+      "body": "The Free plan uses preset target sizes such as 4.5MB, 7.5MB, 9.5MB, 15.5MB, 19.5MB and 24MB, with 720p output and limited monthly usage. Pro adds custom exact targets, higher output resolutions, longer videos, batches and no watermark. Pricing and current plan terms are shown on the Pricing page; this page does not set a price or add an upgrade offer.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "Preset targets including 5MB, 8MB, 10MB and 16MB with a local browser compression workflow."
+        },
+        {
+          "title": "Pro",
+          "body": "Custom targets and the additional capabilities listed in the site's current plan contract."
+        }
+      ]
+    },
+    {
+      "id": "back-to-tool",
+      "title": "Back to the 5MB preset tool",
+      "body": "Return to the tool on this page with the 5MB preset selected: open the [5MB preset compressor](/compress-video-to-5mb/), pick your video and encode locally. Nothing is uploaded, and the original file is never changed.",
+      "items": [
+        {
+          "title": "Back to the tool: 5MB preset",
+          "body": "Open the 5MB preset compressor, pick your video and encode locally.",
+          "url": "/compress-video-to-5mb/"
+        },
+        {
+          "title": "Next size up: 8MB",
+          "body": "Use the 8MB page when the destination allows a larger file; the preset lands at 7.5MB.",
+          "url": "/compress-video-to-8mb/"
+        },
+        {
+          "title": "10MB target",
+          "body": "The 10MB page presets 9.5MB and compares it with the 16MB target.",
+          "url": "/compress-video-to-10mb/"
+        },
+        {
+          "title": "Video size limits",
+          "body": "Check the platform upload caps and how they count bytes before choosing a target.",
+          "url": "/video-size-limits/"
+        },
+        {
+          "title": "Video compressor home",
+          "body": "Go to the main compressor to set a custom target and encode an MP4 in your browser.",
+          "url": "/"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can I compress video to 5mb?",
+      "answer": "Yes. Choose the 4.5MB preset and the browser encoder targets that size, leaving half a megabyte under 5MB for container overhead and for both readings of the limit. The result is an MP4 you download from your own device."
+    },
+    {
+      "question": "Is 5MB the same as 5 MiB?",
+      "answer": "Not quite. 5 MiB is 5,242,880 bytes and 5 MB is 5,000,000 bytes, a gap of about 4.9%. The 4.5MB preset stays below both, so the downloaded file passes whichever reading the destination uses."
+    },
+    {
+      "question": "Why is the preset 4.5MB instead of 5MB?",
+      "answer": "Encoder overhead and container metadata add a little to the estimate, and some forms count 5,000,000 bytes while phone file managers count 5,242,880. Targeting 4.5MB keeps the downloaded file safely under both."
+    },
+    {
+      "question": "What is a 5MB limit common for?",
+      "answer": "Email attachments on providers with a 5MB cap, web forms that reject larger uploads, and platform uploads with a 5MB per-file limit. The [video size limits guide](/video-size-limits/) lists the platform figures and when they were read."
+    },
+    {
+      "question": "Is my video uploaded to a server?",
+      "answer": "No. The browser reads the selected file and performs the compression locally, then provides the resulting MP4 for download; no video byte is sent to the site."
+    },
+    {
+      "question": "What if the result is still over 5MB?",
+      "answer": "Lower the resolution first, then the video bitrate, then trim the clip. The section above walks through that order and says when to stop."
+    },
+    {
+      "question": "Does compressing to 5MB hurt quality?",
+      "answer": "A 5MB budget gives a one-minute clip about 0.6Mbps, so a long or high-motion clip looks softer than at 16MB. Trim first, use 480p for longer clips and compare the preview before sending."
+    },
+    {
+      "question": "Where are the other preset sizes?",
+      "answer": "Start at the [video compressor home page](/) for a custom target, or open a sibling preset: [8MB](/compress-video-to-8mb/), [10MB](/compress-video-to-10mb/), [16MB](/compress-video-to-16mb/), [20MB](/compress-video-to-20mb/) and [25MB](/compress-video-to-25mb/). Each one uses the same browser-local encoder."
+    }
+  ]
+}
