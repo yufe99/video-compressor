@@ -119,6 +119,33 @@ async function contact(request, env) {
   return json({ ok: true, id });
 }
 
+// --- Email capture ----------------------------------------------------------
+// POST /api/lead {email, source} from the compression result area. One JSON
+// object per email in the R2 contact bucket under leads/; no mail is sent.
+async function leadCapture(request, env) {
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (!env.CONTACT_BUCKET) return json({ error: "storage_not_bound" }, 503);
+  if (rateLimited(`lead:${clientIp(request)}`, 10, 60 * 60 * 1000)) {
+    return json({ error: "rate_limited" }, 429);
+  }
+  let body = {};
+  try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+  if (typeof body.company === "string" && body.company.trim()) return json({ ok: true }); // honeypot
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  if (!EMAIL_RE.test(email) || email.length > 254) return json({ error: "invalid_email" }, 422);
+  const source = typeof body.source === "string" ? body.source.slice(0, 60) : "result";
+  const key = `leads/${encodeURIComponent(email)}.json`;
+  const now = new Date().toISOString();
+  const prev = await r2Json(env, key).catch(() => null);
+  await r2Put(env, key, {
+    email, source,
+    first_seen: prev?.first_seen || now,
+    last_seen: now,
+    count: (prev?.count || 0) + 1,
+  });
+  return json({ ok: true });
+}
+
 // --- Auth ------------------------------------------------------------------
 // Google OAuth + HMAC session cookie. Users and monthly usage live as JSON
 // objects in the R2 contact bucket (no D1/KV bound on this account).
@@ -1265,6 +1292,7 @@ export async function handleApi(request, env) {
 
   if (path === "/api/_site/events") return siteEvents(request, env);
   if (path === "/api/_site/contact") return contact(request, env);
+  if (path === "/api/lead") return leadCapture(request, env);
   if (path === "/api/auth/config") {
     return json({ sign_in_ready: googleConnected(env), google: googleConnected(env) ? { clientId: env.GOOGLE_CLIENT_ID } : null, limits: TIER_LIMITS });
   }
