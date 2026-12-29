@@ -882,7 +882,8 @@ const EVENT_MEDIA_TYPE = /^(?:application\/(?:[a-z0-9.+-]+\+)?json|text\/plain)$
 // The entrance's campaign labels and the placement code: short slugs only,
 // never an address, a query string or a fragment.
 const EVENT_CAMPAIGN_KEYS = new Set(["utm_source", "utm_medium", "utm_campaign", "utm_content"]);
-const EVENT_CAMPAIGN_VALUE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const EVENT_CAMPAIGN_VALUE = /^[a-z0-9][a-z0-9_.-]{0,39}$/;
+const EVENT_BUILD_MARKER_KEYS = new Set(["site_version_id", "site_commit_sha"]);
 // A request from an automated browser is a probe: its row never counts as
 // organic traffic.
 const EVENT_AUTOMATION_UA = /(?:headlesschrome|playwright|puppeteer|selenium|webdriver|phantomjs|lighthouse)/i;
