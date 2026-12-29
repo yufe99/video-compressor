@@ -539,6 +539,11 @@
           "url": "/"
         },
         {
+          "title": "压到 5MB 的预设页",
+          "body": "打开 5MB 专用页，目标已预设 4.5MB，适合邮件附件、网页表单和 5MB 平台上传。",
+          "url": "/compress-video-to-5mb/"
+        },
+        {
           "title": "compress video to a target size",
           "body": "Open the retained target-size compressor, choose the platform preset that matches where you plan to upload, then download the compressed MP4.",
           "url": "/compress-video-to-10mb/"
