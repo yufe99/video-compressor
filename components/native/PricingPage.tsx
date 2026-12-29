@@ -319,6 +319,10 @@ export default function PricingPage({ content, config, route }: NativeRouteProps
                   >
                     Upgrade to Pro — {yearlyPrice}/{yearlyInterval}
                   </a>
+                  <p className="tier-note">
+                    Secure checkout &middot; cancel anytime, access continues to the end of the paid period &middot;{" "}
+                    <a href="/refunds/">Refunds</a> &middot; <a href="/privacy/">Privacy</a>
+                  </p>
                 </PlanCard>
 
               </div>
