@@ -144,6 +144,11 @@ export function estimateMb(opts: {
   return Math.min(targetMb, ((videoKbps + audio) * seconds) / 8000);
 }
 
+// The 5 MB preset targets 4.5 MB: half a megabyte of headroom covers
+// container overhead and the gap between 5 MiB (5,242,880 bytes) and
+// 5,000,000 bytes.
+export const PRESET_TARGET_5MB_MB = 4.5;
+
 // The 25 MB preset used on the size-targeted tool pages lands just under the
 // cap: a 24 MB target leaves room for container overhead on a 25 MB limit.
 export const PRESET_TARGET_25MB_MB = 24;
