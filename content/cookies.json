@@ -1,0 +1,69 @@
+{
+  "title": "Video Compressor Cookie Policy — Browser Processing",
+  "description": "Video Compressor cookie policy: cookies remember preferences and site state, while video compression happens locally in your browser and user files are never uploaded.",
+  "h1": "Video Compressor cookie policy",
+  "heroText": "This page explains which cookies Video Compressor uses and why. Cookies help the site remember choices and understand basic usage. Video compression itself happens locally in your browser, and your files are not uploaded to us.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-cookies-do",
+      "title": "What cookies are used for",
+      "body": "We use cookies and similar browser storage for a small number of practical purposes. They do not give us access to the files on your device.",
+      "items": [
+        {
+          "title": "Remembering preferences",
+          "body": "Cookies can remember choices such as settings or the target size you last selected so the site can behave consistently when you return."
+        },
+        {
+          "title": "Keeping the site working",
+          "body": "Cookies can maintain session state, protect forms and remember a signed-in account so basic features work as intended."
+        },
+        {
+          "title": "Understanding use",
+          "body": "Aggregate measurement can use cookies or similar identifiers to count visits and understand how the site is used. We use aggregate information rather than trying to identify you from your video files."
+        }
+      ]
+    },
+    {
+      "id": "browser-local-processing",
+      "title": "Video processing stays in your browser",
+      "body": "The Video Compressor tool processes your selected video in the browser on your own device. Compression runs locally in your browser tab, and no user file is uploaded to the site. The compressed result is created on your device and saved where you choose.",
+      "items": [
+        {
+          "title": "Files stay local",
+          "body": "The source video is read and encoded locally in your browser. We do not receive or upload the source file or the compressed output."
+        },
+        {
+          "title": "Cookies are separate from your files",
+          "body": "A cookie is a small browser record used for site functions and preferences. It is not a video file, and cookies are not used to transfer your media to us."
+        }
+      ]
+    },
+    {
+      "id": "controlling-cookies",
+      "title": "Controlling cookies",
+      "body": "You can clear or block cookies through your browser settings. Blocking or removing cookies can sign you out or reset preferences, but it does not stop videos from being compressed locally in your browser.",
+      "items": [
+        {
+          "title": "Browser controls",
+          "body": "Use the cookie and site-data controls in your browser to review, block or delete stored data according to your privacy preferences."
+        },
+        {
+          "title": "Questions",
+          "body": "If you need more information about site data, use the [contact page](/contact/) to reach the site owner."
+        }
+      ]
+    },
+    {
+      "id": "more-information",
+      "title": "More information",
+      "body": "The [Video Compressor privacy policy](/privacy/) describes the account, billing and message information the site handles. The [terms of use](/terms/) explain the service and its limits."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Video Compressor cookie policy",
+    "description": "How Video Compressor uses cookies while processing video locally in the browser without uploading user files."
+  }
+}
