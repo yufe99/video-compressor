@@ -301,6 +301,24 @@ function safeProps(props: Props): Props {
   return out;
 }
 
+/**
+ * Browser event props are intentionally narrower than the generic persistence contract: only the
+ * approved external-entrance campaign labels may survive, and no browser-supplied build marker
+ * may be forwarded. The server writes its own trusted markers separately.
+ */
+function safeBrowserProps(props: Props): Props {
+  const out: Props = {};
+  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
+    const value = props[key];
+    if (typeof value !== "string") continue;
+    const text = value.trim().toLowerCase();
+    if (!CAMPAIGN.test(text)) continue;
+    out[key] = text;
+  }
+  if (props.probe === 1 || props.probe === true) out.probe = 1;
+  return out;
+}
+
 /** Report one event: the in-page record, every analytics platform the page loads (production), and the site's own record. */
 export function track(name: string, props: Props = {}, options: { kit?: boolean } = {}): { ok: true; event: Recorded } | { ok: false; code: EventErrorCode; error: string } {
   const w = win();
@@ -313,9 +331,12 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean 
   // A probe, an automated browser or a test build says so in its props and in the header, so Shipsite never counts it.
   const probe = probeContext();
   if (probe) body.probe = 1;
-  const key = `${cleanName}|${path}|${String(body.attempt_id ?? "")}`;
+  // Browser events may carry only the approved external-entrance campaign labels. Do not allow
+  // browser-supplied build markers, identifiers, or arbitrary campaign fields through the helper.
+  const browserBody = safeBrowserProps(body);
+  const key = `${cleanName}|${path}|${String(browserBody.attempt_id ?? "")}`;
   const now = Date.now();
-  const recorded: Recorded = { name: cleanName, path, at: new Date(now).toISOString(), props: body, ...(options.kit ? { kit: true } : {}) };
+  const recorded: Recorded = { name: cleanName, path, at: new Date(now).toISOString(), props: browserBody, ...(options.kit ? { kit: true } : {}) };
   if (now - (last.get(key) ?? 0) < REPEAT_MS) return { ok: true, event: recorded };
   last.set(key, now);
   (w.__shipsiteEvents ||= []).push(recorded);
@@ -324,11 +345,11 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean 
   // from the production build (never post probes or tests to production). Preview and local builds still send it.
   if (probe && PRODUCTION_BUILD) return { ok: true, event: recorded };
   if (process.env.NEXT_PUBLIC_BUILD_ENV === "production") {
-    try { w.gtag?.("event", cleanName, body); } catch { /* a vendor's failure is never the page's */ }
-    try { w.plausible?.(cleanName, { props: body }); } catch { /* idem */ }
+    try { w.gtag?.("event", cleanName, browserBody); } catch { /* a vendor's failure is never the page's */ }
+    try { w.plausible?.(cleanName, { props: browserBody }); } catch { /* idem */ }
     try { w.clarity?.("event", cleanName); w.clarity?.("set", "funnel_step", cleanName); } catch { /* idem */ }
   }
-  const payload = JSON.stringify({ name: cleanName, path, props: body, sid: visitId(), ts: new Date(now).toISOString() });
+  const payload = JSON.stringify({ name: cleanName, path, props: browserBody, sid: visitId(), ts: new Date(now).toISOString() });
   // One POST per event, at the moment it happens: a keepalive fetch, never a beacon (a beacon carries the visitor's
   // cookies and cannot say x-shipsite-probe). Credentials are omitted, and the answer's body is cancelled so a request
   // whose answer is never read does not keep the page from going idle.
