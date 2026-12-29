@@ -988,6 +988,7 @@ export default function CompressTool({
               <p className="bench-paywall-terms">$4.99/month or $39/year. Cancel anytime.</p>
             </section>
           ) : null}
+          <LeadCapture />
         </div>
       ) : null}
 
@@ -1042,4 +1043,57 @@ export default function CompressTool({
     }
     setExtraFiles(ok);
   }
+}
+
+// Email capture under the compression result. Posts to /api/lead, which
+// stores one record per email in R2 (leads/<email>.json) — no fake form.
+function LeadCapture() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState("");
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setStatus("Saving…");
+    try {
+      const res = await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), source: "result" }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (res.ok && data.ok) {
+        setStatus("Saved — we’ll email you about product updates.");
+        setEmail("");
+      } else {
+        setStatus(data.error === "invalid_email" ? "Please enter a valid email address." : "Could not save right now — please try again.");
+      }
+    } catch {
+      setStatus("Could not save right now — please try again.");
+    }
+  }
+  return (
+    <form onSubmit={(event) => void submit(event)} style={{ borderTop: "1px solid var(--line, #e5e7eb)", marginTop: 18, paddingTop: 16 }}>
+      <p style={{ margin: 0, fontWeight: 600 }}>Compress often?</p>
+      <p style={{ margin: "4px 0 0", fontSize: 14, opacity: 0.75 }}>
+        Leave your email for occasional product updates — new presets and tools, nothing else.
+      </p>
+      <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+        <input
+          type="email"
+          required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="you@example.com"
+          autoComplete="email"
+          aria-label="Email address"
+          style={{ flex: "1 1 200px", minHeight: 44, border: "1px solid var(--line, #d1d5db)", borderRadius: 10, padding: "10px 14px", font: "inherit", background: "#fff", color: "#111" }}
+        />
+        <button type="submit" className="bench-primary" style={{ minHeight: 44 }}>
+          Notify me
+        </button>
+      </div>
+      <p role="status" aria-live="polite" style={{ fontSize: 14, margin: "8px 0 0", minHeight: "1.2em" }}>
+        {status}
+      </p>
+    </form>
+  );
 }
