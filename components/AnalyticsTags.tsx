@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { PRODUCTION_SITE_ORIGIN, siteConfig } from "@/lib/site-config";
+import { PRODUCTION_SITE_ORIGIN, siteConfig, type AnalyticsTags } from "@/lib/site-config";
 
 // The owner's analytics tags (lib/site-config.json, key analyticsTags), loaded
 // only on the production build: a preview never reports to them. The component
@@ -28,6 +28,22 @@ const PRODUCTION_BUILD = (() => {
   return siteUrl === PRODUCTION_SITE_ORIGIN;
 })();
 
+/**
+ * Public tag ids are bundled into the production site itself. They are not read
+ * from an API, database, or runtime request, so a public loader remains
+ * available even when those services are unavailable.
+ */
+const PRODUCTION_ANALYTICS_TAGS: AnalyticsTags = {
+  ga4: "G-3H23J5K34Y",
+  clarity: "zsthgfkzvx",
+  cloudflare: "aff60b8d154c49178bac423d6eaaef44",
+  gtm: "GTM-N25SNKFB",
+  plausible: {
+    src: "https://plausible.shipsolo.io/js/script.js",
+    domain: "videocompressor.cc",
+  },
+};
+
 function appendScript(src: string, attributes: Record<string, string> = {}) {
   const script = document.createElement("script");
   script.src = src;
@@ -41,7 +57,8 @@ function appendScript(src: string, attributes: Record<string, string> = {}) {
 export function AnalyticsTags() {
   useEffect(() => {
     if (!PRODUCTION_BUILD) return;
-    const tags = siteConfig.analyticsTags;
+    const configuredTags = siteConfig.analyticsTags;
+    const tags = configuredTags ? { ...PRODUCTION_ANALYTICS_TAGS, ...configuredTags } : PRODUCTION_ANALYTICS_TAGS;
     if (!tags) return;
 
     if (tags.ga4) {
