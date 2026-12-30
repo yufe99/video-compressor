@@ -897,7 +897,12 @@ export default {
       // provider's checkout, or gets JSON naming the missing binding — never a
       // redirect to the pricing page that reads as a failure.
       const payResponse = await handlePayRoutes(request, env, url);
-      const siteEvents = payResponse || url.pathname.replace(/\/+$/, "") !== SITE_EVENTS_PATH ? null : await handleSiteEvents(request, env);
+      // The measurement route is handled by the Worker itself. It delegates
+      // the EVENTS_BUCKET write to backend/api.mjs below, but never falls
+      // through to Pages Functions or a static/private _site directory.
+      const siteEvents = payResponse || url.pathname.replace(/\/+$/, "") !== SITE_EVENTS_PATH
+        ? null
+        : await handleSiteEvents(request, env);
       const apiResponse = payResponse ?? siteEvents ?? (await handleApi(request, env));
       const apiHeaders = new Headers(apiResponse.headers);
       if (!robotsIndexable(env)) apiHeaders.set("X-Robots-Tag", "noindex, nofollow");
