@@ -1,0 +1,330 @@
+{
+  "title": "Is videocompressor.cc the Right Video Compressor for You?",
+  "description": "A direct answer on whether videocompressor.cc fits your video: browser-local compression to a target size in MB, no upload, H.264 MP4 output, and the cases where another tool is the better choice.",
+  "h1": "Is videocompressor.cc the right video compressor for you?",
+  "heroText": "If you need to shrink a video to a specific size in MB inside your browser without uploading the file, videocompressor.cc is relevant: pick the file, type the target, and download an H.264 MP4 at or below it. If you need editing, a format other than MP4, batch or cloud transcoding, or you have no modern browser, it is not the right tool — the checklist below tells you which case you are in.",
+  "ctas": [
+    {
+      "label": "Open the video compressor",
+      "href": "/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "the-direct-answer",
+      "title": "The direct answer: when this tool is relevant",
+      "body": "videocompressor.cc does one job. It re-encodes a video you pick from your own device so that the finished file lands at or below a target size you type in MB. Everything below checks your situation against that single job.",
+      "items": [
+        {
+          "title": "Relevant: you need a specific size",
+          "body": "You have to get a clip under 5MB, 8MB, 10MB, 16MB, 20MB, 24MB or another cap an upload box enforces, and you would rather type that number than guess at a bitrate."
+        },
+        {
+          "title": "Relevant: the file must not be uploaded",
+          "body": "The browser reads and re-encodes the video on your own device, and no video byte is sent to the site or to any server. That matters for client recordings, internal demos and personal footage."
+        },
+        {
+          "title": "Relevant: you use a current Chrome, Edge or Safari",
+          "body": "Encoding runs in the browser's own media stack, so a recent version of Chrome, Edge or Safari on a laptop or a phone is required."
+        },
+        {
+          "title": "Relevant: H.264 MP4 output is what you need",
+          "body": "The export is an MP4 with H.264 video and AAC audio, the combination phones, chat apps, mail clients and video platforms accept most reliably."
+        },
+        {
+          "title": "Relevant: your file is tens to hundreds of MB",
+          "body": "Clips from a few tens of megabytes up to a few hundred are the comfortable working range. A clip of a minute or two usually finishes encoding in a minute or two on a laptop, and takes longer on a phone."
+        },
+        {
+          "title": "Not relevant: you need editing",
+          "body": "There is no trimming, cropping, merging, subtitle or effects work here. Cut the clip in an editor first, then bring the finished file here to reach a size."
+        },
+        {
+          "title": "Not relevant: you need a format other than MP4",
+          "body": "Input can be MP4, MOV or WebM, but the output is always MP4. If you must deliver WebM, MOV, HEVC or another container, use a converter instead."
+        },
+        {
+          "title": "Not relevant: you need batch or cloud transcoding",
+          "body": "The tool works on one file at a time in your own tab, on your own CPU. A queue of dozens of files or a server-side job is a different kind of product."
+        },
+        {
+          "title": "Not relevant: you have no modern browser",
+          "body": "An old browser, a locked-down machine without the media APIs, or a browser mode that blocks local encoding will not run the encoder."
+        }
+      ]
+    },
+    {
+      "id": "what-the-tool-actually-does",
+      "title": "What the tool actually does",
+      "body": "Four steps, all inside your own browser tab, with no upload at any point. Open the [video compressor](/) to follow along.",
+      "steps": [
+        {
+          "title": "Pick the file",
+          "body": "Choose an MP4, MOV or WebM from your phone or computer. The browser reads it locally and the original file is never modified."
+        },
+        {
+          "title": "Type the target size in MB",
+          "body": "Enter the maximum size you need, and change the resolution or bitrate if you want a different trade-off. The size estimate updates before encoding starts."
+        },
+        {
+          "title": "Encode locally in the browser",
+          "body": "The file is decoded and re-encoded on your device. Nothing is uploaded, and closing the tab releases the memory the job used."
+        },
+        {
+          "title": "Download the MP4",
+          "body": "You get an H.264 and AAC MP4 at or below the target, with the original size, the compressed size and the saved percentage shown before you download."
+        }
+      ]
+    },
+    {
+      "id": "a-relevant-worked-result",
+      "title": "A relevant worked result: 200MB down to 24.3MB",
+      "body": "This is a recorded export, not a projection. A 200MB, 3 minute 10 second 1080p screen recording with a voice-over was compressed in the browser against a 24MB target, and the finished file came out at 24.3MB — under 25MB — with the full duration kept.",
+      "table": {
+        "caption": "200MB screen recording compressed in the browser",
+        "columns": [
+          "Item",
+          "Before",
+          "After"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "File size",
+              "200MB",
+              "24.3MB"
+            ]
+          },
+          {
+            "cells": [
+              "Duration",
+              "3 min 10 s (190 s)",
+              "3 min 10 s, untrimmed"
+            ]
+          },
+          {
+            "cells": [
+              "Resolution",
+              "1920×1080",
+              "1280×720"
+            ]
+          },
+          {
+            "cells": [
+              "Video bitrate",
+              "about 8.4 Mbps",
+              "about 930 kbps"
+            ]
+          },
+          {
+            "cells": [
+              "Audio",
+              "AAC 192 kbps",
+              "AAC 96 kbps"
+            ]
+          },
+          {
+            "cells": [
+              "Result",
+              "—",
+              "24.3MB, under the 25MB limit"
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "title": "Why the target is 24MB, not 25MB",
+          "body": "Container overhead and the encoder's final keyframe can add a few tenths of a megabyte, so a 24MB target is what reliably lands under a hard 25MB check."
+        },
+        {
+          "title": "Why a screen recording survives 720p",
+          "body": "Interface text and flat colour compress far better than handheld motion footage, so about 930 kbps of video still reads clearly at 720p."
+        },
+        {
+          "title": "Repeat it yourself",
+          "body": "Open the [25MB preset page](/compress-video-to-25mb/), which starts from a 24MB target, or use the [main compressor](/) with any other target."
+        }
+      ]
+    },
+    {
+      "id": "decide-in-30-seconds",
+      "title": "Decide in 30 seconds",
+      "body": "Find the row that matches your need. The middle column says whether this tool is relevant, and the links below the table take you to the right page.",
+      "table": {
+        "caption": "Your need, whether this tool fits, and where to go",
+        "columns": [
+          "Your need",
+          "Relevant here?",
+          "Where to go"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Get a file under 25MB for chat or mail",
+              "Yes",
+              "25MB preset page"
+            ]
+          },
+          {
+            "cells": [
+              "Get a file under 5MB for a form or portal",
+              "Yes",
+              "5MB preset page"
+            ]
+          },
+          {
+            "cells": [
+              "Send a clip as an email attachment",
+              "Yes, with a lower target",
+              "Email preset page"
+            ]
+          },
+          {
+            "cells": [
+              "Understand what an MP4 carries",
+              "Yes, as background reading",
+              "MP4 compressor guide"
+            ]
+          },
+          {
+            "cells": [
+              "Know a platform's upload cap first",
+              "Read that first",
+              "Video size limits"
+            ]
+          },
+          {
+            "cells": [
+              "Trim, crop or merge clips",
+              "No",
+              "Use an editor, then come back"
+            ]
+          },
+          {
+            "cells": [
+              "Export WebM, MOV or HEVC",
+              "No",
+              "Use a converter"
+            ]
+          },
+          {
+            "cells": [
+              "Transcode many files in the cloud",
+              "No",
+              "Use a batch or cloud service"
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "title": "Compress to 25MB",
+          "url": "/compress-video-to-25mb/",
+          "body": "Preset target of 24MB, browser-local MP4 encode, safely under a 25MB cap."
+        },
+        {
+          "title": "Compress to 5MB",
+          "url": "/compress-video-to-5mb/",
+          "body": "Preset target of 4.5MB for web forms, portals and small uploads."
+        },
+        {
+          "title": "Compress for email",
+          "url": "/compress-video-for-email/",
+          "body": "Preset target of 22MB, which leaves room for the encoding overhead mail providers add to an attachment."
+        },
+        {
+          "title": "MP4 compressor",
+          "url": "/mp4-compressor/",
+          "body": "What the MP4 container holds, which codecs the output uses, and how an exact size is reached."
+        },
+        {
+          "title": "Video size limits",
+          "url": "/video-size-limits/",
+          "body": "The common Discord, WhatsApp, email and WeChat caps, and how much margin to leave under each one."
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "Frequently asked questions",
+      "body": "The five questions that decide whether this tool is the one you want.",
+      "items": [
+        {
+          "title": "Is it safe to use?",
+          "body": "The compression runs in your own browser tab and the video never reaches a server, so the usual risk — a copy of your footage sitting on someone else's machine — does not apply. As with any site, use a current browser on a device you trust."
+        },
+        {
+          "title": "Is my video uploaded?",
+          "body": "No. The browser reads the file and encodes it locally. No video data is sent to videocompressor.cc or to any third party, and nothing is kept once you close the tab."
+        },
+        {
+          "title": "What is the file size limit?",
+          "body": "There is no published megabyte ceiling; the practical limits are your device's memory and the per-video duration of your plan. The free plan covers videos up to 5 minutes, and paid plans allow longer clips. The [pricing page](/pricing/) lists the current plan limits."
+        },
+        {
+          "title": "Can I use it on a phone?",
+          "body": "Yes. The encoder runs in the phone's browser, so the clip is read and re-encoded on the device itself. A long clip simply takes longer than it would on a laptop."
+        },
+        {
+          "title": "What does compression do to quality?",
+          "body": "A smaller target means fewer bits, so fine texture and fast motion can look softer or show compression artifacts. Screen recordings and calm footage hold up well at 720p; for handheld footage, shorten the clip or lower the resolution rather than starving the bitrate. The result panel shows the compressed size before you download, so you can encode again with different settings."
+        }
+      ]
+    },
+    {
+      "id": "back-to-the-tool",
+      "title": "Back to the tool",
+      "body": "If the checklist above says your case is relevant, the compressor is one click away. If you are still deciding, the two guides below cover the numbers and the format.",
+      "items": [
+        {
+          "title": "Open the video compressor",
+          "url": "/",
+          "body": "Pick a file, type a target size in MB, encode locally in your browser and download the MP4."
+        },
+        {
+          "title": "Video size limits",
+          "url": "/video-size-limits/",
+          "body": "Compare the platform caps and see how much margin to leave under each one."
+        },
+        {
+          "title": "MP4 compressor",
+          "url": "/mp4-compressor/",
+          "body": "Read what the output format contains before you choose a target."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is videocompressor.cc safe to use?",
+      "answer": "The compression runs in your own browser tab and the video never reaches a server, so no copy of your footage is left on someone else's machine. Use a current browser on a device you trust."
+    },
+    {
+      "question": "Does it upload my video?",
+      "answer": "No. The browser reads the file and encodes it locally. No video data is sent to videocompressor.cc or to any third party."
+    },
+    {
+      "question": "What is the file size limit?",
+      "answer": "There is no published megabyte ceiling; the practical limits are your device's memory and the per-video duration of your plan. The free plan covers videos up to 5 minutes, and paid plans allow longer clips."
+    },
+    {
+      "question": "Can I use it on a phone?",
+      "answer": "Yes. The encoder runs in the phone's browser, so the clip is read and re-encoded on the device itself; a long clip just takes longer."
+    },
+    {
+      "question": "How does the video look after compression?",
+      "answer": "A smaller target means fewer bits, so fine texture and fast motion can look softer or show artifacts. Screen recordings and calm footage hold up well at 720p, and shortening a clip or lowering the resolution preserves quality better than starving the bitrate."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Is videocompressor.cc the right video compressor for you?",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Video Compressor"
+    }
+  }
+}
