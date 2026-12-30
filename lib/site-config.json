@@ -638,6 +638,34 @@
    "verdict": "not_applicable",
    "publicExposure": true,
    "lastModified": "2026-12-26"
+  },
+  {
+   "path": "/video-compressor-cc-relevant/",
+   "contentKey": "video-compressor-cc-relevant",
+   "title": "Is videocompressor.cc the Right Video Compressor for You?",
+   "description": "A direct answer to whether videocompressor.cc fits your video: compress to a target size in your browser with no upload, plus the cases where another tool is the better choice.",
+   "index": true,
+   "canonical": "/video-compressor-cc-relevant/",
+   "navLabel": "Is It Relevant?",
+   "role": "guide",
+   "routeArchetype": "article_guide",
+   "indexPolicy": "index",
+   "routeCompositionRequired": true,
+   "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
+   "coverageMode": "inherited_template",
+   "representativeScreenId": null,
+   "designIrHash": null,
+   "requiredStates": [
+    "ready"
+   ],
+   "requiredActions": [
+    "navigate_context",
+    "follow_contextual_cta"
+   ],
+   "copyContractRef": null,
+   "verdict": "not_applicable",
+   "publicExposure": true,
+   "lastModified": "2026-12-30"
   }
  ],
  "nav": [
