@@ -1,6 +1,6 @@
 {
-  "title": "Video Compressor Pricing — Free and Pro",
-  "description": "Video Compressor pricing: Free $0 with 5 compressions a month at 720p and a small watermark, and Pro at $4.99 a month or $39 a year. Every plan runs in your browser — nothing is uploaded.",
+  "title": "Video Compressor CC Pricing — Free and Pro Plans",
+  "description": "Video Compressor CC pricing and plans: Free $0 with 5 compressions a month at 720p and a small watermark, and Pro at $4.99 a month or $39 a year. Compare the cost and features of both plans. Every plan runs in your browser — nothing is uploaded.",
   "route": "/pricing/",
   "frozen": true,
   "plans": [
@@ -62,8 +62,8 @@
     "@graph": [
       {
         "@type": "WebPage",
-        "name": "Video Compressor Pricing",
-        "description": "Video Compressor pricing: Free $0 with 5 compressions a month at 720p and a small watermark, and Pro at $4.99 a month or $39 a year. Every plan runs in your browser — nothing is uploaded.",
+        "name": "Video Compressor CC Pricing",
+        "description": "Video Compressor CC pricing and plans: Free $0 with 5 compressions a month at 720p and a small watermark, and Pro at $4.99 a month or $39 a year. Compare the cost and features of both plans. Every plan runs in your browser — nothing is uploaded.",
         "url": "https://videocompressor.cc/pricing/",
         "image": "https://videocompressor.cc/images/derived/share/home-bench-hero.b30a48fe.1200x630.jpg"
       },

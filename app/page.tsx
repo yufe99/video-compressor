@@ -9,8 +9,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const content = await loadPageContent(homeRoute.contentKey, homeRoute);
   return {
     // The same chain PageRenderer uses for pageTitle/pageDescription.
-    title: content.title || homeRoute.title || content.h1,
-    description: (content.description || homeRoute.description || content.heroText || content.h1).slice(0, 300),
+    title: "Video Compressor — Reduce Video File Size in Your Browser",
+    description:
+      "Use this video compressor to reduce a video file size in your browser. Set a target size, compress locally, and download an MP4 without uploading your footage.",
     robots: isPreviewDeployment()
       ? { index: false, follow: false }
       : { index: homeRoute.index, follow: true },

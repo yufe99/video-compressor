@@ -166,6 +166,7 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
         <p className="site-footer__note">{note}.</p>
         <p className="site-footer__small">
           <a href="https://shipsite.ai">Built on ShipSite</a> · Compression runs on your device.
+          {" · "}<a href="/cookies/">Cookie policy</a>
           {" · "}{config.contactEmail ?? "hello@videocompressor.cc"}
         </p>
       </div>

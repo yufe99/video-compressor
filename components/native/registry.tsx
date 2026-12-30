@@ -36,6 +36,7 @@ import ContactPage from "./ContactPage";
 import PrivacyPage from "./PrivacyPage";
 import TermsPage from "./TermsPage";
 import RefundsPage from "./RefundsPage";
+import CookiesPage from "./CookiesPage";
 import Mp4CompressorPage from "./Mp4CompressorPage";
 import MovCompressorPage from "./MovCompressorPage";
 import VoiceRecorderPage from "./VoiceRecorderPage";
@@ -82,6 +83,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/privacy/": PrivacyPage,
   "/terms/": TermsPage,
   "/refunds/": RefundsPage,
+  "/cookies/": CookiesPage,
   "/mp4-compressor/": Mp4CompressorPage,
   "/mov-compressor/": MovCompressorPage,
   "/voice-recorder/": VoiceRecorderPage,
