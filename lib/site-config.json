@@ -584,6 +584,34 @@
    "lastModified": "2026-12-24"
   },
   {
+   "path": "/compress-video-to-50mb/",
+   "contentKey": "compress-video-to-50mb",
+   "title": "Compress Video to 50MB — Free Online, No Upload",
+   "description": "Compress any video to 50MB or smaller in your browser. Target preset to 49MB for a safety margin; MP4 output, nothing uploaded.",
+   "index": true,
+   "canonical": "/compress-video-to-50mb/",
+   "navLabel": "To 50MB",
+   "role": "tool",
+   "routeArchetype": "article_guide",
+   "indexPolicy": "index",
+   "routeCompositionRequired": true,
+   "compositionIdOrTemplateFamily": "route:/mp4-compressor/",
+   "coverageMode": "inherited_template",
+   "representativeScreenId": null,
+   "designIrHash": null,
+   "requiredStates": [
+    "ready"
+   ],
+   "requiredActions": [
+    "navigate_context",
+    "follow_contextual_cta"
+   ],
+   "copyContractRef": null,
+   "verdict": "not_applicable",
+   "publicExposure": true,
+   "lastModified": "2026-12-31"
+  },
+  {
    "path": "/compress-video-to-5mb/",
    "contentKey": "compress-video-to-5mb",
    "title": "Compress Video to 5MB — Free Online, No Upload",
@@ -745,6 +773,10 @@
     {
      "label": "Compress to 30MB",
      "href": "/compress-video-to-30mb/"
+    },
+    {
+     "label": "Compress to 50MB",
+     "href": "/compress-video-to-50mb/"
     },
     {
      "label": "MP4 Compressor",
@@ -2487,6 +2519,10 @@
     {
      "label": "To 30MB",
      "href": "/compress-video-to-30mb/"
+    },
+    {
+     "label": "To 50MB",
+     "href": "/compress-video-to-50mb/"
     }
    ]
   },
