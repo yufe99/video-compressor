@@ -103,6 +103,11 @@
      "url": "/compress-video-to-25mb/"
     },
     {
+     "title": "Compress video to 50MB",
+     "body": "For a looser 50MB cap; preset target 49MB.",
+     "url": "/compress-video-to-50mb/"
+    },
+    {
      "title": "Compress video for WhatsApp",
      "body": "WhatsApp caps media and Status at 16MB; preset target 15MB at 720p.",
      "url": "/compress-video-for-whatsapp/"
