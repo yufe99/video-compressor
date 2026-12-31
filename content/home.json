@@ -204,6 +204,11 @@
           "body": "Use a 30MB target when a service caps uploads at 30MB; the preset lands at 29MB, safely under the limit."
         },
         {
+          "title": "Compress video to 50MB",
+          "url": "/compress-video-to-50mb/",
+          "body": "Use a 50MB target when a service caps uploads at 50MB; the preset lands at 49MB, safely under the limit."
+        },
+        {
           "title": "Video Size Limits",
           "url": "/video-size-limits/",
           "body": "Find the practical upload limits for Discord, WhatsApp Status, email, and WeChat."
