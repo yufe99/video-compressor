@@ -186,6 +186,34 @@
    "lastModified": "2026-12-08"
   },
   {
+   "path": "/cookies/",
+   "contentKey": "cookies",
+   "title": "Video Compressor Cookie Policy — Browser Processing",
+   "description": "Video Compressor cookie policy: cookies remember preferences and site state, while video compression happens locally in your browser and user files are never uploaded.",
+   "index": true,
+   "canonical": "/cookies/",
+   "navLabel": "Cookie Policy",
+   "role": "legal",
+   "routeArchetype": "legal",
+   "indexPolicy": "index",
+   "routeCompositionRequired": true,
+   "compositionIdOrTemplateFamily": "route:/cookies/",
+   "coverageMode": "inherited_template",
+   "representativeScreenId": null,
+   "designIrHash": null,
+   "requiredStates": [
+    "ready"
+   ],
+   "requiredActions": [
+    "navigate_document",
+    "return_to_product"
+   ],
+   "copyContractRef": null,
+   "verdict": "not_applicable",
+   "publicExposure": true,
+   "lastModified": "2026-12-08"
+  },
+  {
    "path": "/mp4-compressor/",
    "contentKey": "mp4-compressor",
    "title": "MP4 Compressor — Shrink an MP4 to an Exact Size",
