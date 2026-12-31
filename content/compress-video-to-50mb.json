@@ -1,0 +1,174 @@
+{
+ "title": "Compress Video to 50MB — Free Online, No Upload",
+ "description": "Compress any video to 50MB or smaller in your browser, including MP4 to 50MB. Target preset to 49MB for a safety margin; MP4 output, nothing uploaded.",
+ "h1": "Compress Video to 50MB",
+ "heroText": "Target preset to 49MB, encoded locally as an MP4 — nothing is uploaded.",
+ "shortHint": "Target preset to 49MB, encoded locally as an MP4 — nothing is uploaded.",
+ "body": "This page presets the target to 49MB — just under 50MB — and runs entirely in your browser, so nothing is uploaded. Drop an MP4, MOV or WebM, keep the 49MB preset, and download the compressed MP4.",
+ "ctas": [
+  {
+   "label": "Compress a video free",
+   "href": "#tool",
+   "primary": true
+  }
+ ],
+ "sections": [
+  {
+   "id": "how-it-works",
+   "title": "How it works",
+   "body": "Three steps, all in your browser — the file never leaves your device.",
+   "steps": [
+    {
+     "title": "Drop your video",
+     "body": "Pick an MP4, MOV or WebM file. Nothing is uploaded; compression runs locally."
+    },
+    {
+     "title": "Target is preset to 49MB",
+     "body": "Adjust the target size or resolution if you want a different trade-off. Exact custom targets are a Pro feature; this page's 49MB preset is free."
+    },
+    {
+     "title": "Download and send",
+     "body": "Download the compressed MP4 and attach it where you need it."
+    }
+   ]
+  },
+  {
+   "id": "bitrate-table",
+   "title": "What fits in 50MB",
+   "body": "File size is bitrate times duration. Rough total bitrates (video + audio) that land at this size:",
+   "table": {
+    "caption": "Bitrate by duration for 50MB",
+    "columns": [
+     "Video length",
+     "Total bitrate",
+     "Typical look"
+    ],
+    "rows": [
+     {
+      "cells": [
+       "30 seconds",
+       "~12.5 Mbps",
+       "Sharp 1080p"
+      ]
+     },
+     {
+      "cells": [
+       "1 minute",
+       "~6.3 Mbps",
+       "Good 1080p"
+      ]
+     },
+     {
+      "cells": [
+       "2 minutes",
+       "~3.1 Mbps",
+       "Good 1080p"
+      ]
+     },
+     {
+      "cells": [
+       "5 minutes",
+       "~1.2 Mbps",
+       "Watchable 720p"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "quality-tips",
+   "title": "Getting the best quality at this size",
+   "body": "Resolution and duration trade against each other at a fixed size.",
+   "items": [
+    {
+     "title": "Match resolution to length",
+     "body": "Short clips can stay 1080p; longer ones look better at 720p than starved 1080p."
+    },
+    {
+     "title": "Trim first",
+     "body": "Cutting intros and dead air gives the remaining seconds more bitrate."
+    },
+    {
+     "title": "Audio is cheap",
+     "body": "AAC audio is a small share of the file, so it stays clear even at tight targets."
+    }
+   ]
+  },
+  {
+   "id": "related-tools",
+   "title": "Related video tools",
+   "body": "Need a different ceiling? Each limit has its own preset page:",
+   "items": [
+    {
+     "title": "Compress video to 25MB",
+     "body": "For email attachments and other 25MB limits; preset target 24MB.",
+     "url": "/compress-video-to-25mb/"
+    },
+    {
+     "title": "Compress video to 30MB",
+     "body": "A looser 30MB ceiling with the preset at 29MB.",
+     "url": "/compress-video-to-30mb/"
+    },
+    {
+     "title": "Compress video to 20MB",
+     "body": "Discord's free-tier cap; preset target 19.5MB.",
+     "url": "/compress-video-to-20mb/"
+    },
+    {
+     "title": "Home compressor",
+     "body": "The main tool with any target you want.",
+     "url": "/"
+    }
+   ]
+  },
+  {
+   "id": "free-and-pro",
+   "title": "Free and Pro limits",
+   "body": "Free plan: 5 compressions a month, 720p output with a small watermark, preset sizes, up to 5 minutes per video. Pro is $4.99/month and adds 200 compressions a month, 4K, 15-minute videos, batch of 5, exact target sizes and no watermark; at $39/year it is unlimited with 30-minute videos and batch of 10. See /pricing/ for details."
+  }
+ ],
+ "faq": [
+  {
+   "question": "Will the result be exactly 50MB?",
+   "answer": "It will be at or below the 49MB preset target, so safely under 50MB. Pro can set an exact custom target if you want to use the full allowance."
+  },
+  {
+   "question": "Can I compress an MP4 to 50MB here?",
+   "answer": "Yes — drop the MP4 in above. MOV and WebM work too, and the download is always an MP4."
+  },
+  {
+   "question": "Does compressing hurt quality?",
+   "answer": "Some, by design — the tool spends the bitrate budget where it shows least. At 50MB most clips up to five minutes stay near-original at 1080p; longer ones look better at 720p."
+  },
+  {
+   "question": "Is my video uploaded to a server?",
+   "answer": "No, compression runs locally in your browser."
+  },
+  {
+   "question": "What if the limit is smaller than 50MB?",
+   "answer": "Use the preset page for that limit instead — 30MB, 25MB for email, 20MB for Discord free tier, or the video size limits guide for platform caps."
+  }
+ ],
+ "relatedLinks": [
+  {
+   "title": "Compress video to 25MB",
+   "body": "For email attachments and other 25MB limits; preset target 24MB.",
+   "url": "/compress-video-to-25mb/"
+  },
+  {
+   "title": "Compress video to 30MB",
+   "body": "A looser 30MB ceiling with the preset at 29MB.",
+   "url": "/compress-video-to-30mb/"
+  },
+  {
+   "title": "Compress video to 20MB",
+   "body": "Discord's free-tier cap; preset target 19.5MB.",
+   "url": "/compress-video-to-20mb/"
+  },
+  {
+   "title": "Home compressor",
+   "body": "The main tool with any target you want.",
+   "url": "/"
+  }
+ ]
+}
