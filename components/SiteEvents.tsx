@@ -13,12 +13,28 @@
 //     paywall_shown, cta_click, checkout_start (FUNNEL_STEPS) — all land with no database bound.
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { pageView, track, trackSeen } from "../lib/shipsite-events";
+import { EVENT_NAMES, pageView, track, trackSeen } from "../lib/shipsite-events";
 import { installShipsiteFunnel } from "../lib/shipsite-funnel";
 import { CHECKOUT_ROUTE, MARKERS, TOOL_FRAME, funnelTags, toolState, toolStep, type ToolRun, type ToolState } from "../lib/shipsite-steps";
 
 const EVENTS_ROUTE = "/api/_site/events";
 let eventFailureLogged = false;
+
+type PageEventName = (typeof EVENT_NAMES)[number];
+const CANONICAL_PAGE_EVENTS: ReadonlySet<string> = new Set<string>(EVENT_NAMES);
+
+/**
+ * Only a canonical page event name from lib/shipsite-events.ts is ever reported: a name outside the set is
+ * dropped, never posted as an unknown event (the route answers such a name with 422).
+ */
+function canonicalEvent(name: PageEventName): PageEventName;
+function canonicalEvent(name: string): PageEventName | null;
+function canonicalEvent(name: string): PageEventName | null {
+  return CANONICAL_PAGE_EVENTS.has(name) ? (name as PageEventName) : null;
+}
+
+const EXPORT_EVENT = canonicalEvent("export");
+const CHECKOUT_START_EVENT = canonicalEvent("checkout_start");
 
 /** Whether a fetch or beacon target is this site's event route. */
 function isEventRoute(url: unknown): boolean {
@@ -129,7 +145,8 @@ function watch(): void {
     const run = runs.get(frame) ?? { started: 0, open: false };
     runs.set(frame, run);
     const step = toolStep(run, before, after, frame.getAttribute("data-error"));
-    if (step) trackSeen(step.name, step.props);
+    const name = step ? canonicalEvent(step.name as string) : null;
+    if (step && name) trackSeen(name, step.props);
   };
   // A frame already showing a result on load (restored, server-rendered) is its starting state, not a step.
   document.querySelectorAll(TOOL_FRAME).forEach((frame) => states.set(frame, toolState(frame.getAttribute("data-state"))));
@@ -147,7 +164,7 @@ function watch(): void {
     const control = target?.closest?.("[data-shipsite-export], a[download]");
     if (!control) return;
     const format = control.getAttribute("data-shipsite-export") || "";
-    trackSeen("export", /^[a-z0-9][a-z0-9_.-]{0,19}$/i.test(format) ? { format } : {});
+    trackSeen(EXPORT_EVENT, /^[a-z0-9][a-z0-9_.-]{0,19}$/i.test(format) ? { format } : {});
   }, true);
   // checkout_start: the press that opens a paid checkout, from the plan control's own marks (data-shipsite-checkout,
   // or a link to /api/pay/checkout). cta_click on the same press is the delegate's; this is the step after it. It is
@@ -159,9 +176,14 @@ function watch(): void {
     const anchor = cta.closest("a[href]");
     const opensCheckout = Boolean(cta.closest(`[${MARKERS.checkout}]`)) || checkoutHref(anchor?.getAttribute("href"));
     if (!opensCheckout) return;
-    track("checkout_start", funnelTags(cta), { kit: true });
+    track(CHECKOUT_START_EVENT, funnelTags(cta), { kit: true });
   }, true);
-  try { installShipsiteFunnel((name, props) => track(name, props, { kit: true })); } catch { /* the page keeps working */ }
+  try {
+    installShipsiteFunnel((name, props) => {
+      const canonical = canonicalEvent(name as string);
+      if (canonical) track(canonical, props, { kit: true });
+    });
+  } catch { /* the page keeps working */ }
 }
 
 export function SiteEvents() {
