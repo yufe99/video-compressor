@@ -22,6 +22,7 @@
 const cspManifestCache = new WeakMap();
 
 import { handleApi, readOrderRecord, writeOrderRecord, writeServerSiteEvent } from "./backend/api.mjs";
+import { isEventName, isServerOnlyEvent } from "./lib/shipsite-events.ts";
 
 function loadCspManifest(env, requestUrl) {
   let cached = cspManifestCache.get(env.ASSETS);
@@ -192,9 +193,6 @@ const EVENT_PROP_COUNT = 20;
 const EVENT_PATH_LIMIT = 512;
 const EVENT_WINDOW_MS = 60_000;
 const EVENT_MAX_PER_WINDOW = 240;
-// Names only the Worker's own code writes (a provider checkout, a verified
-// payment, a paid task's transitions): a browser can send anything.
-const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "paid_task", "checkout_started", "checkout_completed", "checkout_expired", "payment_failed"]);
 
 /** One row's id: "evt_" and 16 lowercase hex characters. */
 function eventId() {
@@ -316,6 +314,37 @@ function rateLimited(key, now) {
 }
 
 /**
+ * The event's name, checked against the canonical set the page's kit reports
+ * and backend/api.mjs stores (lib/shipsite-events.ts): a server-only name is a
+ * 400 and an unknown name a 422, so the page's own events (page_view,
+ * task_start, task_complete, task_error, export, tool_job, paywall_shown,
+ * cta_click, checkout_start …) are never refused as unknown_event. Every other
+ * body (malformed, a missing name, over the size limit) is left to
+ * backend/api.mjs's own validation.
+ */
+async function rejectInvalidEventName(request) {
+  if (request.method !== "POST") return null;
+  const declared = Number(request.headers.get("content-length") ?? "");
+  if (Number.isFinite(declared) && declared > EVENT_BODY_LIMIT) return null;
+  let body;
+  try {
+    body = JSON.parse(await request.clone().text());
+  } catch {
+    return null;
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return null;
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (!name) return null;
+  if (isServerOnlyEvent(name)) {
+    return eventJson(400, { ok: false, code: "server_only_event", error: `server_only_event:${name}` });
+  }
+  if (!isEventName(name)) {
+    return eventJson(422, { ok: false, code: "unknown_event", error: `unknown_event:${name}` });
+  }
+  return null;
+}
+
+/**
  * POST /api/_site/events is answered here, by the Worker, so it never falls
  * through to the static assets and never 404s. The event store is the R2
  * bucket bound as EVENTS_BUCKET; with no store bound the answer is an explicit
@@ -336,6 +365,11 @@ async function handleSiteEvents(request, env) {
       hint: "Bind this site's event store as EVENTS_BUCKET on the Worker; until then nothing is stored.",
     });
   }
+  // The name is validated against the same canonical set (lib/shipsite-events.ts)
+  // backend/api.mjs stores with: a page's own event is accepted, a server-only
+  // name is a 400 and only a truly unknown name a 422.
+  const rejected = await rejectInvalidEventName(request);
+  if (rejected) return rejected;
   // The writer is backend/api.mjs's: one {name, path, props, sid} body is kept
   // in EVENTS_BUCKET under events/<id>.json, server-only names are refused with
   // a 400, and a missing or failing store is answered with an explicit failure.

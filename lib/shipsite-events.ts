@@ -55,9 +55,10 @@ export const EVENT_NAMES = [
   "paywall_shown",
   "cta_click",
   "checkout_start",
+  "first_paid_use",
+  "review_submitted",
   "purchase",
 ] as const;
-export type EventName = (typeof EVENT_NAMES)[number];
 
 /** Names only the Worker's own code writes (a provider checkout, a verified payment, a paid task's transitions). */
 export const SERVER_ONLY_EVENTS = [
@@ -67,9 +68,20 @@ export const SERVER_ONLY_EVENTS = [
   "checkout_started",
   "checkout_completed",
   "checkout_expired",
+  "checkout_error",
   "payment_failed",
 ] as const;
 export type ServerOnlyEventName = (typeof SERVER_ONLY_EVENTS)[number];
+export type EventName = (typeof EVENT_NAMES)[number] | ServerOnlyEventName;
+
+/**
+ * Every name the event store may hold: the page's own events plus the names
+ * only the Worker's code writes. worker.mjs and backend/api.mjs validate
+ * against this one set, so the page's events (page_view and every step the kit
+ * reports) can never drift out of the server's list.
+ */
+export const ALL_EVENT_NAMES: readonly EventName[] = [...EVENT_NAMES, ...SERVER_ONLY_EVENTS]
+  .filter((name, index, list) => list.indexOf(name) === index);
 
 const SERVER_ONLY_SET: ReadonlySet<string> = new Set<string>(SERVER_ONLY_EVENTS);
 
@@ -88,7 +100,7 @@ export type EventErrorCode =
 export type NormalizedEvent = { name: EventName; ts: string; path: string; session: string; props: Props };
 export type EventResult = { ok: true; event: NormalizedEvent } | { ok: false; code: EventErrorCode; error: string };
 
-const EVENT_NAME_SET: ReadonlySet<string> = new Set<string>(EVENT_NAMES);
+const EVENT_NAME_SET: ReadonlySet<string> = new Set<string>(ALL_EVENT_NAMES);
 /** What the page itself may report: the contract names minus the server-only ones. */
 const TRACKABLE: ReadonlySet<string> = new Set<string>([...EVENT_NAMES].filter((n) => !SERVER_ONLY_SET.has(n)));
 const EVENT_SESSION = /^[0-9a-f]{16}$/;
