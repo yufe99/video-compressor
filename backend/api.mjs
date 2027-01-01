@@ -167,6 +167,11 @@ export function googleConnected(env) {
 
 const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const b64urlJson = (obj) => b64url(new TextEncoder().encode(JSON.stringify(obj)));
+async function opaqueId(value) {
+  if (!value) return null;
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(value)));
+  return b64url(digest);
+}
 function unb64url(str) {
   const pad = str.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (str.length % 4)) % 4);
   return Uint8Array.from(atob(pad), (c) => c.charCodeAt(0));
@@ -618,6 +623,13 @@ async function createWaffoCheckout(request, env, selection) {
   order.waffo_session_id = d.sessionId || null;
   const updated = await writeOrderRecord(env, order);
   if (!updated.ok) console.error(`waffo-order-update-failed:${updated.error}`);
+  const orderRef = (await opaqueId(d.sessionId || orderId)) || orderId;
+  const probe = request.headers.get("x-shipsite-probe") === "1" || request.headers.get("x-shipsite-qa-visit") === "1";
+  const checkoutProps = { plan_id: period, offer_id: offer, order_id: orderRef, provider: "waffo" };
+  if (probe) checkoutProps.probe = 1;
+  if (mode.test) checkoutProps.test = true;
+  const checkoutEvent = await writeServerSiteEvent(env, "checkout_started", "/pricing/", checkoutProps, Date.now());
+  if (!checkoutEvent.ok) console.error(`checkout-started-event-failed:${checkoutEvent.code}`);
   return { ok: true, status: 200, body: { checkout_url: checkoutUrl, order_id: orderId, offer, period, plan: period, amount: product.amount, currency: product.currency, environment: mode.environment, test_mode: mode.test } };
 }
 
@@ -686,7 +698,7 @@ async function waffoWebhook(request, env) {
   let evt; try { evt = JSON.parse(raw); } catch { return new Response("bad json", { status: 400 }); }
   const type = evt.eventType || request.headers.get("X-Waffo-Event") || evt.type || "";
   const done = (result, extra = {}) => json({ received: true, result, ...extra });
-  if (!["order.completed","subscription.activated","subscription.payment_succeeded","subscription.renewed","subscription.recovered","subscription.plan_changed"].includes(type)) return done("ignored_type", { ignored: type });
+  if (!["order.completed","subscription.activated","subscription.payment_succeeded","subscription.renewed","subscription.recovered","subscription.plan_changed","refund.succeeded"].includes(type)) return done("ignored_type", { ignored: type });
   const d = (evt.data && typeof evt.data === "object") ? evt.data : {};
   const externalId = d.orderMerchantExternalId || d.merchantExternalId || (d.order && d.order.merchantExternalId) || evt.orderMerchantExternalId || null;
   const eventId = evt.id || d.orderId || externalId;
@@ -700,8 +712,21 @@ async function waffoWebhook(request, env) {
     const found = await readOrderRecord(env, externalId);
     order = found.ok ? found.order : null;
   }
-  if (order?.status === "credited" && !["subscription.renewed","subscription.recovered"].includes(type)) return done("already_credited");
   const meta = d.orderMetadata || d.metadata || {};
+  if (type === "refund.succeeded") {
+    const planKey = order?.plan || meta.plan || (isAnnualAmount(String(d.amount ?? "")) ? "yearly" : "monthly");
+    const refundAmount = Number(d.amount ?? d.refundedAmount ?? 0);
+    const refundProps = {
+      plan: planKey,
+      amount_usd: Number.isFinite(refundAmount) ? refundAmount : 0,
+      ...(hookEnv === "test" ? { test: true } : {}),
+    };
+    const sid = meta.shipsite_sid || meta.sid || "";
+    const event = await writeServerSiteEvent(env, "refund", "/pricing/", refundProps, Date.now(), sid);
+    if (!event.ok) console.error(`refund-event-failed:${event.code}`);
+    return done("refund_recorded", { plan: planKey, amount_usd: refundProps.amount_usd, environment: hookEnv });
+  }
+  if (order?.status === "credited" && !["subscription.renewed","subscription.recovered"].includes(type)) return done("already_credited");
   const email = (order?.email || d.buyerEmail || meta.email || "").toLowerCase();
   const amountText = String(d.amount ?? d.chargedAmount ?? "");
   const planKey = order?.plan || meta.plan || (isAnnualAmount(amountText) ? "yearly" : "monthly");
@@ -723,6 +748,16 @@ async function waffoWebhook(request, env) {
   if (order) { order.status = "credited"; order.credited_at = new Date().toISOString();
     const stored = await writeOrderRecord(env, order);
     if (!stored.ok) console.error(`waffo-order-credit-failed:${stored.error}`); }
+  const purchaseProps = {
+    plan: planKey,
+    amount_usd: Number(amountText) || (planKey === "yearly" ? priceAnnual : priceMonthly),
+    ...(meta.offer ? { offer: meta.offer } : {}),
+    ...(hookEnv === "test" ? { test: true } : {}),
+    ...(meta.shipsite_landing ? { landing: meta.shipsite_landing } : {}),
+  };
+  const purchaseSid = meta.shipsite_sid || meta.sid || "";
+  const purchaseEvent = await writeServerSiteEvent(env, "purchase", "/pricing/", purchaseProps, Date.now(), purchaseSid);
+  if (!purchaseEvent.ok) console.error(`purchase-event-failed:${purchaseEvent.code}`);
   return done("credited", { plan: planKey, pro_until: user.pro_until, environment: hookEnv, source: user.pro_source });
 }
 
@@ -884,6 +919,8 @@ const EVENT_MEDIA_TYPE = /^(?:application\/(?:[a-z0-9.+-]+\+)?json|text\/plain)$
 const EVENT_CAMPAIGN_KEYS = new Set(["utm_source", "utm_medium", "utm_campaign", "utm_content"]);
 const EVENT_CAMPAIGN_VALUE = /^[a-z0-9][a-z0-9_.-]{0,39}$/;
 const EVENT_BUILD_MARKER_KEYS = new Set(["site_version_id", "site_commit_sha"]);
+const SITE_VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$/;
+const BUILD_COMMIT_RE = /^[0-9a-f]{40}$/;
 // A request from an automated browser is a probe: its row never counts as
 // organic traffic.
 const EVENT_AUTOMATION_UA = /(?:headlesschrome|playwright|puppeteer|selenium|webdriver|phantomjs|lighthouse)/i;
@@ -941,6 +978,15 @@ function eventProps(value) {
   for (const [key, raw] of Object.entries(source)) {
     if (count >= EVENT_PROP_COUNT) break;
     if (!EVENT_PROP_KEY.test(key) || EVENT_UNSAFE_KEY.test(key)) continue;
+    if (key === "site_commit_sha") continue;
+    if (key === "site_version_id") {
+      const version = typeof raw === "string" ? raw.trim() : "";
+      if (version && SITE_VERSION_RE.test(version)) {
+        props[key] = version;
+        count += 1;
+      }
+      continue;
+    }
     let kept;
     if (typeof raw === "string") {
       const text = raw.trim();
@@ -964,6 +1010,51 @@ function eventProps(value) {
     }
   }
   return props;
+}
+
+function serverEventId() {
+  return "evs_" + Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function trustedBuildMarker(env) {
+  const version = typeof env?.SHIPSITE_EVENT_VERSION === "string" ? env.SHIPSITE_EVENT_VERSION.trim() : "";
+  if (version && SITE_VERSION_RE.test(version)) return { site_version_id: version };
+  const commit = [env?.SHIPSITE_DEPLOY_COMMIT, env?.SHIPSITE_COMMIT_SHA, env?.SHIPSITE_BUILD_COMMIT]
+    .find((value) => typeof value === "string" && BUILD_COMMIT_RE.test(value.trim()));
+  if (commit) return { site_commit_sha: commit.trim() };
+  return {};
+}
+
+export async function writeServerSiteEvent(env, name, path, props = {}, now = Date.now(), sid = "") {
+  if (!env?.EVENTS_BUCKET) {
+    return { ok: false, code: "events_storage_unbound", error: "events_storage_unbound", status: 503 };
+  }
+  const id = serverEventId();
+  const occurredAt = new Date(now).toISOString();
+  const clean = eventProps(props);
+  delete clean.site_version_id;
+  delete clean.site_commit_sha;
+  const finalProps = { ...clean, ...trustedBuildMarker(env) };
+  const cleanSid = typeof sid === "string" && EVENT_SESSION.test(sid.trim()) ? sid.trim() : "";
+  const record = JSON.stringify({
+    id,
+    name,
+    path,
+    props: JSON.stringify(finalProps),
+    occurred_at: occurredAt,
+    sid: cleanSid,
+    environment: env.SHIPSITE_ENVIRONMENT ?? "unknown",
+  });
+  try {
+    await env.EVENTS_BUCKET.put(`${EVENT_RECORD_PREFIX}${id}.json`, record, {
+      httpMetadata: { contentType: "application/json" },
+      customMetadata: { name, occurred_at: occurredAt, sid: cleanSid },
+    });
+  } catch (error) {
+    console.error(`site-event-write-failed:${error?.name ?? "Error"}`);
+    return { ok: false, code: "storage_unavailable", error: "storage_unavailable", status: 503 };
+  }
+  return { ok: true, id, stored: "r2" };
 }
 
 /** One event body as the contract defines it: the seven names only, a path, a time, a visit and safe props. */

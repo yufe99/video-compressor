@@ -21,7 +21,7 @@
 // observable.
 const cspManifestCache = new WeakMap();
 
-import { handleApi, readOrderRecord, writeOrderRecord } from "./backend/api.mjs";
+import { handleApi, readOrderRecord, writeOrderRecord, writeServerSiteEvent } from "./backend/api.mjs";
 
 function loadCspManifest(env, requestUrl) {
   let cached = cspManifestCache.get(env.ASSETS);
@@ -325,10 +325,9 @@ function rateLimited(key, now) {
  */
 async function handleSiteEvents(request, env) {
   if (request.method === "OPTIONS") {
-    const allow = env.DB ? "POST, OPTIONS" : "POST, GET, HEAD, OPTIONS";
-    return new Response(null, { status: 204, headers: { Allow: allow, "Cache-Control": "no-store" } });
+    return new Response(null, { status: 204, headers: { Allow: "POST, GET, HEAD, OPTIONS", "Cache-Control": "no-store" } });
   }
-  if (!env.EVENTS_BUCKET && !env.DB) {
+  if (!env.EVENTS_BUCKET) {
     return eventJson(503, {
       ok: false,
       code: "events_storage_unbound",
@@ -337,53 +336,13 @@ async function handleSiteEvents(request, env) {
       hint: "Bind this site's event store as EVENTS_BUCKET on the Worker; until then nothing is stored.",
     });
   }
-  if (!env.DB) {
-    // The writer is backend/api.mjs's: one {name, path, props, sid} body is kept
-    // in EVENTS_BUCKET (events/<id>.json beside its time-ordered index entry),
-    // the Worker-only names are refused with a 400, and a body it cannot store
-    // is answered with a failure, never an ok.
-    const response = await handleApi(request, env);
-    const headers = new Headers(response.headers);
-    headers.set("Cache-Control", "no-store");
-    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
-  }
-  if (request.method !== "POST") {
-    const response = eventJson(405, { ok: false, error: "method_not_allowed" });
-    response.headers.set("Allow", "POST, OPTIONS");
-    return response;
-  }
-  const now = Date.now();
-  if (rateLimited(visitorKey(request), now)) return eventJson(429, { ok: false, error: "rate_limited" });
-  const text = await readEventBody(request);
-  if (text === null) return eventJson(413, { ok: false, error: "payload_too_large" });
-  let body;
-  try {
-    body = JSON.parse(text);
-  } catch {
-    return eventJson(400, { ok: false, error: "invalid_json" });
-  }
-  if (!body || typeof body !== "object" || Array.isArray(body)) return eventJson(400, { ok: false, error: "invalid_event" });
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  if (!EVENT_NAME.test(name)) return eventJson(400, { ok: false, error: "invalid_name" });
-  if (SERVER_ONLY_EVENTS.has(name)) return eventJson(400, { ok: false, error: "server_only_event" });
-  const path = eventPath(body.path);
-  if (!path) return eventJson(400, { ok: false, error: "invalid_path" });
-  const props = eventProps(body.props);
-  // An automated browser's request carries the probe marker: the row says so,
-  // and Shipsite's copy of the record never counts it.
-  if (request.headers.get("x-shipsite-probe") === "1" || request.headers.get("x-shipsite-qa-visit") === "1") props.probe = 1;
-  const sid = typeof body.sid === "string" && EVENT_SID.test(body.sid.trim()) ? body.sid.trim() : "";
-  const id = eventId();
-  const occurredAt = new Date(now).toISOString();
-  try {
-    await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(id, name, path, JSON.stringify(props), occurredAt, sid)
-      .run();
-  } catch (error) {
-    console.error(`site-events-insert-failed:${error?.name ?? "Error"}`);
-    return eventJson(503, { ok: false, error: "storage_unavailable" });
-  }
-  return eventJson(200, { ok: true, id });
+  // The writer is backend/api.mjs's: one {name, path, props, sid} body is kept
+  // in EVENTS_BUCKET under events/<id>.json, server-only names are refused with
+  // a 400, and a missing or failing store is answered with an explicit failure.
+  const response = await handleApi(request, env);
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", "no-store");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
 // --- GET /api/pay/checkout, /api/pay/callback: the paid path ----------------
@@ -430,57 +389,14 @@ function payHex16() {
 }
 
 // --- the Worker's own events ------------------------------------------------
-// purchase is written by this Worker's own code, once the grant is stored, with
-// an "evs_" id: one JSON object at events/<id>.json in the bucket bound as
-// EVENTS_BUCKET plus its time-ordered index entry at
-// event-index/<occurred_at>/<name>/<id>.json — the shape backend/api.mjs writes
-// and reads for /api/_site/events, so the owner's funnel reads both in one
-// place. The shipsite_events table answers only on a deployment that binds DB;
-// no environment needs one, and none is created for this site.
-const EVENT_RECORD_PREFIX = "events/";
-const EVENT_INDEX_PREFIX = "event-index/";
-
+// Server-only events (purchase, refund, checkout_started) are written by the
+// Worker's own code with an "evs_" id, through backend/api.mjs's
+// writeServerSiteEvent: one JSON object under events/ in EVENTS_BUCKET, with
+// the trusted deployment build marker and no browser-supplied claims.
 async function writeServerEvent(env, name, path, props, occurredAt) {
-  const id = `evs_${payHex16()}`;
-  const text = JSON.stringify(props ?? {});
-  if (env.EVENTS_BUCKET) {
-    const record = JSON.stringify({
-      id,
-      name,
-      path,
-      props: text,
-      occurred_at: occurredAt,
-      sid: "",
-      environment: env.SHIPSITE_ENVIRONMENT ?? "unknown",
-    });
-    try {
-      await env.EVENTS_BUCKET.put(`${EVENT_RECORD_PREFIX}${id}.json`, record, { httpMetadata: { contentType: "application/json" } });
-    } catch (error) {
-      console.error(`site-event-write-failed:${error?.name ?? "Error"}`);
-      return { ok: false, id: null, stored: null };
-    }
-    // The index entry is what makes a time window one listing; the event is
-    // already stored by id, so a failed index write is logged, never an error.
-    try {
-      await env.EVENTS_BUCKET.put(`${EVENT_INDEX_PREFIX}${occurredAt}/${name}/${id}.json`, record, { httpMetadata: { contentType: "application/json" } });
-    } catch (error) {
-      console.error(`site-event-index-failed:${error?.name ?? "Error"}`);
-    }
-    return { ok: true, id, stored: "r2" };
-  }
-  if (env.DB) {
-    try {
-      await env.DB.prepare("INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)")
-        .bind(id, name, path, text, occurredAt, "")
-        .run();
-      return { ok: true, id, stored: "d1" };
-    } catch (error) {
-      console.error(`site-event-insert-failed:${error?.name ?? "Error"}`);
-      return { ok: false, id: null, stored: null };
-    }
-  }
-  console.error("site-event-store-unbound");
-  return { ok: false, id: null, stored: null };
+  const now = occurredAt ? Date.parse(occurredAt) : Date.now();
+  const result = await writeServerSiteEvent(env, name, path, props, Number.isFinite(now) ? now : Date.now());
+  return { ok: result.ok, id: result.id ?? null, stored: result.stored ?? null };
 }
 
 /** One plan as the server prices it: the pricing page's own numbers. */
