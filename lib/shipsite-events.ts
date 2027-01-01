@@ -40,16 +40,57 @@ type Recorded = { name: string; path: string; at: string; props?: Props; kit?: b
 
 const NAME = /^[a-z][a-z0-9_]{1,39}$/;
 
-/** The site's event contract: exactly these seven names are stored. */
-export const EVENT_NAMES = ["page_view", "task_start", "task_complete", "paywall_shown", "cta_click", "checkout_start", "purchase"] as const;
+/**
+ * The canonical site_events contract: every name the page may report, plus the
+ * server-only names. `purchase` is a valid stored name but is refused from the
+ * page: only the Worker's own payment code writes it.
+ */
+export const EVENT_NAMES = [
+  "page_view",
+  "task_start",
+  "task_complete",
+  "task_error",
+  "export",
+  "tool_job",
+  "paywall_shown",
+  "cta_click",
+  "checkout_start",
+  "purchase",
+] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
-export type EventErrorCode = "invalid_event" | "unknown_event" | "invalid_path" | "invalid_ts" | "invalid_session";
+
+/** Names only the Worker's own code writes (a provider checkout, a verified payment, a paid task's transitions). */
+export const SERVER_ONLY_EVENTS = [
+  "purchase",
+  "refund",
+  "paid_task",
+  "checkout_started",
+  "checkout_completed",
+  "checkout_expired",
+  "payment_failed",
+] as const;
+export type ServerOnlyEventName = (typeof SERVER_ONLY_EVENTS)[number];
+
+const SERVER_ONLY_SET: ReadonlySet<string> = new Set<string>(SERVER_ONLY_EVENTS);
+
+export function isServerOnlyEvent(name: unknown): name is ServerOnlyEventName {
+  return typeof name === "string" && SERVER_ONLY_SET.has(name);
+}
+
+export type EventErrorCode =
+  | "invalid_event"
+  | "unknown_event"
+  | "invalid_path"
+  | "invalid_ts"
+  | "invalid_session"
+  | "invalid_props"
+  | "server_only_event";
 export type NormalizedEvent = { name: EventName; ts: string; path: string; session: string; props: Props };
 export type EventResult = { ok: true; event: NormalizedEvent } | { ok: false; code: EventErrorCode; error: string };
 
 const EVENT_NAME_SET: ReadonlySet<string> = new Set<string>(EVENT_NAMES);
-/** What the page itself may report: the seven contract names plus the plan's own kit steps. */
-const TRACKABLE: ReadonlySet<string> = new Set<string>([...EVENT_NAMES, "export", "task_error", "tool_job"]);
+/** What the page itself may report: the contract names minus the server-only ones. */
+const TRACKABLE: ReadonlySet<string> = new Set<string>([...EVENT_NAMES].filter((n) => !SERVER_ONLY_SET.has(n)));
 const EVENT_SESSION = /^[0-9a-f]{16}$/;
 const EVENT_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 const EVENT_PATH_LIMIT = 512;
@@ -87,6 +128,7 @@ export function normalizeEvent(input: unknown, now: number = Date.now()): EventR
   if (!input || typeof input !== "object" || Array.isArray(input)) return { ok: false, code: "invalid_event", error: "invalid_event" };
   const raw = input as Record<string, unknown>;
   const name = typeof raw.name === "string" ? raw.name.trim() : "";
+  if (isServerOnlyEvent(name)) return { ok: false, code: "server_only_event", error: `server_only_event:${name}` };
   if (!isEventName(name)) return { ok: false, code: "unknown_event", error: `unknown_event:${name || "missing"}` };
   const path = eventPath(raw.path);
   if (!path) return { ok: false, code: "invalid_path", error: "invalid_path" };
@@ -98,6 +140,73 @@ export function normalizeEvent(input: unknown, now: number = Date.now()): EventR
 }
 
 export const validateEvent = normalizeEvent;
+
+/** A server-written event id: "evs_" and 16 lowercase hex characters. */
+export function newServerEventId(): string {
+  return `evs_${hex(8)}`;
+}
+
+const SITE_VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$/;
+const BUILD_COMMIT_RE = /^[0-9a-f]{40}$/;
+const AUTOMATION_UA = /(?:headlesschrome|playwright|puppeteer|selenium|webdriver|phantomjs|lighthouse|shipsite)/i;
+
+/** Whether a user agent belongs to a browser driven by a test or agent tool. */
+export function isAutomationUa(userAgent: unknown): boolean {
+  return typeof userAgent === "string" && AUTOMATION_UA.test(userAgent);
+}
+
+export type BuildMarkerSource = {
+  /** The deployed build's version id (env.SHIPSITE_EVENT_VERSION), first-party. */
+  siteVersionId?: unknown;
+  /** The trusted deployment commit (immutable 40-hex lowercase), the fallback. */
+  commitSha?: unknown;
+};
+
+/**
+ * Resolve the first-party build marker: a validated site_version_id when the
+ * deployed build has one, else its immutable 40-hex lowercase commit as
+ * site_commit_sha, else nothing. It is never inferred from the time, a branch,
+ * a query string or any other request field.
+ */
+export function resolveBuildMarker(source: BuildMarkerSource = {}): Props {
+  const version = typeof source.siteVersionId === "string" ? source.siteVersionId.trim() : "";
+  if (version && SITE_VERSION_RE.test(version)) return { site_version_id: version };
+  const commit = typeof source.commitSha === "string" ? source.commitSha.trim() : "";
+  if (commit && BUILD_COMMIT_RE.test(commit)) return { site_commit_sha: commit };
+  return {};
+}
+
+/** Read the trusted marker from a Worker/Next env: env.SHIPSITE_EVENT_VERSION, else the deployment commit. */
+export function buildMarkerFromEnv(env: Record<string, string | undefined> = {}): Props {
+  return resolveBuildMarker({
+    siteVersionId: env.SHIPSITE_EVENT_VERSION,
+    commitSha: env.SHIPSITE_DEPLOY_COMMIT ?? env.SHIPSITE_COMMIT_SHA ?? env.SHIPSITE_BUILD_COMMIT,
+  });
+}
+
+/**
+ * Mark a probe: a page served for x-shipsite-probe: 1 / x-shipsite-qa-visit: 1,
+ * an automated browser or a test build reports nobody's visit. Non-probe events
+ * are returned unchanged (a fresh copy), never given a probe key.
+ */
+export function applyProbe(props: Props, probe: boolean): Props {
+  const out: Props = { ...(props ?? {}) };
+  if (probe) out.probe = 1;
+  return out;
+}
+
+/** Whether a request is a probe: the header a Shipsite check sends, or an automated browser's user agent. */
+export function probeRequestHeaders(headers: Headers | Record<string, string | undefined> | null | undefined, userAgent?: string): boolean {
+  if (!headers) return isAutomationUa(userAgent ?? "");
+  const get = (key: string): string => {
+    if (typeof (headers as Headers).get === "function") return (headers as Headers).get(key) ?? "";
+    const record = headers as Record<string, string | undefined>;
+    const found = record[key] ?? record[key.toLowerCase()];
+    return typeof found === "string" ? found : "";
+  };
+  if (get("x-shipsite-probe") === "1" || get("x-shipsite-qa-visit") === "1") return true;
+  return isAutomationUa(userAgent ?? get("user-agent"));
+}
 
 const ROUTE = "/api/_site/events";
 /** The same step of the same attempt on the same page within this long is one step. */
@@ -284,14 +393,33 @@ function unsafeValue(value: string): boolean {
   return false;
 }
 
+/** The approved external-entrance campaign labels and the placement code. */
+const CAMPAIGN_KEYS: ReadonlySet<string> = new Set(["utm_source", "utm_medium", "utm_campaign", "utm_content"]);
+/** A campaign label is a short plain slug (utm_source, utm_medium, utm_campaign) or a placement code (utm_content). */
+const CAMPAIGN = /^[a-z0-9][a-z0-9_.-]{0,39}$/i;
+
 /** The props an event may carry: a few short scalars, never the address the page was on or who visited it. */
 function safeProps(props: Props): Props {
   const out: Props = {};
   for (const [key, value] of Object.entries(props ?? {})) {
     if (!KEY.test(key) || UNSAFE_KEY.test(key)) continue;
+    // A browser never labels a row with its own commit; the server resolves the trusted marker.
+    if (key === "site_commit_sha") continue;
+    if (key === "site_version_id") {
+      const version = typeof value === "string" ? value.trim() : "";
+      if (version && SITE_VERSION_RE.test(version)) out[key] = version;
+      continue;
+    }
     if (typeof value === "string") {
       const text = value.trim();
-      if (text && !unsafeValue(text)) out[key] = text;
+      if (!text || unsafeValue(text)) continue;
+      // A campaign label must be a short slug, never a URL or a query string.
+      if (CAMPAIGN_KEYS.has(key)) {
+        const slug = text.toLowerCase();
+        if (CAMPAIGN.test(slug)) out[key] = slug;
+        continue;
+      }
+      out[key] = text;
     } else if (typeof value === "number") {
       if (Number.isFinite(value)) out[key] = value;
     } else if (typeof value === "boolean") {
@@ -301,29 +429,12 @@ function safeProps(props: Props): Props {
   return out;
 }
 
-/**
- * Browser event props are intentionally narrower than the generic persistence contract: only the
- * approved external-entrance campaign labels may survive, and no browser-supplied build marker
- * may be forwarded. The server writes its own trusted markers separately.
- */
-function safeBrowserProps(props: Props): Props {
-  const out: Props = {};
-  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_content"]) {
-    const value = props[key];
-    if (typeof value !== "string") continue;
-    const text = value.trim().toLowerCase();
-    if (!CAMPAIGN.test(text)) continue;
-    out[key] = text;
-  }
-  if (props.probe === 1 || props.probe === true) out.probe = 1;
-  return out;
-}
-
 /** Report one event: the in-page record, every analytics platform the page loads (production), and the site's own record. */
 export function track(name: string, props: Props = {}, options: { kit?: boolean } = {}): { ok: true; event: Recorded } | { ok: false; code: EventErrorCode; error: string } {
   const w = win();
   const cleanName = typeof name === "string" ? name.trim() : "";
   if (!w) return { ok: false, code: "invalid_event", error: "invalid_event:no_window" };
+  if (isServerOnlyEvent(cleanName)) return { ok: false, code: "server_only_event", error: `server_only_event:${cleanName}` };
   if (!TRACKABLE.has(cleanName)) return { ok: false, code: "unknown_event", error: `unknown_event:${cleanName || "missing"}` };
   const path = w.location.pathname || "/";
   const body = safeProps(props);
@@ -331,9 +442,7 @@ export function track(name: string, props: Props = {}, options: { kit?: boolean 
   // A probe, an automated browser or a test build says so in its props and in the header, so Shipsite never counts it.
   const probe = probeContext();
   if (probe) body.probe = 1;
-  // Browser events may carry only the approved external-entrance campaign labels. Do not allow
-  // browser-supplied build markers, identifiers, or arbitrary campaign fields through the helper.
-  const browserBody = safeBrowserProps(body);
+  const browserBody = body;
   const key = `${cleanName}|${path}|${String(browserBody.attempt_id ?? "")}`;
   const now = Date.now();
   const recorded: Recorded = { name: cleanName, path, at: new Date(now).toISOString(), props: browserBody, ...(options.kit ? { kit: true } : {}) };
@@ -381,9 +490,6 @@ export function trackSeen(name: string, props: Props = {}): void {
     if (!own) track(name, props, { kit: true });
   }, OWN_HELPER_MS);
 }
-
-/** A campaign label is a short plain slug (utm_source, utm_medium, utm_campaign) or a placement code (utm_content). */
-const CAMPAIGN = /^[a-z0-9][a-z0-9_.-]{0,39}$/i;
 
 /** One utm value from the page's own address: a short slug, or nothing; never the address itself. */
 function utm(params: URLSearchParams, key: string): string {
