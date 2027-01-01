@@ -33,7 +33,7 @@
     {
       "id": "size-comparison",
       "title": "8MB compared with the 10MB, 16MB, 20MB and 25MB presets",
-      "body": "These are approximate total bitrates for common clip lengths. A 7.5MB budget is roughly 1 Mbps for a one-minute clip, which is why the smaller target suits short clips and trimmed takes. Compare against the [10MB target](/compress-video-to-10mb/), the [16MB target](/compress-video-to-16mb/), the [20MB target](/compress-video-to-20mb/) and the [25MB target](/compress-video-to-25mb/) before you choose.",
+      "body": "These are approximate total bitrates for common clip lengths. A 7.5MB budget is roughly 1 Mbps for a one-minute clip, which is why the smaller target suits short clips and trimmed takes. Compare against the [10MB target](/compress-video-to-10mb/), the [16MB target](/compress-video-to-16mb/), the [20MB target](/compress-video-to-20mb/) and the [25MB target](/compress-video-to-25mb/) before you choose. If a larger budget suits the clip, [compress video to 10mb](/compress-video-to-10mb/) and compare the output with the 8MB preset.",
       "table": {
         "caption": "8MB, 10MB and 16MB targets compared",
         "columns": [
