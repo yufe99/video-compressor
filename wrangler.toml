@@ -21,6 +21,13 @@ binding = "CF_VERSION_METADATA"
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-34a959dd-619-video-compresso.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+# First-party build marker for server-written events. The deploy pipeline fills
+# SHIPSITE_EVENT_VERSION from the deployed build; left empty it means
+# "unavailable", and the Worker falls back to SHIPSITE_DEPLOY_COMMIT (the
+# trusted deployment commit, immutable 40-hex lowercase). Neither is ever
+# guessed from the time, a branch or a request.
+SHIPSITE_EVENT_VERSION = ""
+SHIPSITE_DEPLOY_COMMIT = ""
 
 # Top-level bindings are what a plain `wrangler deploy` (no --env) uses, and
 # this Worker's top-level name and vars are production's. They carry the same
@@ -76,6 +83,10 @@ WAFFO_MERCHANT_ID = "MER_1FmIzFuGH5GGo16tUZn9sS"
 GOOGLE_CLIENT_ID = "1001028322938-93b5ggqu88quavh7da7mo4akqsq36ceb.apps.googleusercontent.com"
 NEXT_PUBLIC_SITE_URL = "https://prj-34a959dd-619-video-compresso.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
+# Same first-party build marker shape as production; empty means unavailable
+# and the Worker falls back to the trusted deployment commit.
+SHIPSITE_EVENT_VERSION = ""
+SHIPSITE_DEPLOY_COMMIT = ""
 
 [env.production]
 name = "shipsite-site-prj-34a959dd-619-video-compresso"
@@ -114,6 +125,11 @@ WAFFO_MERCHANT_ID = "MER_1FmIzFuGH5GGo16tUZn9sS"
 GOOGLE_CLIENT_ID = "1001028322938-93b5ggqu88quavh7da7mo4akqsq36ceb.apps.googleusercontent.com"
 NEXT_PUBLIC_SITE_URL = "https://videocompressor.cc"
 SHIPSITE_ENVIRONMENT = "production"
+# First-party build marker for server-written events: the deployed build's
+# version id when the deploy pipeline provides one, else its trusted
+# deployment commit. Empty means unavailable, never inferred.
+SHIPSITE_EVENT_VERSION = ""
+SHIPSITE_DEPLOY_COMMIT = ""
 # The production CSP enforces script-src from the build's manifest, whose
 # allowlist carries the owner's analytics hosts (scripts/csp-script-hosts.mjs).
 CSP_SCRIPT_SRC = "enforce"

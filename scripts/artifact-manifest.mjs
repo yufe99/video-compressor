@@ -12,6 +12,23 @@ const TYPES = new Map([
   [".xml", "application/xml"], [".woff", "font/woff"], [".woff2", "font/woff2"],
 ]);
 
+const SITE_VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$/;
+const BUILD_COMMIT_RE = /^[0-9a-f]{40}$/;
+
+/**
+ * The first-party build marker, never guessed: a validated site_version_id from
+ * the deployed build, else its immutable 40-hex lowercase commit. The same rules
+ * as resolveBuildMarker in lib/shipsite-events.ts; {} when unavailable.
+ */
+function buildMarkers(env = process.env) {
+  const version = typeof env.SHIPSITE_EVENT_VERSION === "string" ? env.SHIPSITE_EVENT_VERSION.trim() : "";
+  if (version && SITE_VERSION_RE.test(version)) return { site_version_id: version };
+  const commit = env.SHIPSITE_DEPLOY_COMMIT ?? env.SHIPSITE_COMMIT_SHA ?? env.SHIPSITE_BUILD_COMMIT;
+  const trimmed = typeof commit === "string" ? commit.trim() : "";
+  if (trimmed && BUILD_COMMIT_RE.test(trimmed)) return { site_commit_sha: trimmed };
+  return {};
+}
+
 const root = resolve(process.argv[2] ?? "dist");
 const output = process.argv[3] ? resolve(process.argv[3]) : null;
 const paths = [];
@@ -37,6 +54,9 @@ for (const path of paths) {
     sha256: createHash("sha256").update(body).digest("hex"),
   });
 }
-const canonical = JSON.stringify({ contract: CONTRACT, files });
+// The build marker is part of the artifact manifest, first-party and never
+// inferred from time, a branch or a request; omitted when unavailable.
+const build = buildMarkers();
+const canonical = JSON.stringify({ contract: CONTRACT, ...(Object.keys(build).length ? { build } : {}), files });
 if (output) await writeFile(output, canonical);
 process.stdout.write(`${createHash("sha256").update(canonical).digest("hex")}\n`);
