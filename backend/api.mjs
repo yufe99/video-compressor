@@ -4,6 +4,17 @@
 // The contact form is the one route that must always work, so it stores in R2;
 // no route needs a D1 database (this account's D1 quota is full).
 
+import {
+  EVENT_NAMES,
+  SERVER_ONLY_EVENTS,
+  isEventName as isCanonicalEventName,
+  isServerOnlyEvent,
+} from "../lib/shipsite-events.ts";
+
+// The canonical event names (lib/shipsite-events.ts) are re-exported here so a
+// caller keeps one import path for the contract.
+export { EVENT_NAMES, SERVER_ONLY_EVENTS };
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function json(body, status = 200, extraHeaders = {}) {
@@ -872,20 +883,9 @@ async function payPlan() {
 // only by the Worker's own payment code. Every event is normalized before it
 // is written, and an unknown name or a malformed field is refused with a code
 // the caller can diagnose.
-export const EVENT_NAMES = Object.freeze([
-  "page_view",
-  "task_start",
-  "task_complete",
-  "task_error",
-  "export",
-  "tool_job",
-  "paywall_shown",
-  "cta_click",
-  "checkout_start",
-  "purchase",
-]);
-
-const EVENT_NAME_SET = new Set(EVENT_NAMES);
+// The canonical name set is lib/shipsite-events.ts's: EVENT_NAMES (the page's
+// events) and SERVER_ONLY_EVENTS (the Worker's own), so the page, worker.mjs
+// and this module validate one list.
 const EVENT_PATH_LIMIT = 512;
 const EVENT_SESSION = /^[0-9a-f]{16}$/;
 const EVENT_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
@@ -895,9 +895,6 @@ const EVENT_PROP_KEY = /^[a-z][a-z0-9_]{0,39}$/i;
 const EVENT_UNSAFE_KEY = /(?:^|_)(?:url|uri|href|link|query|search|qs|fragment|hash|email|e_mail|mail|phone|address|ip|ua|user_?agent|cookie|token|password|secret|session|sid|uid|user|visitor|fingerprint|attempt|ref)(?:$|_)/i;
 const EVENT_PROPS_LIMIT = 1024;
 const EVENT_PROP_COUNT = 20;
-// Names only the Worker's own code writes (a provider checkout, a verified
-// payment, a paid task's transitions): a browser can send anything.
-const SERVER_ONLY_EVENTS = new Set(["purchase", "refund", "paid_task", "checkout_started", "checkout_completed", "checkout_expired", "payment_failed"]);
 // The event store without D1: exactly one JSON object per accepted event at
 // events/<id>.json. Its custom metadata carries the event's name and time, so
 // a window query filters while listing and reads only the events it answers
@@ -926,7 +923,7 @@ const BUILD_COMMIT_RE = /^[0-9a-f]{40}$/;
 const EVENT_AUTOMATION_UA = /(?:headlesschrome|playwright|puppeteer|selenium|webdriver|phantomjs|lighthouse)/i;
 
 export function isEventName(name) {
-  return typeof name === "string" && EVENT_NAME_SET.has(name);
+  return typeof name === "string" && isCanonicalEventName(name);
 }
 
 /** One row's id: "evt_" and 16 lowercase hex characters. */
@@ -1121,7 +1118,7 @@ export async function writeSiteEvent(env, event, now = Date.now()) {
       console.error(`site-events-bucket-failed:${error?.name ?? "Error"}`);
       return { ok: false, code: "storage_unavailable", error: "storage_unavailable", status: 503 };
     }
-    return { ok: true, id, stored: "r2" };
+    return { ok: true, id, stored: "r2", occurred_at: occurredAt };
   }
   return { ok: false, code: "events_storage_unbound", error: "events_storage_unbound", status: 503 };
 }
@@ -1350,7 +1347,7 @@ async function siteEvents(request, env) {
     const status = normalized.code === "unknown_event" ? 422 : 400;
     return json({ ok: false, code: normalized.code, error: normalized.error }, status);
   }
-  if (SERVER_ONLY_EVENTS.has(normalized.event.name)) {
+  if (isServerOnlyEvent(normalized.event.name)) {
     return json({ ok: false, code: "server_only_event", error: "server_only_event" }, 400);
   }
   // A probe (a check's or a QA visit's header, or an automated browser) is
@@ -1373,7 +1370,20 @@ async function siteEvents(request, env) {
       ...(written.id ? { id: written.id } : {}),
     }, written.status ?? 503);
   }
-  return json({ ok: true, id: written.id, stored: written.stored });
+  return json({
+    ok: true,
+    id: written.id,
+    stored: written.stored,
+    name: normalized.event.name,
+    eventReceipt: {
+      status: "recorded",
+      id: written.id,
+      name: normalized.event.name,
+      path: normalized.event.path,
+      occurred_at: written.occurred_at ?? new Date().toISOString(),
+      stored: written.stored,
+    },
+  });
 }
 
 // --- Router ----------------------------------------------------------------
