@@ -54,6 +54,9 @@ export const CSP_EXTRA_SCRIPT_HOSTS = Object.freeze([
   "https://*.adtrafficquality.google",
   "https://fundingchoicesmessages.google.com",
   "https://*.clarity.ms",
+  // The platform's self-hosted Plausible script host (analyticsTags.plausible.src),
+  // allowed from static code so a regenerated config cannot drop it.
+  "https://plausible.shipsolo.io",
   // Cloudflare Web Analytics' beacon (the owner's analyticsTags.cloudflare).
   "https://static.cloudflareinsights.com",
   // The same product's apex host, so a later beacon host change needs no code.
@@ -78,6 +81,8 @@ export const CSP_CONNECT_SRC_HOSTS = Object.freeze([
   "https://*.clarity.ms",
   "https://cloudflareinsights.com",
   "https://*.cloudflareinsights.com",
+  // The platform's self-hosted Plausible reporting endpoint (same origin as its script).
+  "https://plausible.shipsolo.io",
 ]);
 
 /**

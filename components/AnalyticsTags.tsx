@@ -44,6 +44,27 @@ const PRODUCTION_ANALYTICS_TAGS: AnalyticsTags = {
   },
 };
 
+/**
+ * The ids for the production build: any vendor the deployed build's config
+ * does not name (or names as blank) falls back to the production ids bundled
+ * above, so a working tag is never dropped by a missing value. Plausible's src
+ * and domain fall back per field.
+ */
+function resolveAnalyticsTags(configured: AnalyticsTags | undefined): AnalyticsTags {
+  const text = (value: string | undefined): string => (typeof value === "string" ? value.trim() : "");
+  const plausible = {
+    src: text(configured?.plausible?.src) || PRODUCTION_ANALYTICS_TAGS.plausible?.src,
+    domain: text(configured?.plausible?.domain) || PRODUCTION_ANALYTICS_TAGS.plausible?.domain,
+  };
+  return {
+    ga4: text(configured?.ga4) || PRODUCTION_ANALYTICS_TAGS.ga4,
+    clarity: text(configured?.clarity) || PRODUCTION_ANALYTICS_TAGS.clarity,
+    gtm: text(configured?.gtm) || PRODUCTION_ANALYTICS_TAGS.gtm,
+    cloudflare: text(configured?.cloudflare) || PRODUCTION_ANALYTICS_TAGS.cloudflare,
+    plausible: plausible.src || plausible.domain ? plausible : undefined,
+  };
+}
+
 function appendScript(src: string, attributes: Record<string, string> = {}) {
   const script = document.createElement("script");
   script.src = src;
@@ -57,8 +78,7 @@ function appendScript(src: string, attributes: Record<string, string> = {}) {
 export function AnalyticsTags() {
   useEffect(() => {
     if (!PRODUCTION_BUILD) return;
-    const configuredTags = siteConfig.analyticsTags;
-    const tags = configuredTags ? { ...PRODUCTION_ANALYTICS_TAGS, ...configuredTags } : PRODUCTION_ANALYTICS_TAGS;
+    const tags = resolveAnalyticsTags(siteConfig.analyticsTags);
     if (!tags) return;
 
     if (tags.ga4) {
