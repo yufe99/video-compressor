@@ -65,6 +65,9 @@ export default function VideoSizeLimitsPage({ content, config, route }: NativeRo
                 <>
                   <h2 id="back-to-tool">{closing.title}</h2>
                   <p>{renderCopy(closing.body)}</p>
+                  <p>
+                    需要更小的文件？打开 <a href="/compress-video-to-10mb/">compress video to 10mb</a> 预设页，目标大小已经填好。
+                  </p>
                   {closingCta ? (
                     <p>
                       <a className="btn btn--primary" href={closingCta.url}>
