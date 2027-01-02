@@ -19,7 +19,7 @@
     {
       "id": "direct-answer",
       "title": "What is a video compressor?",
-      "body": "A video compressor is a tool that re-encodes a video to reduce its file size while keeping it playable. It lowers the video bitrate and re-encodes the audio as needed until the copy fits a chosen size target. You can use this video compressor online free by choosing a file, setting a target in MB, selecting a resolution and bitrate, and letting the browser encode a new MP4 locally."
+      "body": "A video compressor is a tool that re-encodes a video to reduce its file size while keeping it playable. It lowers the video bitrate and re-encodes the audio as needed until the copy fits a chosen size target. You can use this video compressor online free by choosing a file, setting a target in MB, selecting a resolution and bitrate, and letting the browser encode a new MP4 locally. If the file has to fit a small cap, the 7.5MB preset on the [compress video to 8mb](/compress-video-to-8mb) page keeps the output half a megabyte under 8MB."
     },
     {
       "id": "measured-example",
