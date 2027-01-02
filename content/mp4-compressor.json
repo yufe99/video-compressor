@@ -14,7 +14,7 @@
     {
       "id": "mp4-tool",
       "title": "MP4 compressor",
-      "body": "Select an MP4 file, enter the maximum size you need, choose a resolution and bitrate, then start the browser-based encoder. The tool reads and processes the file on your device, shows the resulting size, and lets you download the compressed MP4.",
+      "body": "Select an MP4 file, enter the maximum size you need, choose a resolution and bitrate, then start the browser-based encoder. The tool reads and processes the file on your device, shows the resulting size, and lets you download the compressed MP4. For a fixed 8MB cap, [compress video to 8mb](/compress-video-to-8mb).",
       "steps": [
         {
           "title": "Choose your MP4",
